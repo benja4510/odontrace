@@ -23,7 +23,7 @@ export default function CatalogosPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Administrá las sucursales, odontólogos, obras sociales y tratamientos
-          de Clínica Dental Alba.
+          de Grupo Dental Alba.
         </p>
       </div>
 

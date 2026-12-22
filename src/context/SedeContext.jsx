@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 
-export const SEDES = ['Sede Centro', 'Sede Norte']
+export const SEDES = ['Sede Bazán y Bustos', 'Sede Av. Ángel Vicente Peñaloza']
 
 const SedeContext = createContext(null)
 

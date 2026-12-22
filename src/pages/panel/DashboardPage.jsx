@@ -10,7 +10,7 @@ export default function DashboardPage() {
           Inicio
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Resumen general de la actividad de Clínica Dental Alba.
+          Resumen general de la actividad de Grupo Dental Alba.
         </p>
       </div>
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import logoGDA from '../assets/logoGDA.jpg'
 import {
   Bell,
   CalendarDays,
@@ -10,7 +11,6 @@ import {
   MapPin,
   Menu,
   Receipt,
-  ShieldPlus,
   Users,
   X,
 } from 'lucide-react'
@@ -60,14 +60,19 @@ export default function PanelLayout() {
             onClick={() => setSidebarOpen(false)}
             className="flex items-center gap-3"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-teal-400">
-              <ShieldPlus className="h-5 w-5" />
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-slate-800">
+              <img
+                    src={logoGDA}
+                    alt="Grupo Dental Alba"
+                    className="h-full w-full object-cover mix-blend-screen"
+              />
             </span>
+            
             <div className="leading-tight">
               <p className="text-base font-semibold tracking-tight text-white">
                 Odontrace
               </p>
-              <p className="text-xs text-slate-400">Clínica Dental Alba</p>
+              <p className="text-xs text-slate-400">Grupo Dental Alba</p>
             </div>
           </Link>
           <button
@@ -142,7 +147,7 @@ export default function PanelLayout() {
 
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
               <span className="hidden truncate text-slate-500 sm:inline">
-                Clínica Dental Alba
+                Grupo Dental Alba
               </span>
               <span className="hidden text-slate-300 sm:inline">/</span>
               <span className="truncate font-medium text-slate-900">

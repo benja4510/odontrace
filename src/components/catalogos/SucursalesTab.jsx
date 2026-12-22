@@ -414,7 +414,7 @@ export default function SucursalesTab() {
             required
             value={form.nombre}
             onChange={(e) => handleNombreChange(e.target.value)}
-            placeholder="Ej.: Sede Centro"
+            placeholder="Ej.: Sede Bazán y Bustos"
             aria-invalid={Boolean(fieldErrors.nombre)}
             aria-describedby={fieldErrors.nombre ? 'sucursal-nombre-error' : undefined}
             className={getFieldInputClass(INPUT_BASE_CLASS, Boolean(fieldErrors.nombre))}

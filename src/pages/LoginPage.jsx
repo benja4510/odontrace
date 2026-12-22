@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ShieldPlus } from 'lucide-react'
+import logoGDA from '../assets/logoGDA.jpg'
+import { ArrowLeft } from 'lucide-react'
 
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6 text-center">
       <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-teal-400">
-          <ShieldPlus className="h-5 w-5" />
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 overflow-hidden rounded-xl bg-black">
+          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-black">
+            <img
+                src={logoGDA}
+                alt="Grupo Dental Alba"
+                className="h-full w-full object-cover"
+            />
+          </div>
         </div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
           Acceso Staff

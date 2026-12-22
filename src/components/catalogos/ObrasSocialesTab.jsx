@@ -7,6 +7,7 @@ import CatalogoConfirmModal from './CatalogoConfirmModal'
 import EstadoBadge from './EstadoBadge'
 import ErrorAlert from './ErrorAlert'
 import { formatSupabaseError } from './utils'
+import { getFieldInputClass, validarSoloTexto } from '../../utils/validaciones'
 
 const EMPTY_FORM = {
   nombre: '',
@@ -14,8 +15,10 @@ const EMPTY_FORM = {
   activa: true,
 }
 
-const INPUT_CLASS =
-  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20'
+const INPUT_BASE_CLASS =
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
+
+const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
 
 export default function ObrasSocialesTab() {
   const [items, setItems] = useState([])
@@ -26,6 +29,7 @@ export default function ObrasSocialesTab() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [modalError, setModalError] = useState(null)
 
@@ -84,6 +88,7 @@ export default function ObrasSocialesTab() {
   function openCreateModal() {
     setEditingItem(null)
     setForm(EMPTY_FORM)
+    setFieldErrors({})
     setModalError(null)
     setModalOpen(true)
   }
@@ -95,18 +100,33 @@ export default function ObrasSocialesTab() {
       plan: item.plan ?? '',
       activa: Boolean(item.activa),
     })
+    setFieldErrors({})
     setModalError(null)
     setModalOpen(true)
   }
 
+  function handleNombreChange(value) {
+    setForm((f) => ({ ...f, nombre: value }))
+    setFieldErrors((prev) => ({
+      ...prev,
+      nombre: validarSoloTexto(value, { requerido: false, etiqueta: 'El nombre' }),
+    }))
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
-    const nombre = form.nombre.trim()
-    if (!nombre) {
-      setModalError('El nombre de la obra social es obligatorio.')
+    const nombreError = validarSoloTexto(form.nombre, {
+      requerido: true,
+      etiqueta: 'El nombre',
+    })
+    if (nombreError) {
+      setFieldErrors({ nombre: nombreError })
+      setModalError(null)
       return
     }
 
+    const nombre = form.nombre.trim()
+    setFieldErrors({})
     setSaving(true)
     setModalError(null)
 
@@ -367,10 +387,17 @@ export default function ObrasSocialesTab() {
             type="text"
             required
             value={form.nombre}
-            onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+            onChange={(e) => handleNombreChange(e.target.value)}
             placeholder="Ej.: APOS, OSUNLaR, Particular"
-            className={INPUT_CLASS}
+            aria-invalid={Boolean(fieldErrors.nombre)}
+            aria-describedby={fieldErrors.nombre ? 'os-nombre-error' : undefined}
+            className={getFieldInputClass(INPUT_BASE_CLASS, Boolean(fieldErrors.nombre))}
           />
+          {fieldErrors.nombre && (
+            <p id="os-nombre-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.nombre}
+            </p>
+          )}
         </div>
 
         <div>

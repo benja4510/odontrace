@@ -7,6 +7,11 @@ import CatalogoConfirmModal from './CatalogoConfirmModal'
 import EstadoBadge from './EstadoBadge'
 import ErrorAlert from './ErrorAlert'
 import { formatSupabaseError } from './utils'
+import {
+  getFieldInputClass,
+  validarSoloTexto,
+  validarTelefono,
+} from '../../utils/validaciones'
 
 const EMPTY_FORM = {
   nombre: '',
@@ -15,8 +20,24 @@ const EMPTY_FORM = {
   activa: true,
 }
 
-const INPUT_CLASS =
-  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20'
+const INPUT_BASE_CLASS =
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
+
+const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
+
+function validateSucursalForm(form, { checkRequired = true } = {}) {
+  const errors = {}
+  const nombreError = validarSoloTexto(form.nombre, {
+    requerido: checkRequired,
+    etiqueta: 'El nombre',
+  })
+  if (nombreError) errors.nombre = nombreError
+
+  const telefonoError = validarTelefono(form.telefono, { requerido: false })
+  if (telefonoError) errors.telefono = telefonoError
+
+  return errors
+}
 
 export default function SucursalesTab() {
   const [items, setItems] = useState([])
@@ -27,6 +48,7 @@ export default function SucursalesTab() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [modalError, setModalError] = useState(null)
 
@@ -85,6 +107,7 @@ export default function SucursalesTab() {
   function openCreateModal() {
     setEditingItem(null)
     setForm(EMPTY_FORM)
+    setFieldErrors({})
     setModalError(null)
     setModalOpen(true)
   }
@@ -97,18 +120,38 @@ export default function SucursalesTab() {
       telefono: item.telefono ?? '',
       activa: Boolean(item.activa),
     })
+    setFieldErrors({})
     setModalError(null)
     setModalOpen(true)
   }
 
+  function handleNombreChange(value) {
+    setForm((f) => ({ ...f, nombre: value }))
+    setFieldErrors((prev) => ({
+      ...prev,
+      nombre: validarSoloTexto(value, { requerido: false, etiqueta: 'El nombre' }),
+    }))
+  }
+
+  function handleTelefonoChange(value) {
+    setForm((f) => ({ ...f, telefono: value }))
+    setFieldErrors((prev) => ({
+      ...prev,
+      telefono: validarTelefono(value, { requerido: false }),
+    }))
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
-    const nombre = form.nombre.trim()
-    if (!nombre) {
-      setModalError('El nombre de la sucursal es obligatorio.')
+    const validationErrors = validateSucursalForm(form, { checkRequired: true })
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors)
+      setModalError(null)
       return
     }
 
+    const nombre = form.nombre.trim()
+    setFieldErrors({})
     setSaving(true)
     setModalError(null)
 
@@ -370,10 +413,17 @@ export default function SucursalesTab() {
             type="text"
             required
             value={form.nombre}
-            onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+            onChange={(e) => handleNombreChange(e.target.value)}
             placeholder="Ej.: Sede Centro"
-            className={INPUT_CLASS}
+            aria-invalid={Boolean(fieldErrors.nombre)}
+            aria-describedby={fieldErrors.nombre ? 'sucursal-nombre-error' : undefined}
+            className={getFieldInputClass(INPUT_BASE_CLASS, Boolean(fieldErrors.nombre))}
           />
+          {fieldErrors.nombre && (
+            <p id="sucursal-nombre-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.nombre}
+            </p>
+          )}
         </div>
 
         <div>
@@ -404,10 +454,22 @@ export default function SucursalesTab() {
             id="sucursal-telefono"
             type="text"
             value={form.telefono}
-            onChange={(e) => setForm((f) => ({ ...f, telefono: e.target.value }))}
+            onChange={(e) => handleTelefonoChange(e.target.value)}
             placeholder="Ej.: +54 9 380 462 0158"
-            className={INPUT_CLASS}
+            aria-invalid={Boolean(fieldErrors.telefono)}
+            aria-describedby={
+              fieldErrors.telefono ? 'sucursal-telefono-error' : undefined
+            }
+            className={getFieldInputClass(
+              INPUT_BASE_CLASS,
+              Boolean(fieldErrors.telefono),
+            )}
           />
+          {fieldErrors.telefono && (
+            <p id="sucursal-telefono-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.telefono}
+            </p>
+          )}
         </div>
 
         <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-700">

@@ -1,0 +1,235 @@
+import { useEffect } from 'react'
+import {
+  AlertTriangle,
+  Calendar,
+  CreditCard,
+  Mail,
+  Pencil,
+  Phone,
+  ShieldCheck,
+  X,
+} from 'lucide-react'
+
+function parseLocalDate(dateString) {
+  if (!dateString) return null
+  const [year, month, day] = String(dateString).split('-').map(Number)
+  if (!year || !month || !day) return null
+  return new Date(year, month - 1, day)
+}
+
+function formatFechaNacimiento(dateString) {
+  const date = parseLocalDate(dateString)
+  if (!date) return '—'
+  return date.toLocaleDateString('es-AR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
+function calcularEdad(dateString) {
+  const birth = parseLocalDate(dateString)
+  if (!birth) return null
+  const today = new Date()
+  let age = today.getFullYear() - birth.getFullYear()
+  const monthDiff = today.getMonth() - birth.getMonth()
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+    age -= 1
+  }
+  return age >= 0 ? age : null
+}
+
+function getInitials(nombre, apellido) {
+  const first = (nombre ?? '').trim().charAt(0)
+  const last = (apellido ?? '').trim().charAt(0)
+  return `${first}${last}`.toUpperCase() || 'P'
+}
+
+export default function PacienteDetalleModal({
+  open,
+  paciente,
+  onClose,
+  onEdit,
+}) {
+  useEffect(() => {
+    if (!open) return
+
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') onClose()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, onClose])
+
+  if (!open || !paciente) return null
+
+  const edad = calcularEdad(paciente.fecha_nacimiento)
+  const tieneAlergias = Boolean(paciente.alergias && paciente.alergias.trim())
+  const obraSocialTexto = paciente.obras_sociales?.nombre
+    ? `${paciente.obras_sociales.nombre}${
+        paciente.obras_sociales.plan ? ` — ${paciente.obras_sociales.plan}` : ''
+      }`
+    : 'Particular / Sin obra social'
+
+  const createdAt = paciente.created_at
+    ? new Date(paciente.created_at).toLocaleDateString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+    : null
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="paciente-detalle-title"
+    >
+      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+        {/* Encabezado */}
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
+              {getInitials(paciente.nombre, paciente.apellido)}
+            </div>
+            <div className="min-w-0">
+              <h2
+                id="paciente-detalle-title"
+                className="truncate text-lg font-semibold text-slate-900"
+              >
+                {paciente.apellido}, {paciente.nombre}
+              </h2>
+              <p className="mt-0.5 font-mono text-xs text-slate-500">
+                DNI {paciente.dni}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Cerrar ficha"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Contenido */}
+        <div className="space-y-5 px-6 py-5">
+          {tieneAlergias ? (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            >
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <div className="min-w-0">
+                <p className="font-semibold text-amber-900">
+                  Alerta de alergias
+                </p>
+                <p className="mt-0.5 whitespace-pre-line text-amber-800">
+                  {paciente.alergias}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
+              Sin alergias registradas.
+            </div>
+          )}
+
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex items-start gap-2.5">
+              <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              <div>
+                <dt className="text-xs font-medium text-slate-500">
+                  Fecha de nacimiento
+                </dt>
+                <dd className="mt-0.5 text-sm text-slate-900">
+                  {formatFechaNacimiento(paciente.fecha_nacimiento)}
+                  {edad !== null && (
+                    <span className="ml-1.5 text-slate-500">({edad} años)</span>
+                  )}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              <div>
+                <dt className="text-xs font-medium text-slate-500">Teléfono</dt>
+                <dd className="mt-0.5 text-sm text-slate-900">
+                  {paciente.telefono || '—'}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 sm:col-span-2">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              <div className="min-w-0">
+                <dt className="text-xs font-medium text-slate-500">Email</dt>
+                <dd className="mt-0.5 break-all text-sm text-slate-900">
+                  {paciente.email || '—'}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+              <div>
+                <dt className="text-xs font-medium text-slate-500">
+                  Obra Social
+                </dt>
+                <dd className="mt-0.5 text-sm font-medium text-slate-900">
+                  {obraSocialTexto}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              <div>
+                <dt className="text-xs font-medium text-slate-500">
+                  N.º de afiliado
+                </dt>
+                <dd className="mt-0.5 font-mono text-sm text-slate-900">
+                  {paciente.numero_afiliado || '—'}
+                </dd>
+              </div>
+            </div>
+          </dl>
+
+          {createdAt && (
+            <p className="border-t border-slate-100 pt-3 text-xs text-slate-400">
+              Ficha registrada el {createdAt}
+            </p>
+          )}
+        </div>
+
+        {/* Acciones */}
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+          <button
+            type="button"
+            onClick={() => onEdit(paciente)}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+          >
+            <Pencil className="h-4 w-4" />
+            <span>Editar</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-teal-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

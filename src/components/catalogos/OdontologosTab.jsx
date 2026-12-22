@@ -7,6 +7,11 @@ import CatalogoConfirmModal from './CatalogoConfirmModal'
 import EstadoBadge from './EstadoBadge'
 import ErrorAlert from './ErrorAlert'
 import { formatSupabaseError } from './utils'
+import {
+  getFieldInputClass,
+  validarSoloTexto,
+  validarTelefono,
+} from '../../utils/validaciones'
 
 const SELECT_ODONTOLOGOS =
   'id, nombre, apellido, matricula, especialidad, telefono, sucursal_id, activo, sucursales(nombre)'
@@ -21,8 +26,36 @@ const EMPTY_FORM = {
   activo: true,
 }
 
-const INPUT_CLASS =
-  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20'
+const INPUT_BASE_CLASS =
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
+
+const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
+
+function validateOdontologoForm(form) {
+  const errors = {}
+  const nombreError = validarSoloTexto(form.nombre, {
+    requerido: true,
+    etiqueta: 'El nombre',
+  })
+  if (nombreError) errors.nombre = nombreError
+
+  const apellidoError = validarSoloTexto(form.apellido, {
+    requerido: true,
+    etiqueta: 'El apellido',
+  })
+  if (apellidoError) errors.apellido = apellidoError
+
+  const especialidadError = validarSoloTexto(form.especialidad, {
+    requerido: false,
+    etiqueta: 'La especialidad',
+  })
+  if (especialidadError) errors.especialidad = especialidadError
+
+  const telefonoError = validarTelefono(form.telefono, { requerido: false })
+  if (telefonoError) errors.telefono = telefonoError
+
+  return errors
+}
 
 function sortOdontologos(list) {
   return [...list].sort((a, b) => {
@@ -43,6 +76,7 @@ export default function OdontologosTab() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [modalError, setModalError] = useState(null)
 
@@ -141,6 +175,7 @@ export default function OdontologosTab() {
   function openCreateModal() {
     setEditingItem(null)
     setForm(EMPTY_FORM)
+    setFieldErrors({})
     setModalError(null)
     fetchSucursales()
     setModalOpen(true)
@@ -157,22 +192,52 @@ export default function OdontologosTab() {
       sucursal_id: item.sucursal_id != null ? String(item.sucursal_id) : '',
       activo: Boolean(item.activo),
     })
+    setFieldErrors({})
     setModalError(null)
     fetchSucursales()
     setModalOpen(true)
   }
 
+  function handleFieldChange(field, value) {
+    setForm((f) => ({ ...f, [field]: value }))
+    let errorMsg = null
+    if (field === 'nombre') {
+      errorMsg = validarSoloTexto(value, { requerido: false, etiqueta: 'El nombre' })
+    } else if (field === 'apellido') {
+      errorMsg = validarSoloTexto(value, {
+        requerido: false,
+        etiqueta: 'El apellido',
+      })
+    } else if (field === 'especialidad') {
+      errorMsg = validarSoloTexto(value, {
+        requerido: false,
+        etiqueta: 'La especialidad',
+      })
+    } else if (field === 'telefono') {
+      errorMsg = validarTelefono(value, { requerido: false })
+    }
+    setFieldErrors((prev) => ({ ...prev, [field]: errorMsg }))
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
+    const validationErrors = validateOdontologoForm(form)
     const nombre = form.nombre.trim()
     const apellido = form.apellido.trim()
     const matricula = form.matricula.trim()
 
-    if (!nombre || !apellido || !matricula) {
-      setModalError('Nombre, apellido y matrícula son obligatorios.')
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors)
+      setModalError(null)
       return
     }
 
+    if (!matricula) {
+      setModalError('La matrícula es obligatoria.')
+      return
+    }
+
+    setFieldErrors({})
     setSaving(true)
     setModalError(null)
 
@@ -448,10 +513,20 @@ export default function OdontologosTab() {
               type="text"
               required
               value={form.nombre}
-              onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+              onChange={(e) => handleFieldChange('nombre', e.target.value)}
               placeholder="Ej.: Laura"
-              className={INPUT_CLASS}
+              aria-invalid={Boolean(fieldErrors.nombre)}
+              aria-describedby={fieldErrors.nombre ? 'odo-nombre-error' : undefined}
+              className={getFieldInputClass(
+                INPUT_BASE_CLASS,
+                Boolean(fieldErrors.nombre),
+              )}
             />
+            {fieldErrors.nombre && (
+              <p id="odo-nombre-error" className="mt-1 text-xs text-red-600">
+                {fieldErrors.nombre}
+              </p>
+            )}
           </div>
 
           <div>
@@ -466,10 +541,22 @@ export default function OdontologosTab() {
               type="text"
               required
               value={form.apellido}
-              onChange={(e) => setForm((f) => ({ ...f, apellido: e.target.value }))}
+              onChange={(e) => handleFieldChange('apellido', e.target.value)}
               placeholder="Ej.: Gómez"
-              className={INPUT_CLASS}
+              aria-invalid={Boolean(fieldErrors.apellido)}
+              aria-describedby={
+                fieldErrors.apellido ? 'odo-apellido-error' : undefined
+              }
+              className={getFieldInputClass(
+                INPUT_BASE_CLASS,
+                Boolean(fieldErrors.apellido),
+              )}
             />
+            {fieldErrors.apellido && (
+              <p id="odo-apellido-error" className="mt-1 text-xs text-red-600">
+                {fieldErrors.apellido}
+              </p>
+            )}
           </div>
         </div>
 
@@ -503,10 +590,22 @@ export default function OdontologosTab() {
               id="odo-telefono"
               type="text"
               value={form.telefono}
-              onChange={(e) => setForm((f) => ({ ...f, telefono: e.target.value }))}
+              onChange={(e) => handleFieldChange('telefono', e.target.value)}
               placeholder="Ej.: +54 9 380 462 0158"
-              className={INPUT_CLASS}
+              aria-invalid={Boolean(fieldErrors.telefono)}
+              aria-describedby={
+                fieldErrors.telefono ? 'odo-telefono-error' : undefined
+              }
+              className={getFieldInputClass(
+                INPUT_BASE_CLASS,
+                Boolean(fieldErrors.telefono),
+              )}
             />
+            {fieldErrors.telefono && (
+              <p id="odo-telefono-error" className="mt-1 text-xs text-red-600">
+                {fieldErrors.telefono}
+              </p>
+            )}
           </div>
         </div>
 
@@ -521,10 +620,22 @@ export default function OdontologosTab() {
             id="odo-especialidad"
             type="text"
             value={form.especialidad}
-            onChange={(e) => setForm((f) => ({ ...f, especialidad: e.target.value }))}
+            onChange={(e) => handleFieldChange('especialidad', e.target.value)}
             placeholder="Ej.: Ortodoncia, Endodoncia, Implantología"
-            className={INPUT_CLASS}
+            aria-invalid={Boolean(fieldErrors.especialidad)}
+            aria-describedby={
+              fieldErrors.especialidad ? 'odo-especialidad-error' : undefined
+            }
+            className={getFieldInputClass(
+              INPUT_BASE_CLASS,
+              Boolean(fieldErrors.especialidad),
+            )}
           />
+          {fieldErrors.especialidad && (
+            <p id="odo-especialidad-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.especialidad}
+            </p>
+          )}
         </div>
 
         <div>

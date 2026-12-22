@@ -429,7 +429,7 @@ export default function OdontologosTab() {
             ? 'Actualizá los datos del profesional seleccionado.'
             : 'Registrá un nuevo profesional y asignale una sucursal.'
         }
-        submitLabel={editingItem ? 'Guardar cambios' : 'Crear odontólogo'}
+        submitLabel={editingItem ? 'Guardar cambios' : 'Añadir odontólogo'}
         saving={saving}
         error={modalError}
         onClose={() => setModalOpen(false)}
@@ -504,7 +504,7 @@ export default function OdontologosTab() {
               type="text"
               value={form.telefono}
               onChange={(e) => setForm((f) => ({ ...f, telefono: e.target.value }))}
-              placeholder="Ej.: +54 11 5555-9876"
+              placeholder="Ej.: +54 9 380 462 0158"
               className={INPUT_CLASS}
             />
           </div>

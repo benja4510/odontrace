@@ -349,7 +349,7 @@ export default function ObrasSocialesTab() {
             ? 'Actualizá los datos de la cobertura seleccionada.'
             : 'Registrá una nueva obra social o prepaga.'
         }
-        submitLabel={editingItem ? 'Guardar cambios' : 'Crear obra social'}
+        submitLabel={editingItem ? 'Guardar cambios' : 'Añadir obra social'}
         saving={saving}
         error={modalError}
         onClose={() => setModalOpen(false)}
@@ -368,7 +368,7 @@ export default function ObrasSocialesTab() {
             required
             value={form.nombre}
             onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
-            placeholder="Ej.: OSDE, Swiss Medical, Particular"
+            placeholder="Ej.: APOS, OSUNLaR, Particular"
             className={INPUT_CLASS}
           />
         </div>

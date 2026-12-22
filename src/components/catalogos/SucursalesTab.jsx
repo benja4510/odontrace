@@ -388,7 +388,7 @@ export default function SucursalesTab() {
             type="text"
             value={form.direccion}
             onChange={(e) => setForm((f) => ({ ...f, direccion: e.target.value }))}
-            placeholder="Ej.: Av. Corrientes 1234"
+            placeholder="Ej.: Av. Ángel Vicente Peñaloza 505"
             className={INPUT_CLASS}
           />
         </div>
@@ -405,7 +405,7 @@ export default function SucursalesTab() {
             type="text"
             value={form.telefono}
             onChange={(e) => setForm((f) => ({ ...f, telefono: e.target.value }))}
-            placeholder="Ej.: +54 11 4555-1234"
+            placeholder="Ej.: +54 9 380 462 0158"
             className={INPUT_CLASS}
           />
         </div>

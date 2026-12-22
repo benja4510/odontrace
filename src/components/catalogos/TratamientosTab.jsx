@@ -428,7 +428,7 @@ export default function TratamientosTab() {
               htmlFor="trat-precio"
               className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              Precio (ARS) *
+              Precio *
             </label>
             <input
               id="trat-precio"

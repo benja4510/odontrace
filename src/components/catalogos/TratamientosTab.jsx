@@ -1,13 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ClipboardList, Loader2, Pencil, Power, Trash2 } from 'lucide-react'
-import { supabase } from '../../supabaseClient'
-import CatalogoToolbar from './CatalogoToolbar'
-import CatalogoModal from './CatalogoModal'
-import CatalogoConfirmModal from './CatalogoConfirmModal'
-import EstadoBadge from './EstadoBadge'
-import ErrorAlert from './ErrorAlert'
-import { formatARS, formatDuration, formatSupabaseError } from './utils'
-import { getFieldInputClass, validarSoloTexto } from '../../utils/validaciones'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y filtrado memorizado
+import { ClipboardList, Loader2, Pencil, Power, Trash2 } from 'lucide-react' // Íconos de tratamientos, carga, editar, estado y eliminar
+import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
+import CatalogoToolbar from './CatalogoToolbar' // Barra superior con buscador, actualizar y botón Nuevo
+import CatalogoModal from './CatalogoModal' // Modal reutilizable de alta/edición
+import CatalogoConfirmModal from './CatalogoConfirmModal' // Modal reutilizable de confirmación de borrado
+import EstadoBadge from './EstadoBadge' // Etiqueta visual Activo / Inactivo
+import ErrorAlert from './ErrorAlert' // Banner para mostrar errores de Supabase
+import { formatARS, formatDuration, formatSupabaseError } from './utils' // Formateadores de moneda ARS, duración y errores
+import { getFieldInputClass, validarSoloTexto } from '../../utils/validaciones' // Validación de texto y clases con borde rojo
+
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
 
 const EMPTY_FORM = {
   nombre: '',
@@ -15,32 +23,38 @@ const EMPTY_FORM = {
   precio: '',
   duracion_minutos: '',
   activo: true,
-}
+} // Valores iniciales del formulario al crear un tratamiento nuevo
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Estilos base compartidos por los inputs
 
-const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
+const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
+// Pestaña de gestión CRUD para las prestaciones clínicas (tabla tratamientos).
 export default function TratamientosTab() {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [search, setSearch] = useState('')
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
 
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState(null)
-  const [form, setForm] = useState(EMPTY_FORM)
-  const [fieldErrors, setFieldErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const [modalError, setModalError] = useState(null)
+  const [items, setItems] = useState([]) // Lista de tratamientos traídos desde Supabase
+  const [loading, setLoading] = useState(true) // Controla el spinner de carga inicial o recarga
+  const [error, setError] = useState(null) // Mensaje de error general de la tabla
+  const [search, setSearch] = useState('') // Texto escrito en el buscador rápido
 
-  const [togglingId, setTogglingId] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false) // Indica si el modal de alta/edición está abierto
+  const [editingItem, setEditingItem] = useState(null) // Tratamiento en edición (null si es alta nueva)
+  const [form, setForm] = useState(EMPTY_FORM) // Valores actuales del formulario
+  const [fieldErrors, setFieldErrors] = useState({}) // Errores de validación por campo
+  const [saving, setSaving] = useState(false) // Bloquea el botón mientras guarda en Supabase
+  const [modalError, setModalError] = useState(null) // Error de Supabase mostrado dentro del modal
 
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState(null)
+  const [togglingId, setTogglingId] = useState(null) // Id del tratamiento cuyo estado se está cambiando
 
+  const [deleteTarget, setDeleteTarget] = useState(null) // Tratamiento seleccionado para eliminar
+  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
+  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla la eliminación
+
+  // Vuelve a pedir la lista de tratamientos a Supabase cuando el usuario pulsa Actualizar.
   const fetchTratamientos = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -57,6 +71,7 @@ export default function TratamientosTab() {
     setLoading(false)
   }, [])
 
+  // Carga los tratamientos automáticamente al montar la pestaña.
   useEffect(() => {
     let active = true
     supabase
@@ -77,6 +92,7 @@ export default function TratamientosTab() {
     }
   }, [])
 
+  // Filtra los tratamientos en memoria por nombre o descripción según el buscador.
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return items
@@ -87,6 +103,11 @@ export default function TratamientosTab() {
     )
   }, [items, search])
 
+  // =========================================================
+  // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
+  // =========================================================
+
+  // Abre el modal vacío y limpio para registrar un nuevo tratamiento.
   function openCreateModal() {
     setEditingItem(null)
     setForm(EMPTY_FORM)
@@ -95,6 +116,7 @@ export default function TratamientosTab() {
     setModalOpen(true)
   }
 
+  // Abre el modal precargando los datos del tratamiento seleccionado.
   function openEditModal(item) {
     setEditingItem(item)
     setForm({
@@ -110,6 +132,7 @@ export default function TratamientosTab() {
     setModalOpen(true)
   }
 
+  // Actualiza el nombre y lo valida en vivo mientras el usuario escribe.
   function handleNombreChange(value) {
     setForm((f) => ({ ...f, nombre: value }))
     setFieldErrors((prev) => ({
@@ -118,6 +141,7 @@ export default function TratamientosTab() {
     }))
   }
 
+  // Valida nombre, precio y duración antes de ejecutar INSERT o UPDATE en Supabase.
   async function handleSubmit(e) {
     e.preventDefault()
     const nombreError = validarSoloTexto(form.nombre, {
@@ -199,6 +223,7 @@ export default function TratamientosTab() {
     setModalOpen(false)
   }
 
+  // Activa o desactiva el tratamiento cambiando su campo activo en Supabase.
   async function handleToggleActivo(item) {
     setTogglingId(item.id)
     setError(null)
@@ -223,11 +248,13 @@ export default function TratamientosTab() {
     setTogglingId(null)
   }
 
+  // Guarda el tratamiento seleccionado y abre el modal de confirmación para borrarlo.
   function openDeleteModal(item) {
     setDeleteTarget(item)
     setDeleteError(null)
   }
 
+  // Elimina el tratamiento confirmado en Supabase y actualiza la tabla local.
   async function handleConfirmDelete() {
     if (!deleteTarget) return
     setDeleting(true)
@@ -258,8 +285,13 @@ export default function TratamientosTab() {
     setDeleteTarget(null)
   }
 
+  // =========================================================
+  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
+
   return (
     <div className="space-y-4">
+      {/* Barra superior con buscador, actualizar y botón Nuevo tratamiento */}
       <CatalogoToolbar
         search={search}
         onSearchChange={setSearch}
@@ -270,8 +302,10 @@ export default function TratamientosTab() {
         loading={loading}
       />
 
+      {/* Alerta de error general si falla una consulta o acción */}
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
+      {/* Tabla responsiva de tratamientos */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
@@ -286,6 +320,7 @@ export default function TratamientosTab() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
+              {/* Estado de carga, estado vacío o listado de filas */}
               {loading ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
@@ -386,6 +421,7 @@ export default function TratamientosTab() {
             </tbody>
           </table>
         </div>
+        {/* Pie de tabla con el contador de tratamientos visibles */}
         {!loading && filteredItems.length > 0 && (
           <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500">
             Mostrando {filteredItems.length} de {items.length}{' '}
@@ -394,6 +430,7 @@ export default function TratamientosTab() {
         )}
       </div>
 
+      {/* Modal reutilizable para crear o editar un tratamiento */}
       <CatalogoModal
         open={modalOpen}
         title={editingItem ? 'Editar tratamiento' : 'Nuevo tratamiento'}
@@ -505,6 +542,7 @@ export default function TratamientosTab() {
         </label>
       </CatalogoModal>
 
+      {/* Modal de confirmación antes de eliminar un tratamiento */}
       <CatalogoConfirmModal
         open={Boolean(deleteTarget)}
         title="Eliminar tratamiento"

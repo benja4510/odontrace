@@ -1,7 +1,16 @@
-import { useEffect } from 'react'
-import { AlertTriangle, Loader2, X } from 'lucide-react'
-import ErrorAlert from './ErrorAlert'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
 
+import { useEffect } from 'react' // Hook para escuchar la tecla Escape mientras la confirmación está abierta
+import { AlertTriangle, Loader2, X } from 'lucide-react' // Íconos de advertencia, carga y cierre
+import ErrorAlert from './ErrorAlert' // Banner para mostrar errores si la eliminación falla
+
+// =========================================================
+// BLOQUE 2: COMPONENTE DE CONFIRMACIÓN
+// =========================================================
+
+// Modal reutilizable que pide confirmación antes de eliminar un registro definitivamente.
 export default function CatalogoConfirmModal({
   open,
   title,
@@ -12,9 +21,15 @@ export default function CatalogoConfirmModal({
   onClose,
   onConfirm,
 }) {
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
+
+  // Permite cerrar el modal con la tecla Escape si no está eliminando.
   useEffect(() => {
     if (!open) return
 
+    // Cierra la ventana cuando el usuario presiona Escape.
     function handleKeyDown(e) {
       if (e.key === 'Escape' && !loading) {
         onClose()
@@ -27,7 +42,12 @@ export default function CatalogoConfirmModal({
 
   if (!open) return null
 
+  // =========================================================
+  // BLOQUE 4: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
+
   return (
+    // Fondo oscuro que permite cancelar al hacer clic afuera
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
       onMouseDown={(e) => {
@@ -37,7 +57,9 @@ export default function CatalogoConfirmModal({
       aria-modal="true"
       aria-labelledby="catalogo-confirm-title"
     >
+      {/* Tarjeta principal de confirmación */}
       <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+        {/* Encabezado con ícono de advertencia, título y descripción */}
         <div className="flex items-start justify-between gap-3 px-6 pt-5">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
@@ -64,12 +86,14 @@ export default function CatalogoConfirmModal({
           </button>
         </div>
 
+        {/* Error opcional de Supabase (por ejemplo, restricción de clave foránea o RLS) */}
         {error && (
           <div className="px-6 pt-4">
             <ErrorAlert message={error} />
           </div>
         )}
 
+        {/* Pie con botones Cancelar y Eliminar */}
         <div className="mt-5 flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
           <button
             type="button"

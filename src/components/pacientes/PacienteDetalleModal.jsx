@@ -1,15 +1,24 @@
-import { useEffect } from 'react'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useEffect } from 'react' // Hook para escuchar la tecla Escape mientras la ficha está abierta
 import {
-  AlertTriangle,
-  Calendar,
-  CreditCard,
-  Mail,
-  Pencil,
-  Phone,
-  ShieldCheck,
-  X,
+  AlertTriangle, // Ícono de alerta para destacar alergias
+  Calendar, // Ícono de fecha de nacimiento
+  CreditCard, // Ícono de número de afiliado
+  Mail, // Ícono de correo electrónico
+  Pencil, // Ícono del botón Editar
+  Phone, // Ícono de teléfono
+  ShieldCheck, // Ícono de obra social
+  X, // Ícono de cierre del modal
 } from 'lucide-react'
 
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
+
+// Convierte una fecha "YYYY-MM-DD" a un objeto Date local evitando desfases de zona horaria.
 function parseLocalDate(dateString) {
   if (!dateString) return null
   const [year, month, day] = String(dateString).split('-').map(Number)
@@ -17,6 +26,7 @@ function parseLocalDate(dateString) {
   return new Date(year, month - 1, day)
 }
 
+// Formatea la fecha de nacimiento en formato argentino (DD/MM/YYYY) al mostrar la ficha.
 function formatFechaNacimiento(dateString) {
   const date = parseLocalDate(dateString)
   if (!date) return '—'
@@ -27,6 +37,7 @@ function formatFechaNacimiento(dateString) {
   })
 }
 
+// Calcula la edad actual del paciente a partir de su fecha de nacimiento.
 function calcularEdad(dateString) {
   const birth = parseLocalDate(dateString)
   if (!birth) return null
@@ -39,21 +50,29 @@ function calcularEdad(dateString) {
   return age >= 0 ? age : null
 }
 
+// Obtiene las iniciales del nombre y apellido para mostrarlas en el avatar circular.
 function getInitials(nombre, apellido) {
   const first = (nombre ?? '').trim().charAt(0)
   const last = (apellido ?? '').trim().charAt(0)
   return `${first}${last}`.toUpperCase() || 'P'
 }
 
+// Modal de solo lectura que muestra la ficha completa de un paciente seleccionado.
 export default function PacienteDetalleModal({
   open,
   paciente,
   onClose,
   onEdit,
 }) {
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
+
+  // Permite cerrar la ficha presionando la tecla Escape.
   useEffect(() => {
     if (!open) return
 
+    // Ejecuta el cierre cuando se presiona Escape.
     function handleKeyDown(e) {
       if (e.key === 'Escape') onClose()
     }
@@ -64,13 +83,17 @@ export default function PacienteDetalleModal({
 
   if (!open || !paciente) return null
 
-  const edad = calcularEdad(paciente.fecha_nacimiento)
-  const tieneAlergias = Boolean(paciente.alergias && paciente.alergias.trim())
+  // =========================================================
+  // BLOQUE 4: DATOS DERIVADOS (cálculos antes de dibujar)
+  // =========================================================
+
+  const edad = calcularEdad(paciente.fecha_nacimiento) // Edad en años (o null si no hay fecha)
+  const tieneAlergias = Boolean(paciente.alergias && paciente.alergias.trim()) // Indica si debe mostrarse la alerta
   const obraSocialTexto = paciente.obras_sociales?.nombre
     ? `${paciente.obras_sociales.nombre}${
         paciente.obras_sociales.plan ? ` — ${paciente.obras_sociales.plan}` : ''
       }`
-    : 'Particular / Sin obra social'
+    : 'Particular / Sin obra social' // Texto legible de cobertura y plan
 
   const createdAt = paciente.created_at
     ? new Date(paciente.created_at).toLocaleDateString('es-AR', {
@@ -78,9 +101,14 @@ export default function PacienteDetalleModal({
         month: '2-digit',
         year: 'numeric',
       })
-    : null
+    : null // Fecha de alta formateada si existe
+
+  // =========================================================
+  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
 
   return (
+    // Fondo oscuro que cierra la ficha al hacer clic fuera de la tarjeta
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
       onMouseDown={(e) => {
@@ -91,7 +119,7 @@ export default function PacienteDetalleModal({
       aria-labelledby="paciente-detalle-title"
     >
       <div className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-        {/* Encabezado */}
+        {/* Encabezado con iniciales, nombre completo y DNI */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
@@ -120,8 +148,9 @@ export default function PacienteDetalleModal({
           </button>
         </div>
 
-        {/* Contenido */}
+        {/* Contenido principal de la ficha */}
         <div className="space-y-5 px-6 py-5">
+          {/* Alerta destacada si el paciente tiene alergias registradas */}
           {tieneAlergias ? (
             <div
               role="alert"
@@ -143,6 +172,7 @@ export default function PacienteDetalleModal({
             </div>
           )}
 
+          {/* Lista de datos personales, contacto y cobertura */}
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex items-start gap-2.5">
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
@@ -204,6 +234,7 @@ export default function PacienteDetalleModal({
             </div>
           </dl>
 
+          {/* Fecha en que se registró la ficha */}
           {createdAt && (
             <p className="border-t border-slate-100 pt-3 text-xs text-slate-400">
               Ficha registrada el {createdAt}
@@ -211,7 +242,7 @@ export default function PacienteDetalleModal({
           )}
         </div>
 
-        {/* Acciones */}
+        {/* Pie con acceso directo a Editar y botón Cerrar */}
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
           <button
             type="button"

@@ -1,28 +1,37 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y filtros memorizados
 import {
-  AlertTriangle,
-  Eye,
-  Loader2,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Search,
-  Trash2,
-  Users,
-  X,
+  AlertTriangle, // Ícono de alerta para pacientes con alergias
+  Eye, // Ícono del botón Ver ficha
+  Loader2, // Spinner animado durante la carga
+  Pencil, // Ícono del botón Editar
+  Plus, // Ícono del botón Añadir paciente
+  RefreshCw, // Ícono del botón Actualizar
+  Search, // Lupa del buscador
+  Trash2, // Ícono del botón Eliminar
+  Users, // Ícono para el estado vacío
+  X, // Cruz para limpiar la búsqueda
 } from 'lucide-react'
-import { supabase } from '../../supabaseClient'
-import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal'
-import ErrorAlert from '../../components/catalogos/ErrorAlert'
-import { formatSupabaseError } from '../../components/catalogos/utils'
-import PacienteFormModal from '../../components/pacientes/PacienteFormModal'
-import PacienteDetalleModal from '../../components/pacientes/PacienteDetalleModal'
+import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
+import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación de borrado reutilizado
+import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de error reutilizado
+import { formatSupabaseError } from '../../components/catalogos/utils' // Formatea errores exactos de Supabase
+import PacienteFormModal from '../../components/pacientes/PacienteFormModal' // Modal de alta y edición de pacientes
+import PacienteDetalleModal from '../../components/pacientes/PacienteDetalleModal' // Modal de ficha rápida de solo lectura
+
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
 
 const SELECT_PACIENTES =
-  'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, created_at, obras_sociales(id, nombre, plan)'
+  'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, created_at, obras_sociales(id, nombre, plan)' // Columnas y relación de obra social que pide a Supabase
 
-const SIN_OBRA_SOCIAL_VALUE = 'sin-obra-social'
+const SIN_OBRA_SOCIAL_VALUE = 'sin-obra-social' // Valor especial del filtro para pacientes particulares
 
+// Ordena alfabéticamente la lista de pacientes por apellido y luego por nombre.
 function sortPacientes(list) {
   return [...list].sort((a, b) => {
     const byApellido = (a.apellido ?? '').localeCompare(b.apellido ?? '', 'es')
@@ -31,6 +40,7 @@ function sortPacientes(list) {
   })
 }
 
+// Ordena las obras sociales poniendo primero las activas y luego por nombre.
 function sortObrasSociales(list) {
   return [...list].sort((a, b) => {
     if (Boolean(a.activa) !== Boolean(b.activa)) return a.activa ? -1 : 1
@@ -38,24 +48,30 @@ function sortObrasSociales(list) {
   })
 }
 
+// Página principal del módulo de Pacientes con listado, búsqueda, filtros y CRUD completo.
 export default function PacientesPage() {
-  const [pacientes, setPacientes] = useState([])
-  const [obrasSociales, setObrasSociales] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
 
-  const [search, setSearch] = useState('')
-  const [obraSocialFilter, setObraSocialFilter] = useState('')
+  const [pacientes, setPacientes] = useState([]) // Lista de pacientes traídos desde Supabase
+  const [obrasSociales, setObrasSociales] = useState([]) // Lista de obras sociales para el filtro y el formulario
+  const [loading, setLoading] = useState(true) // Controla el indicador de carga de la tabla
+  const [error, setError] = useState(null) // Mensaje de error general mostrado arriba de la tabla
 
-  const [formOpen, setFormOpen] = useState(false)
-  const [editingPaciente, setEditingPaciente] = useState(null)
+  const [search, setSearch] = useState('') // Texto de búsqueda por nombre, apellido o DNI
+  const [obraSocialFilter, setObraSocialFilter] = useState('') // Filtro desplegable por obra social
 
-  const [detallePaciente, setDetallePaciente] = useState(null)
+  const [formOpen, setFormOpen] = useState(false) // Indica si el modal de alta/edición está abierto
+  const [editingPaciente, setEditingPaciente] = useState(null) // Paciente en edición (null si es alta nueva)
 
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState(null)
+  const [detallePaciente, setDetallePaciente] = useState(null) // Paciente abierto en la vista rápida de ficha
 
+  const [deleteTarget, setDeleteTarget] = useState(null) // Paciente elegido para eliminar
+  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
+  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla la eliminación
+
+  // Actualiza el listado de obras sociales desde Supabase cuando se abre el modal o se recarga.
   const fetchObrasSociales = useCallback(async () => {
     const { data, error: osError } = await supabase
       .from('obras_sociales')
@@ -70,6 +86,7 @@ export default function PacientesPage() {
     }
   }, [])
 
+  // Vuelve a traer la lista de pacientes desde Supabase cuando el usuario pulsa Actualizar.
   const fetchPacientes = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -87,6 +104,7 @@ export default function PacientesPage() {
     setLoading(false)
   }, [])
 
+  // Carga pacientes y obras sociales automáticamente al montar la página.
   useEffect(() => {
     let active = true
 
@@ -124,6 +142,7 @@ export default function PacientesPage() {
     }
   }, [])
 
+  // Filtra los pacientes en memoria combinando el filtro de obra social y el texto buscado.
   const filteredPacientes = useMemo(() => {
     const query = search.trim().toLowerCase()
 
@@ -148,12 +167,18 @@ export default function PacientesPage() {
     })
   }, [pacientes, search, obraSocialFilter])
 
+  // =========================================================
+  // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
+  // =========================================================
+
+  // Abre el modal vacío para registrar un nuevo paciente refrescando antes las obras sociales.
   function handleOpenCreate() {
     setEditingPaciente(null)
     fetchObrasSociales()
     setFormOpen(true)
   }
 
+  // Abre el modal de edición precargado con el paciente seleccionado (cerrando la ficha si estaba abierta).
   function handleOpenEdit(paciente) {
     setDetallePaciente(null)
     setEditingPaciente(paciente)
@@ -161,6 +186,7 @@ export default function PacientesPage() {
     setFormOpen(true)
   }
 
+  // Actualiza el estado local cuando el modal termina de crear o editar un paciente con éxito.
   function handleSaved(savedPaciente, isEditing) {
     setPacientes((prev) =>
       sortPacientes(
@@ -173,11 +199,13 @@ export default function PacientesPage() {
     setEditingPaciente(null)
   }
 
+  // Guarda el paciente elegido y abre el modal de confirmación de borrado.
   function handleOpenDelete(paciente) {
     setDeleteTarget(paciente)
     setDeleteError(null)
   }
 
+  // Elimina el paciente confirmado en Supabase y lo quita de la tabla local.
   async function handleConfirmDelete() {
     if (!deleteTarget) return
     setDeleting(true)
@@ -208,11 +236,15 @@ export default function PacientesPage() {
     setDeleteTarget(null)
   }
 
-  const hayFiltrosActivos = Boolean(search.trim() || obraSocialFilter)
+  const hayFiltrosActivos = Boolean(search.trim() || obraSocialFilter) // Permite adaptar el mensaje cuando la tabla queda vacía
+
+  // =========================================================
+  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
 
   return (
     <div className="space-y-6">
-      {/* Encabezado */}
+      {/* Encabezado con título, subtítulo y contador total */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -232,7 +264,7 @@ export default function PacientesPage() {
         </div>
       </div>
 
-      {/* Barra de búsqueda, filtro y acciones */}
+      {/* Barra de búsqueda, filtro por obra social y botones de acción */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative w-full sm:max-w-sm">
@@ -302,9 +334,10 @@ export default function PacientesPage() {
         </div>
       </div>
 
+      {/* Banner de error general */}
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {/* Tabla */}
+      {/* Tabla responsiva de pacientes */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
@@ -319,6 +352,7 @@ export default function PacientesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
+              {/* Estado de carga, estado vacío o listado de pacientes */}
               {loading ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
@@ -438,6 +472,7 @@ export default function PacientesPage() {
           </table>
         </div>
 
+        {/* Pie de tabla con el contador de resultados filtrados */}
         {!loading && filteredPacientes.length > 0 && (
           <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500">
             Mostrando {filteredPacientes.length} de {pacientes.length}{' '}

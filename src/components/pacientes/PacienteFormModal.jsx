@@ -1,23 +1,32 @@
-import { useState } from 'react'
-import { supabase } from '../../supabaseClient'
-import CatalogoModal from '../catalogos/CatalogoModal'
-import { formatSupabaseError } from '../catalogos/utils'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useState } from 'react' // Hook para manejar los datos, errores y estado de guardado del formulario
+import { supabase } from '../../supabaseClient' // Cliente de Supabase para insertar y actualizar pacientes
+import CatalogoModal from '../catalogos/CatalogoModal' // Modal reutilizable de alta/edición
+import { formatSupabaseError } from '../catalogos/utils' // Formatea errores exactos de Supabase
 import {
-  getFieldInputClass,
-  validarDNI,
-  validarEmail,
-  validarSoloTexto,
-  validarTelefono,
+  getFieldInputClass, // Aplica borde rojo cuando un campo tiene error
+  validarDNI, // Valida DNI (solo dígitos)
+  validarEmail, // Valida formato básico de correo electrónico
+  validarSoloTexto, // Valida nombre y apellido (solo letras)
+  validarTelefono, // Valida teléfono (números, espacios, guiones y '+' inicial)
 } from '../../utils/validaciones'
 
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
+
 const SELECT_PACIENTE =
-  'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, created_at, obras_sociales(id, nombre, plan)'
+  'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, created_at, obras_sociales(id, nombre, plan)' // Columnas que devuelve Supabase junto con la obra social relacionada
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Estilos base compartidos por los inputs del formulario
 
-const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
+const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
+// Genera el estado inicial del formulario vacío (alta) o precargado (edición).
 function buildInitialForm(paciente) {
   if (!paciente) {
     return {
@@ -47,6 +56,7 @@ function buildInitialForm(paciente) {
   }
 }
 
+// Ejecuta todas las validaciones obligatorias y opcionales antes de guardar en Supabase.
 function validateForm(form) {
   const errors = {}
 
@@ -74,20 +84,30 @@ function validateForm(form) {
   return errors
 }
 
+// Contenido interno del formulario; se reinicia automáticamente mediante key al cambiar de paciente.
 function PacienteFormContent({
   paciente,
   obrasSociales,
   onClose,
   onSaved,
 }) {
-  const isEditing = Boolean(paciente)
-  const [form, setForm] = useState(() => buildInitialForm(paciente))
-  const [fieldErrors, setFieldErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const [modalError, setModalError] = useState(null)
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
 
-  const todayISO = new Date().toISOString().split('T')[0]
+  const isEditing = Boolean(paciente) // true si se está editando un paciente existente
+  const [form, setForm] = useState(() => buildInitialForm(paciente)) // Valores actuales de todos los campos
+  const [fieldErrors, setFieldErrors] = useState({}) // Errores de validación mostrados debajo de cada input
+  const [saving, setSaving] = useState(false) // Indica si se está enviando la petición a Supabase
+  const [modalError, setModalError] = useState(null) // Error general o devuelto por Supabase (ej. DNI duplicado)
 
+  const todayISO = new Date().toISOString().split('T')[0] // Fecha de hoy para limitar la fecha de nacimiento
+
+  // =========================================================
+  // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
+  // =========================================================
+
+  // Actualiza un campo del formulario y valida en vivo mientras el usuario escribe.
   function handleFieldChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }))
 
@@ -110,6 +130,7 @@ function PacienteFormContent({
     setFieldErrors((prev) => ({ ...prev, [field]: errorMsg }))
   }
 
+  // Valida todos los campos y ejecuta INSERT o UPDATE en Supabase al enviar el formulario.
   async function handleSubmit(e) {
     e.preventDefault()
 
@@ -164,6 +185,10 @@ function PacienteFormContent({
     onSaved(data[0], isEditing)
   }
 
+  // =========================================================
+  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
+
   return (
     <CatalogoModal
       open
@@ -179,6 +204,7 @@ function PacienteFormContent({
       onClose={onClose}
       onSubmit={handleSubmit}
     >
+      {/* Fila 1: Nombre y Apellido */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -234,6 +260,7 @@ function PacienteFormContent({
         </div>
       </div>
 
+      {/* Fila 2: DNI y Fecha de nacimiento */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -281,6 +308,7 @@ function PacienteFormContent({
         </div>
       </div>
 
+      {/* Fila 3: Teléfono y Email */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -334,6 +362,7 @@ function PacienteFormContent({
         </div>
       </div>
 
+      {/* Fila 4: Obra Social y Número de afiliado */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -381,6 +410,7 @@ function PacienteFormContent({
         </div>
       </div>
 
+      {/* Campo de texto libre para alergias u observaciones médicas */}
       <div>
         <label
           htmlFor="pac-alergias"
@@ -401,6 +431,7 @@ function PacienteFormContent({
   )
 }
 
+// Contenedor externo que monta el formulario solo cuando open es true para limpiar el estado automáticamente.
 export default function PacienteFormModal({
   open,
   paciente,

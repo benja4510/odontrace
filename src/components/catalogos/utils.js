@@ -1,3 +1,8 @@
+// =========================================================
+// BLOQUE 1: FORMATEO DE ERRORES DE SUPABASE
+// =========================================================
+
+// Convierte un objeto de error de Supabase en un mensaje legible conservando detalle, sugerencia y código.
 export function formatSupabaseError(error) {
   if (!error) return 'Ocurrió un error desconocido.'
   if (typeof error === 'string') return error
@@ -11,6 +16,11 @@ export function formatSupabaseError(error) {
   return parts.length > 0 ? parts.join(' — ') : 'Error al comunicarse con Supabase.'
 }
 
+// =========================================================
+// BLOQUE 2: FORMATEO DE VALORES (moneda y duración)
+// =========================================================
+
+// Formatea un número como moneda en pesos argentinos (ARS) al dibujar precios en tablas.
 export const formatARS = (value) => {
   if (value === null || value === undefined || value === '') return '—'
   const numeric = Number(value)
@@ -23,6 +33,7 @@ export const formatARS = (value) => {
   }).format(numeric)
 }
 
+// Formatea la duración de un tratamiento agregando el sufijo "min" cuando se muestra en la tabla.
 export const formatDuration = (minutes) => {
   if (minutes === null || minutes === undefined || minutes === '') return '—'
   return `${minutes} min`

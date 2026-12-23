@@ -1,5 +1,14 @@
-import { Plus, RefreshCw, Search, X } from 'lucide-react'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
 
+import { Plus, RefreshCw, Search, X } from 'lucide-react' // Íconos para agregar, recargar, buscar y limpiar
+
+// =========================================================
+// BLOQUE 2: RETURN / JSX (todo lo que se dibuja en pantalla)
+// =========================================================
+
+// Renderiza la barra superior reutilizable de cada catálogo con buscador, actualizar y botón de alta.
 export default function CatalogoToolbar({
   search,
   onSearchChange,
@@ -11,6 +20,7 @@ export default function CatalogoToolbar({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Buscador rápido por texto */}
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
@@ -20,6 +30,7 @@ export default function CatalogoToolbar({
           placeholder={searchPlaceholder}
           className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
         />
+        {/* Botón para borrar la búsqueda cuando hay texto escrito */}
         {search && (
           <button
             type="button"
@@ -32,6 +43,7 @@ export default function CatalogoToolbar({
         )}
       </div>
 
+      {/* Botones de acción: actualizar lista y crear nuevo registro */}
       <div className="flex items-center gap-2">
         <button
           type="button"

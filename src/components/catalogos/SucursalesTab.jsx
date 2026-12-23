@@ -1,30 +1,39 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Building2, Loader2, Pencil, Power, Trash2 } from 'lucide-react'
-import { supabase } from '../../supabaseClient'
-import CatalogoToolbar from './CatalogoToolbar'
-import CatalogoModal from './CatalogoModal'
-import CatalogoConfirmModal from './CatalogoConfirmModal'
-import EstadoBadge from './EstadoBadge'
-import ErrorAlert from './ErrorAlert'
-import { formatSupabaseError } from './utils'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y filtrado memorizado
+import { Building2, Loader2, Pencil, Power, Trash2 } from 'lucide-react' // Íconos de sucursal, carga, editar, activar/desactivar y eliminar
+import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
+import CatalogoToolbar from './CatalogoToolbar' // Barra superior con buscador, actualizar y botón Nuevo
+import CatalogoModal from './CatalogoModal' // Modal reutilizable de alta/edición
+import CatalogoConfirmModal from './CatalogoConfirmModal' // Modal reutilizable de confirmación de borrado
+import EstadoBadge from './EstadoBadge' // Etiqueta visual Activa / Inactiva
+import ErrorAlert from './ErrorAlert' // Banner para mostrar errores de Supabase
+import { formatSupabaseError } from './utils' // Formatea errores exactos devueltos por Supabase
 import {
-  getFieldInputClass,
-  validarSoloTexto,
-  validarTelefono,
+  getFieldInputClass, // Devuelve las clases del input según tenga error o no
+  validarSoloTexto, // Valida que el nombre contenga solo letras
+  validarTelefono, // Valida que el teléfono contenga solo números y separadores válidos
 } from '../../utils/validaciones'
+
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
 
 const EMPTY_FORM = {
   nombre: '',
   direccion: '',
   telefono: '',
   activa: true,
-}
+} // Valores iniciales del formulario al crear una sucursal nueva
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Clases base compartidas por los campos de texto
 
-const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
+const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
+// Valida nombre y teléfono del formulario antes de enviar datos a Supabase.
 function validateSucursalForm(form, { checkRequired = true } = {}) {
   const errors = {}
   const nombreError = validarSoloTexto(form.nombre, {
@@ -39,25 +48,31 @@ function validateSucursalForm(form, { checkRequired = true } = {}) {
   return errors
 }
 
+// Pestaña de gestión CRUD para las sedes (tabla sucursales).
 export default function SucursalesTab() {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [search, setSearch] = useState('')
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
 
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState(null)
-  const [form, setForm] = useState(EMPTY_FORM)
-  const [fieldErrors, setFieldErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const [modalError, setModalError] = useState(null)
+  const [items, setItems] = useState([]) // Lista de sucursales traídas desde Supabase
+  const [loading, setLoading] = useState(true) // Controla el spinner de carga inicial o recarga
+  const [error, setError] = useState(null) // Mensaje de error general de la tabla
+  const [search, setSearch] = useState('') // Texto escrito en el buscador rápido
 
-  const [togglingId, setTogglingId] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false) // Indica si el modal de alta/edición está abierto
+  const [editingItem, setEditingItem] = useState(null) // Sucursal en edición (null si es alta nueva)
+  const [form, setForm] = useState(EMPTY_FORM) // Valores actuales de los campos del formulario
+  const [fieldErrors, setFieldErrors] = useState({}) // Errores de validación por campo
+  const [saving, setSaving] = useState(false) // Bloquea el botón mientras guarda en Supabase
+  const [modalError, setModalError] = useState(null) // Error de Supabase mostrado dentro del modal
 
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState(null)
+  const [togglingId, setTogglingId] = useState(null) // Id de la sucursal cuyo estado se está cambiando
 
+  const [deleteTarget, setDeleteTarget] = useState(null) // Sucursal elegida para eliminar en el modal de confirmación
+  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
+  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla la eliminación
+
+  // Vuelve a pedir la lista de sucursales a Supabase cuando el usuario pulsa Actualizar.
   const fetchSucursales = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -74,6 +89,7 @@ export default function SucursalesTab() {
     setLoading(false)
   }, [])
 
+  // Carga las sucursales automáticamente al montar la pestaña.
   useEffect(() => {
     let active = true
     supabase
@@ -94,6 +110,7 @@ export default function SucursalesTab() {
     }
   }, [])
 
+  // Filtra las sucursales en memoria por nombre, dirección o teléfono según el buscador.
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return items
@@ -104,6 +121,11 @@ export default function SucursalesTab() {
     )
   }, [items, search])
 
+  // =========================================================
+  // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
+  // =========================================================
+
+  // Abre el modal vacío y limpio para registrar una nueva sucursal.
   function openCreateModal() {
     setEditingItem(null)
     setForm(EMPTY_FORM)
@@ -112,6 +134,7 @@ export default function SucursalesTab() {
     setModalOpen(true)
   }
 
+  // Abre el modal precargando los datos de la sucursal que el usuario quiere editar.
   function openEditModal(item) {
     setEditingItem(item)
     setForm({
@@ -125,6 +148,7 @@ export default function SucursalesTab() {
     setModalOpen(true)
   }
 
+  // Actualiza el nombre y lo valida en vivo mientras el usuario escribe.
   function handleNombreChange(value) {
     setForm((f) => ({ ...f, nombre: value }))
     setFieldErrors((prev) => ({
@@ -133,6 +157,7 @@ export default function SucursalesTab() {
     }))
   }
 
+  // Actualiza el teléfono y lo valida en vivo mientras el usuario escribe.
   function handleTelefonoChange(value) {
     setForm((f) => ({ ...f, telefono: value }))
     setFieldErrors((prev) => ({
@@ -141,6 +166,7 @@ export default function SucursalesTab() {
     }))
   }
 
+  // Valida el formulario y ejecuta INSERT o UPDATE en Supabase al guardar.
   async function handleSubmit(e) {
     e.preventDefault()
     const validationErrors = validateSucursalForm(form, { checkRequired: true })
@@ -201,6 +227,7 @@ export default function SucursalesTab() {
     setModalOpen(false)
   }
 
+  // Activa o desactiva la sucursal cambiando su campo activa en Supabase.
   async function handleToggleActiva(item) {
     setTogglingId(item.id)
     setError(null)
@@ -225,11 +252,13 @@ export default function SucursalesTab() {
     setTogglingId(null)
   }
 
+  // Guarda la sucursal seleccionada y abre el modal de confirmación para borrarla.
   function openDeleteModal(item) {
     setDeleteTarget(item)
     setDeleteError(null)
   }
 
+  // Elimina la sucursal confirmada en Supabase y actualiza la tabla local.
   async function handleConfirmDelete() {
     if (!deleteTarget) return
     setDeleting(true)
@@ -260,8 +289,13 @@ export default function SucursalesTab() {
     setDeleteTarget(null)
   }
 
+  // =========================================================
+  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
+
   return (
     <div className="space-y-4">
+      {/* Barra superior con buscador, actualizar y botón Nueva sucursal */}
       <CatalogoToolbar
         search={search}
         onSearchChange={setSearch}
@@ -272,8 +306,10 @@ export default function SucursalesTab() {
         loading={loading}
       />
 
+      {/* Alerta de error general si falla una consulta o acción */}
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
+      {/* Tabla responsiva de sucursales */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
@@ -287,6 +323,7 @@ export default function SucursalesTab() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
+              {/* Estado de carga, estado vacío o listado de filas */}
               {loading ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-12 text-center text-slate-500">
@@ -379,6 +416,7 @@ export default function SucursalesTab() {
             </tbody>
           </table>
         </div>
+        {/* Pie de tabla con el contador de sucursales visibles */}
         {!loading && filteredItems.length > 0 && (
           <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500">
             Mostrando {filteredItems.length} de {items.length}{' '}
@@ -387,6 +425,7 @@ export default function SucursalesTab() {
         )}
       </div>
 
+      {/* Modal reutilizable para crear o editar una sucursal */}
       <CatalogoModal
         open={modalOpen}
         title={editingItem ? 'Editar sucursal' : 'Nueva sucursal'}
@@ -483,6 +522,7 @@ export default function SucursalesTab() {
         </label>
       </CatalogoModal>
 
+      {/* Modal de confirmación antes de eliminar una sucursal */}
       <CatalogoConfirmModal
         open={Boolean(deleteTarget)}
         title="Eliminar sucursal"

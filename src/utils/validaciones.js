@@ -1,15 +1,20 @@
-const SOLO_TEXTO_REGEX = /^[\p{L}\s'\u2019-]+$/u
-const TIENE_NUMEROS_REGEX = /\d/
+// =========================================================
+// BLOQUE 1: EXPRESIONES REGULARES (reglas de formato)
+// =========================================================
 
-const TELEFONO_REGEX = /^\+?[\d\s-]+$/
-const TIENE_LETRAS_REGEX = /\p{L}/u
-const SOLO_DIGITOS_REGEX = /^\d+$/
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const SOLO_TEXTO_REGEX = /^[\p{L}\s'\u2019-]+$/u // Solo letras Unicode (con tildes y ñ), espacios, apóstrofes y guiones
+const TIENE_NUMEROS_REGEX = /\d/ // Detecta si el texto contiene al menos un dígito (0-9)
 
-/**
- * Valida campos de solo texto (nombre, apellido, especialidad, etc.).
- * Permite letras (incluyendo tildes, ñ, Ñ), espacios, apóstrofes y guiones.
- */
+const TELEFONO_REGEX = /^\+?[\d\s-]+$/ // Permite '+' opcional al inicio seguido de dígitos, espacios o guiones
+const TIENE_LETRAS_REGEX = /\p{L}/u // Detecta si el texto contiene al menos una letra
+const SOLO_DIGITOS_REGEX = /^\d+$/ // Exige que toda la cadena sea únicamente números
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // Validación básica con formato usuario@dominio.extensión
+
+// =========================================================
+// BLOQUE 2: FUNCIONES DE VALIDACIÓN (reutilizables en formularios)
+// =========================================================
+
+// Valida campos de solo texto (nombre, apellido, especialidad) al escribir o al enviar el formulario.
 export function validarSoloTexto(
   valor,
   { requerido = false, etiqueta = 'Este campo' } = {},
@@ -31,10 +36,7 @@ export function validarSoloTexto(
   return null
 }
 
-/**
- * Valida campos de teléfono.
- * Permite únicamente números, espacios, guiones y un '+' opcional al inicio.
- */
+// Valida campos de teléfono (solo números, espacios, guiones y '+' al inicio) al escribir o enviar.
 export function validarTelefono(valor, { requerido = false } = {}) {
   const texto = String(valor ?? '').trim()
 
@@ -53,9 +55,7 @@ export function validarTelefono(valor, { requerido = false } = {}) {
   return null
 }
 
-/**
- * Valida DNI: únicamente números, sin puntos, espacios ni letras.
- */
+// Valida el DNI exigiendo solo dígitos (sin puntos, espacios ni letras) al escribir o enviar.
 export function validarDNI(valor, { requerido = true } = {}) {
   const texto = String(valor ?? '').trim()
 
@@ -74,9 +74,7 @@ export function validarDNI(valor, { requerido = true } = {}) {
   return null
 }
 
-/**
- * Validación básica de formato de correo electrónico.
- */
+// Valida el formato básico de correo electrónico cuando el usuario escribe o envía el formulario.
 export function validarEmail(valor, { requerido = false } = {}) {
   const texto = String(valor ?? '').trim()
 
@@ -91,6 +89,11 @@ export function validarEmail(valor, { requerido = false } = {}) {
   return null
 }
 
+// =========================================================
+// BLOQUE 3: AYUDANTES DE ESTILO (clases CSS dinámicas)
+// =========================================================
+
+// Devuelve las clases del input resaltando el borde en rojo si hay error de validación.
 export const getFieldInputClass = (baseClass, hasError) =>
   hasError
     ? `${baseClass} border-red-500 focus:border-red-500 focus:ring-red-500/20`

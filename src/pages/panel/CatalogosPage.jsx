@@ -1,22 +1,40 @@
-import { useState } from 'react'
-import { Building2, ClipboardList, ShieldCheck, Stethoscope } from 'lucide-react'
-import SucursalesTab from '../../components/catalogos/SucursalesTab'
-import OdontologosTab from '../../components/catalogos/OdontologosTab'
-import ObrasSocialesTab from '../../components/catalogos/ObrasSocialesTab'
-import TratamientosTab from '../../components/catalogos/TratamientosTab'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useState } from 'react' // Hook de React para recordar qué pestaña está seleccionada
+import { Building2, ClipboardList, ShieldCheck, Stethoscope } from 'lucide-react' // Íconos de cada pestaña
+import SucursalesTab from '../../components/catalogos/SucursalesTab' // Gestor CRUD de sucursales
+import OdontologosTab from '../../components/catalogos/OdontologosTab' // Gestor CRUD de odontólogos
+import ObrasSocialesTab from '../../components/catalogos/ObrasSocialesTab' // Gestor CRUD de obras sociales
+import TratamientosTab from '../../components/catalogos/TratamientosTab' // Gestor CRUD de tratamientos
+
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
 
 const TABS = [
   { id: 'sucursales', label: 'Sucursales', icon: Building2 },
   { id: 'odontologos', label: 'Odontólogos', icon: Stethoscope },
   { id: 'obras-sociales', label: 'Obras Sociales', icon: ShieldCheck },
   { id: 'tratamientos', label: 'Tratamientos', icon: ClipboardList },
-]
+] // Lista de pestañas disponibles con su identificador, título e ícono
 
+// Página contenedora del módulo de Catálogos que alterna entre sus cuatro pestañas.
 export default function CatalogosPage() {
-  const [activeTab, setActiveTab] = useState('sucursales')
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
+
+  const [activeTab, setActiveTab] = useState('sucursales') // Guarda el id de la pestaña visible actualmente
+
+  // =========================================================
+  // BLOQUE 4: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
 
   return (
     <div className="space-y-6">
+      {/* Encabezado de la sección */}
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           Catálogos
@@ -27,7 +45,7 @@ export default function CatalogosPage() {
         </p>
       </div>
 
-      {/* Pestañas */}
+      {/* Barra de pestañas */}
       <div className="border-b border-slate-200">
         <nav
           className="-mb-px flex gap-1 overflow-x-auto sm:gap-2"

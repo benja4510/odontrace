@@ -1,21 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Loader2, Pencil, Power, Stethoscope, Trash2 } from 'lucide-react'
-import { supabase } from '../../supabaseClient'
-import CatalogoToolbar from './CatalogoToolbar'
-import CatalogoModal from './CatalogoModal'
-import CatalogoConfirmModal from './CatalogoConfirmModal'
-import EstadoBadge from './EstadoBadge'
-import ErrorAlert from './ErrorAlert'
-import { formatSupabaseError } from './utils'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
+
+import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y optimización
+import { Loader2, Pencil, Power, Stethoscope, Trash2 } from 'lucide-react' // Íconos de la interfaz
+import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
+import CatalogoToolbar from './CatalogoToolbar' // Molde: barra con buscador, Actualizar y "+ Nuevo"
+import CatalogoModal from './CatalogoModal' // Molde: ventana emergente con formulario
+import CatalogoConfirmModal from './CatalogoConfirmModal' // Molde: cartel rojo para confirmar eliminación
+import EstadoBadge from './EstadoBadge' // Molde: etiqueta visual Activo / Inactivo
+import ErrorAlert from './ErrorAlert' // Molde: banner rojo de error
+import { formatSupabaseError } from './utils' // Traduce errores técnicos de Supabase a mensajes claros
 import {
-  getFieldInputClass,
-  validarSoloTexto,
-  validarTelefono,
+  getFieldInputClass, // Cambia el borde del input si tiene error
+  validarSoloTexto, // Valida que solo contenga letras
+  validarTelefono, // Valida formato de teléfono
 } from '../../utils/validaciones'
 
+// =========================================================
+// BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
+// =========================================================
+
+// Columnas que devuelve Supabase (incluye el nombre de la sucursal relacionada)
 const SELECT_ODONTOLOGOS =
   'id, nombre, apellido, matricula, especialidad, telefono, sucursal_id, activo, sucursales(nombre)'
 
+// Estado inicial vacío para el formulario al crear un odontólogo nuevo
 const EMPTY_FORM = {
   nombre: '',
   apellido: '',
@@ -26,11 +36,14 @@ const EMPTY_FORM = {
   activo: true,
 }
 
+// Clases base de Tailwind compartidas por todos los inputs
 const INPUT_BASE_CLASS =
   'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2'
 
+// Clases de input en estado normal (sin error)
 const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false)
 
+// Ejecuta todas las validaciones de los campos antes de guardar en Supabase
 function validateOdontologoForm(form) {
   const errors = {}
   const nombreError = validarSoloTexto(form.nombre, {
@@ -57,6 +70,7 @@ function validateOdontologoForm(form) {
   return errors
 }
 
+// Ordena alfabéticamente la lista por apellido y luego por nombre
 function sortOdontologos(list) {
   return [...list].sort((a, b) => {
     const byApellido = (a.apellido ?? '').localeCompare(b.apellido ?? '', 'es')
@@ -66,26 +80,35 @@ function sortOdontologos(list) {
 }
 
 export default function OdontologosTab() {
-  const [items, setItems] = useState([])
-  const [sucursales, setSucursales] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [loadingSucursales, setLoadingSucursales] = useState(false)
-  const [error, setError] = useState(null)
-  const [search, setSearch] = useState('')
+  // =========================================================
+  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
+  // =========================================================
 
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState(null)
-  const [form, setForm] = useState(EMPTY_FORM)
-  const [fieldErrors, setFieldErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const [modalError, setModalError] = useState(null)
+  // Listas principales, indicadores de carga, error general y búsqueda
+  const [items, setItems] = useState([]) // Lista de odontólogos traída de Supabase
+  const [sucursales, setSucursales] = useState([]) // Lista de sucursales para el desplegable
+  const [loading, setLoading] = useState(true) // Muestra el spinner mientras carga la tabla
+  const [loadingSucursales, setLoadingSucursales] = useState(false) // Indica carga de sucursales en el select
+  const [error, setError] = useState(null) // Error general arriba de la tabla
+  const [search, setSearch] = useState('') // Texto escrito en el buscador
 
+  // Estados del modal de alta / edición
+  const [modalOpen, setModalOpen] = useState(false) // Abre o cierra CatalogoModal
+  const [editingItem, setEditingItem] = useState(null) // null = crea nuevo; con objeto = edita
+  const [form, setForm] = useState(EMPTY_FORM) // Valores actuales de los inputs
+  const [fieldErrors, setFieldErrors] = useState({}) // Errores rojos debajo de cada campo
+  const [saving, setSaving] = useState(false) // Desactiva botones mientras se guarda
+  const [modalError, setModalError] = useState(null) // Error general dentro del modal
+
+  // Guarda el id del odontólogo cuyo estado activo/inactivo se está actualizando
   const [togglingId, setTogglingId] = useState(null)
 
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState(null)
+  // Estados del modal de confirmación de borrado
+  const [deleteTarget, setDeleteTarget] = useState(null) // Odontólogo seleccionado para eliminar
+  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
+  const [deleteError, setDeleteError] = useState(null) // Error mostrado dentro del modal de borrado
 
+  // Trae las sucursales desde Supabase (al abrir el modal o pulsar Actualizar)
   const fetchSucursales = useCallback(async () => {
     setLoadingSucursales(true)
     const { data, error: sucError } = await supabase
@@ -101,6 +124,7 @@ export default function OdontologosTab() {
     setLoadingSucursales(false)
   }, [])
 
+  // Trae los odontólogos desde Supabase (al pulsar Actualizar)
   const fetchOdontologos = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -118,8 +142,9 @@ export default function OdontologosTab() {
     setLoading(false)
   }, [])
 
+  // Carga inicial automática de odontólogos y sucursales al entrar a la pestaña
   useEffect(() => {
-    let active = true
+    let active = true // Evita actualizar el estado si se sale de la pestaña antes de la respuesta
     supabase
       .from('odontologos')
       .select(SELECT_ODONTOLOGOS)
@@ -153,6 +178,7 @@ export default function OdontologosTab() {
     }
   }, [])
 
+  // Filtra la tabla en memoria solo cuando cambia la lista o el texto de búsqueda
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return items
@@ -172,6 +198,11 @@ export default function OdontologosTab() {
     )
   }, [items, search])
 
+  // =========================================================
+  // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
+  // =========================================================
+
+  // Abre el modal vacío para dar de alta un nuevo odontólogo
   function openCreateModal() {
     setEditingItem(null)
     setForm(EMPTY_FORM)
@@ -181,6 +212,7 @@ export default function OdontologosTab() {
     setModalOpen(true)
   }
 
+  // Abre el modal precargado con los datos del odontólogo seleccionado para editar
   function openEditModal(item) {
     setEditingItem(item)
     setForm({
@@ -198,6 +230,7 @@ export default function OdontologosTab() {
     setModalOpen(true)
   }
 
+  // Actualiza un campo y valida su formato en vivo mientras el usuario escribe
   function handleFieldChange(field, value) {
     setForm((f) => ({ ...f, [field]: value }))
     let errorMsg = null
@@ -219,8 +252,9 @@ export default function OdontologosTab() {
     setFieldErrors((prev) => ({ ...prev, [field]: errorMsg }))
   }
 
+  // Valida y guarda en Supabase (INSERT si es nuevo, UPDATE si está editando)
   async function handleSubmit(e) {
-    e.preventDefault()
+    e.preventDefault() // Evita la recarga de la página al enviar el formulario
     const validationErrors = validateOdontologoForm(form)
     const nombre = form.nombre.trim()
     const apellido = form.apellido.trim()
@@ -275,6 +309,7 @@ export default function OdontologosTab() {
       return
     }
 
+    // Actualiza la lista en pantalla sin tener que volver a consultar toda la tabla
     const saved = data[0]
     setItems((prev) =>
       sortOdontologos(
@@ -288,6 +323,7 @@ export default function OdontologosTab() {
     setModalOpen(false)
   }
 
+  // Baja lógica: alterna el campo activo entre true y false en Supabase
   async function handleToggleActivo(item) {
     setTogglingId(item.id)
     setError(null)
@@ -312,11 +348,13 @@ export default function OdontologosTab() {
     setTogglingId(null)
   }
 
+  // Guarda el odontólogo elegido y abre el modal rojo de confirmación
   function openDeleteModal(item) {
     setDeleteTarget(item)
     setDeleteError(null)
   }
 
+  // Eliminación física: borra definitivamente el registro en Supabase
   async function handleConfirmDelete() {
     if (!deleteTarget) return
     setDeleting(true)
@@ -342,13 +380,19 @@ export default function OdontologosTab() {
       return
     }
 
+    // Quita el odontólogo borrado de la lista en pantalla
     setItems((prev) => prev.filter((row) => row.id !== deleteTarget.id))
     setDeleting(false)
     setDeleteTarget(null)
   }
 
+  // =========================================================
+  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
+  // =========================================================
+
   return (
     <div className="space-y-4">
+      {/* Barra superior reutilizable con buscador, botón Actualizar y "+ Nuevo odontólogo" */}
       <CatalogoToolbar
         search={search}
         onSearchChange={setSearch}
@@ -362,8 +406,10 @@ export default function OdontologosTab() {
         loading={loading}
       />
 
+      {/* Alerta roja general (solo se renderiza si error tiene texto) */}
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
+      {/* Tabla de odontólogos */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
@@ -379,6 +425,7 @@ export default function OdontologosTab() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
+              {/* Muestra spinner de carga, estado vacío o las filas con .map() */}
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-12 text-center text-slate-500">
@@ -430,6 +477,7 @@ export default function OdontologosTab() {
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5 text-right">
                       <div className="inline-flex items-center justify-end gap-1">
+                        {/* Botón Activar / Desactivar (baja lógica) */}
                         <button
                           type="button"
                           onClick={() => handleToggleActivo(item)}
@@ -452,6 +500,7 @@ export default function OdontologosTab() {
                             <Power className="h-4 w-4" />
                           )}
                         </button>
+                        {/* Botón Editar */}
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
@@ -461,6 +510,7 @@ export default function OdontologosTab() {
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
+                        {/* Botón Eliminar (baja física) */}
                         <button
                           type="button"
                           onClick={() => openDeleteModal(item)}
@@ -478,6 +528,7 @@ export default function OdontologosTab() {
             </tbody>
           </table>
         </div>
+        {/* Pie de tabla con el contador de resultados mostrados */}
         {!loading && filteredItems.length > 0 && (
           <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500">
             Mostrando {filteredItems.length} de {items.length}{' '}
@@ -486,6 +537,7 @@ export default function OdontologosTab() {
         )}
       </div>
 
+      {/* Modal reutilizable de alta/edición (props afuera, campos del formulario como children) */}
       <CatalogoModal
         open={modalOpen}
         title={editingItem ? 'Editar odontólogo' : 'Nuevo odontólogo'}
@@ -500,6 +552,7 @@ export default function OdontologosTab() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmit}
       >
+        {/* Fila 1: Nombre y Apellido */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
@@ -560,6 +613,7 @@ export default function OdontologosTab() {
           </div>
         </div>
 
+        {/* Fila 2: Matrícula y Teléfono */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
@@ -609,6 +663,7 @@ export default function OdontologosTab() {
           </div>
         </div>
 
+        {/* Campo Especialidad */}
         <div>
           <label
             htmlFor="odo-especialidad"
@@ -638,6 +693,7 @@ export default function OdontologosTab() {
           )}
         </div>
 
+        {/* Selector de Sucursal */}
         <div>
           <label
             htmlFor="odo-sucursal"
@@ -669,6 +725,7 @@ export default function OdontologosTab() {
           </select>
         </div>
 
+        {/* Checkbox de estado activo */}
         <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-700">
           <input
             type="checkbox"
@@ -680,6 +737,7 @@ export default function OdontologosTab() {
         </label>
       </CatalogoModal>
 
+      {/* Modal rojo de confirmación antes de eliminar */}
       <CatalogoConfirmModal
         open={Boolean(deleteTarget)}
         title="Eliminar odontólogo"

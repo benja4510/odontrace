@@ -18,7 +18,7 @@ import {
 // =========================================================
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Clases base compartidas por los controles
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Clases base compartidas por los controles
 
 const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
@@ -214,7 +214,7 @@ function TurnoFormContent({
       <div>
         <label
           htmlFor="turno-paciente"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
         >
           Paciente *
         </label>
@@ -245,7 +245,7 @@ function TurnoFormContent({
         <div>
           <label
             htmlFor="turno-sucursal"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Sucursal *
           </label>
@@ -275,7 +275,7 @@ function TurnoFormContent({
         <div>
           <label
             htmlFor="turno-odontologo"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Odontólogo *
           </label>
@@ -337,7 +337,7 @@ function TurnoFormContent({
       <div>
         <label
           htmlFor="turno-tratamiento"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
         >
           Tratamiento *
         </label>
@@ -372,7 +372,7 @@ function TurnoFormContent({
         <div>
           <label
             htmlFor="turno-fecha-hora"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Fecha y hora *
           </label>
@@ -400,7 +400,7 @@ function TurnoFormContent({
         <div>
           <label
             htmlFor="turno-estado"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Estado
           </label>
@@ -423,7 +423,7 @@ function TurnoFormContent({
       <div>
         <label
           htmlFor="turno-observaciones"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
         >
           Observaciones
         </label>
@@ -433,7 +433,7 @@ function TurnoFormContent({
           value={form.observaciones}
           onChange={(e) => handleFieldChange('observaciones', e.target.value)}
           placeholder="Notas internas, motivo de consulta o indicaciones previas..."
-          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
         />
       </div>
     </CatalogoModal>

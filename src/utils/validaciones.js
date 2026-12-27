@@ -96,5 +96,5 @@ export function validarEmail(valor, { requerido = false } = {}) {
 // Devuelve las clases del input resaltando el borde en rojo si hay error de validación.
 export const getFieldInputClass = (baseClass, hasError) =>
   hasError
-    ? `${baseClass} border-red-500 focus:border-red-500 focus:ring-red-500/20`
-    : `${baseClass} border-slate-200 focus:border-teal-600 focus:ring-teal-600/20`
+    ? `${baseClass} border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500 dark:focus:border-red-400`
+    : `${baseClass} border-slate-200 focus:border-teal-600 focus:ring-teal-600/20 dark:border-slate-700 dark:focus:border-teal-500 dark:focus:ring-teal-500/20`

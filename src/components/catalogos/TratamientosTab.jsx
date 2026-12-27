@@ -26,7 +26,7 @@ const EMPTY_FORM = {
 } // Valores iniciales del formulario al crear un tratamiento nuevo
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Estilos base compartidos por los inputs
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Estilos base compartidos por los inputs
 
 const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
@@ -306,10 +306,10 @@ export default function TratamientosTab() {
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
       {/* Tabla responsiva de tratamientos */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-5 py-3.5">Nombre</th>
                 <th className="px-5 py-3.5">Descripción</th>
@@ -319,13 +319,13 @@ export default function TratamientosTab() {
                 <th className="px-5 py-3.5 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
               {/* Estado de carga, estado vacío o listado de filas */}
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                  <td colSpan={6} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
                       <span>Cargando tratamientos...</span>
                     </div>
                   </td>
@@ -333,13 +333,13 @@ export default function TratamientosTab() {
               ) : filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center">
-                    <ClipboardList className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-                    <p className="text-sm font-medium text-slate-700">
+                    <ClipboardList className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       {search
                         ? 'No se encontraron tratamientos con ese criterio'
                         : 'Todavía no hay tratamientos registrados'}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {search
                         ? 'Probá con otro término o limpiá el buscador.'
                         : 'Hacé clic en "Nuevo tratamiento" para cargar el primero.'}
@@ -350,18 +350,18 @@ export default function TratamientosTab() {
                 filteredItems.map((item) => (
                   <tr
                     key={item.id}
-                    className="transition-colors hover:bg-slate-50/70"
+                    className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60"
                   >
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                    <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-slate-100">
                       {item.nombre}
                     </td>
-                    <td className="max-w-xs truncate px-5 py-3.5 text-slate-600">
+                    <td className="max-w-xs truncate px-5 py-3.5 text-slate-600 dark:text-slate-300">
                       {item.descripcion || '—'}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-medium tabular-nums text-slate-900">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-medium tabular-nums text-slate-900 dark:text-slate-100">
                       {formatARS(item.precio)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-slate-600">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-slate-600 dark:text-slate-300">
                       {formatDuration(item.duracion_minutos)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5">
@@ -375,8 +375,8 @@ export default function TratamientosTab() {
                           disabled={togglingId === item.id}
                           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
                             item.activo
-                              ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700'
-                              : 'text-slate-500 hover:bg-teal-50 hover:text-teal-700'
+                              ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-400'
+                              : 'text-slate-500 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400'
                           }`}
                           title={
                             item.activo
@@ -398,7 +398,7 @@ export default function TratamientosTab() {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
                           title="Editar tratamiento"
                           aria-label="Editar tratamiento"
                         >
@@ -407,7 +407,7 @@ export default function TratamientosTab() {
                         <button
                           type="button"
                           onClick={() => openDeleteModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                           title="Eliminar tratamiento"
                           aria-label="Eliminar tratamiento"
                         >
@@ -423,7 +423,7 @@ export default function TratamientosTab() {
         </div>
         {/* Pie de tabla con el contador de tratamientos visibles */}
         {!loading && filteredItems.length > 0 && (
-          <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500">
+          <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
             Mostrando {filteredItems.length} de {items.length}{' '}
             {items.length === 1 ? 'tratamiento' : 'tratamientos'}
           </div>
@@ -448,7 +448,7 @@ export default function TratamientosTab() {
         <div>
           <label
             htmlFor="trat-nombre"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Nombre *
           </label>
@@ -473,7 +473,7 @@ export default function TratamientosTab() {
         <div>
           <label
             htmlFor="trat-descripcion"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Descripción
           </label>
@@ -483,7 +483,7 @@ export default function TratamientosTab() {
             value={form.descripcion}
             onChange={(e) => setForm((f) => ({ ...f, descripcion: e.target.value }))}
             placeholder="Detalle breve del procedimiento..."
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
           />
         </div>
 
@@ -491,7 +491,7 @@ export default function TratamientosTab() {
           <div>
             <label
               htmlFor="trat-precio"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Precio *
             </label>
@@ -511,7 +511,7 @@ export default function TratamientosTab() {
           <div>
             <label
               htmlFor="trat-duracion"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Duración (minutos) *
             </label>
@@ -531,12 +531,12 @@ export default function TratamientosTab() {
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-700">
+        <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-700 dark:text-slate-300">
           <input
             type="checkbox"
             checked={form.activo}
             onChange={(e) => setForm((f) => ({ ...f, activo: e.target.checked }))}
-            className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
+            className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 dark:border-slate-600 dark:bg-slate-800"
           />
           <span>Tratamiento activo</span>
         </label>

@@ -14,11 +14,16 @@ export const TURNOS_ESTADOS = [
 ] // Estados permitidos para un turno en la agenda
 
 export const ESTADO_SELECT_CLASSES = {
-  Pendiente: 'border-amber-200 bg-amber-50 text-amber-800 focus:border-amber-400 focus:ring-amber-400/20',
-  Confirmado: 'border-sky-200 bg-sky-50 text-sky-800 focus:border-sky-400 focus:ring-sky-400/20',
-  'En sala': 'border-indigo-200 bg-indigo-50 text-indigo-800 focus:border-indigo-400 focus:ring-indigo-400/20',
-  Atendido: 'border-teal-200 bg-teal-50 text-teal-800 focus:border-teal-500 focus:ring-teal-500/20',
-  Cancelado: 'border-red-200 bg-red-50 text-red-700 focus:border-red-400 focus:ring-red-400/20',
+  Pendiente:
+    'border-amber-200 bg-amber-50 text-amber-800 focus:border-amber-400 focus:ring-amber-400/20 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
+  Confirmado:
+    'border-sky-200 bg-sky-50 text-sky-800 focus:border-sky-400 focus:ring-sky-400/20 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
+  'En sala':
+    'border-indigo-200 bg-indigo-50 text-indigo-800 focus:border-indigo-400 focus:ring-indigo-400/20 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300',
+  Atendido:
+    'border-teal-200 bg-teal-50 text-teal-800 focus:border-teal-500 focus:ring-teal-500/20 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300',
+  Cancelado:
+    'border-red-200 bg-red-50 text-red-700 focus:border-red-400 focus:ring-red-400/20 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
 } // Clases visuales del selector compacto de estado según el valor actual
 
 // =========================================================

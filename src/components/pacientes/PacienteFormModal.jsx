@@ -22,7 +22,7 @@ const SELECT_PACIENTE =
   'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, created_at, obras_sociales(id, nombre, plan)' // Columnas que devuelve Supabase junto con la obra social relacionada
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Estilos base compartidos por los inputs del formulario
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Estilos base compartidos por los inputs del formulario
 
 const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
@@ -209,7 +209,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-nombre"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Nombre *
           </label>
@@ -234,7 +234,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-apellido"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Apellido *
           </label>
@@ -265,7 +265,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-dni"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             DNI *
           </label>
@@ -291,7 +291,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-nacimiento"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Fecha de nacimiento
           </label>
@@ -313,7 +313,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-telefono"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Teléfono
           </label>
@@ -340,7 +340,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-email"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Email
           </label>
@@ -367,7 +367,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-obra-social"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Obra Social
           </label>
@@ -393,7 +393,7 @@ function PacienteFormContent({
         <div>
           <label
             htmlFor="pac-afiliado"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Número de afiliado
           </label>
@@ -414,7 +414,7 @@ function PacienteFormContent({
       <div>
         <label
           htmlFor="pac-alergias"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
         >
           Alergias
         </label>
@@ -424,7 +424,7 @@ function PacienteFormContent({
           value={form.alergias}
           onChange={(e) => setForm((prev) => ({ ...prev, alergias: e.target.value }))}
           placeholder="Indicá alergias a medicamentos, látex, anestesia u otras observaciones relevantes..."
-          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
         />
       </div>
     </CatalogoModal>

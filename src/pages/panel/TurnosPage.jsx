@@ -42,7 +42,7 @@ import {
 // =========================================================
 
 const FILTER_SELECT_CLASS =
-  'h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20' // Estilo compartido de los filtros desplegables
+  'h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/20' // Estilo compartido de los filtros desplegables
 
 // Carga todas las tablas maestras usadas por los filtros y por el modal de turnos.
 async function fetchCatalogosTurnos() {
@@ -385,16 +385,16 @@ export default function TurnosPage() {
       {/* Encabezado con título, subtítulo, contador y botones principales */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             Turnos
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Agenda y programación de citas de Grupo Dental Alba.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+          <div className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {loading
               ? 'Cargando...'
               : `${filteredTurnos.length} de ${turnos.length} ${
@@ -409,7 +409,7 @@ export default function TurnosPage() {
               refreshCatalogos()
             }}
             disabled={loading}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             title="Recargar agenda"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -428,7 +428,7 @@ export default function TurnosPage() {
       </div>
 
       {/* Panel de filtros (búsqueda, fecha con Hoy/Todas, sucursal, odontólogo y estado) */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           {/* Buscador por texto */}
           <div className="relative flex-1">
@@ -438,13 +438,13 @@ export default function TurnosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por paciente, DNI, odontólogo o tratamiento..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-200"
                 aria-label="Limpiar búsqueda"
               >
                 <X className="h-4 w-4" />
@@ -459,15 +459,15 @@ export default function TurnosPage() {
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               aria-label="Filtrar por fecha"
-              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
             />
             <button
               type="button"
               onClick={() => setDateFilter(todayKey)}
               className={`h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
                 dateFilter === todayKey
-                  ? 'border-teal-600 bg-teal-50 text-teal-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-teal-600 bg-teal-50 text-teal-700 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               Hoy
@@ -477,8 +477,8 @@ export default function TurnosPage() {
               onClick={() => setDateFilter('')}
               className={`h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
                 !dateFilter
-                  ? 'border-teal-600 bg-teal-50 text-teal-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-teal-600 bg-teal-50 text-teal-700 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               Todas
@@ -539,7 +539,7 @@ export default function TurnosPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="text-xs font-medium text-teal-700 transition-colors hover:text-teal-800 hover:underline"
+              className="text-xs font-medium text-teal-700 transition-colors hover:text-teal-800 hover:underline dark:text-teal-400 dark:hover:text-teal-300"
             >
               Limpiar todos los filtros
             </button>
@@ -551,10 +551,10 @@ export default function TurnosPage() {
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
       {/* Tabla cronológica de turnos agrupados por día */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-5 py-3.5">Hora</th>
                 <th className="px-5 py-3.5">Paciente</th>
@@ -565,13 +565,13 @@ export default function TurnosPage() {
                 <th className="px-5 py-3.5 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
               {/* Estado de carga, estado vacío o grupos diarios */}
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-slate-500">
+                  <td colSpan={7} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
                       <span>Cargando turnos...</span>
                     </div>
                   </td>
@@ -579,13 +579,13 @@ export default function TurnosPage() {
               ) : turnosAgrupadosPorDia.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-12 text-center">
-                    <CalendarDays className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-                    <p className="text-sm font-medium text-slate-700">
+                    <CalendarDays className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       {hayFiltrosActivos
                         ? 'No se encontraron turnos con los filtros aplicados'
                         : 'Todavía no hay turnos programados'}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {hayFiltrosActivos
                         ? 'Probá cambiando la fecha, la sede o limpiando los filtros.'
                         : 'Hacé clic en "Nuevo turno" para agendar el primero.'}
@@ -658,17 +658,17 @@ function DiaTurnosGroup({
   return (
     <>
       {/* Encabezado del día con indicador "Hoy" y cantidad de turnos */}
-      <tr className="bg-slate-50/90">
+      <tr className="bg-slate-50/90 dark:bg-slate-800/80">
         <td colSpan={7} className="px-5 py-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700">
-            <CalendarDays className="h-3.5 w-3.5 text-teal-600" />
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <CalendarDays className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
             <span>{formatFechaGrupo(dayKey)}</span>
             {isToday && (
               <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[10px] font-medium text-white">
                 Hoy
               </span>
             )}
-            <span className="font-normal text-slate-400">
+            <span className="font-normal text-slate-400 dark:text-slate-500">
               · {items.length} {items.length === 1 ? 'turno' : 'turnos'}
             </span>
           </div>
@@ -679,16 +679,16 @@ function DiaTurnosGroup({
       {items.map((turno) => {
         const estadoSelectClass =
           ESTADO_SELECT_CLASSES[turno.estado] ??
-          'border-slate-200 bg-slate-50 text-slate-700 focus:border-teal-600 focus:ring-teal-600/20'
+          'border-slate-200 bg-slate-50 text-slate-700 focus:border-teal-600 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
 
         return (
           <tr
             key={turno.id}
-            className="transition-colors hover:bg-slate-50/70"
+            className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60"
           >
             {/* Hora del turno */}
             <td className="whitespace-nowrap px-5 py-3.5">
-              <div className="inline-flex items-center gap-1.5 font-mono text-sm font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 font-mono text-sm font-medium text-slate-900 dark:text-slate-100">
                 <Clock className="h-3.5 w-3.5 text-slate-400" />
                 <span>{formatHora(turno.fecha_hora)}</span>
               </div>
@@ -698,15 +698,15 @@ function DiaTurnosGroup({
             <td className="whitespace-nowrap px-5 py-3.5">
               {turno.pacientes ? (
                 <div>
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {turno.pacientes.apellido}, {turno.pacientes.nombre}
                   </p>
-                  <p className="font-mono text-xs text-slate-500">
+                  <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     DNI {turno.pacientes.dni}
                   </p>
                 </div>
               ) : (
-                <span className="text-slate-400">Sin paciente</span>
+                <span className="text-slate-400 dark:text-slate-500">Sin paciente</span>
               )}
             </td>
 
@@ -714,20 +714,20 @@ function DiaTurnosGroup({
             <td className="max-w-xs px-5 py-3.5">
               {turno.tratamientos ? (
                 <div>
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {turno.tratamientos.nombre}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {formatDuration(turno.tratamientos.duracion_minutos)} ·{' '}
                     {formatARS(turno.tratamientos.precio)}
                   </p>
                 </div>
               ) : (
-                <span className="text-slate-400">Sin tratamiento</span>
+                <span className="text-slate-400 dark:text-slate-500">Sin tratamiento</span>
               )}
               {turno.observaciones && (
                 <p
-                  className="mt-0.5 truncate text-xs italic text-slate-500"
+                  className="mt-0.5 truncate text-xs italic text-slate-500 dark:text-slate-400"
                   title={turno.observaciones}
                 >
                   {turno.observaciones}
@@ -736,14 +736,14 @@ function DiaTurnosGroup({
             </td>
 
             {/* Odontólogo */}
-            <td className="whitespace-nowrap px-5 py-3.5 text-slate-700">
+            <td className="whitespace-nowrap px-5 py-3.5 text-slate-700 dark:text-slate-300">
               {turno.odontologos
                 ? `${turno.odontologos.apellido}, ${turno.odontologos.nombre}`
                 : '—'}
             </td>
 
             {/* Sucursal */}
-            <td className="whitespace-nowrap px-5 py-3.5 text-slate-600">
+            <td className="whitespace-nowrap px-5 py-3.5 text-slate-600 dark:text-slate-300">
               {turno.sucursales?.nombre || '—'}
             </td>
 
@@ -752,7 +752,7 @@ function DiaTurnosGroup({
               <div className="flex items-center gap-2">
                 {updatingEstadoId === turno.id ? (
                   <div className="inline-flex items-center gap-1.5">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600 dark:text-teal-400" />
                     <TurnoEstadoBadge estado={turno.estado} />
                   </div>
                 ) : (
@@ -763,7 +763,11 @@ function DiaTurnosGroup({
                     className={`h-8 cursor-pointer rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus:ring-2 ${estadoSelectClass}`}
                   >
                     {TURNOS_ESTADOS.map((estado) => (
-                      <option key={estado} value={estado} className="bg-white text-slate-900">
+                      <option
+                        key={estado}
+                        value={estado}
+                        className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                      >
                         {estado}
                       </option>
                     ))}
@@ -778,7 +782,7 @@ function DiaTurnosGroup({
                 <button
                   type="button"
                   onClick={() => onEdit(turno)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
                   title="Editar turno"
                   aria-label="Editar turno"
                 >
@@ -787,7 +791,7 @@ function DiaTurnosGroup({
                 <button
                   type="button"
                   onClick={() => onDelete(turno)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                   title="Eliminar turno"
                   aria-label="Eliminar turno"
                 >

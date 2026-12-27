@@ -1,1 +1,139 @@
-@import "tailwindcss";
+/* =========================================================
+   BLOQUE 1: CONFIGURACIÓN BASE DE TAILWIND CSS v4
+   ========================================================= */
+
+@import "tailwindcss"; /* Carga las utilidades base de Tailwind CSS v4 */
+@custom-variant dark (&:where(.dark, .dark *)); /* Habilita el modo oscuro cuando existe la clase .dark en <html> */
+
+/* =========================================================
+   BLOQUE 2: ESTILOS GLOBALES DEL DOCUMENTO
+   ========================================================= */
+
+/* Ajusta el fondo base en modo oscuro para evitar el gradiente claro de react-advanced-odontogram/style.css */
+html.dark body {
+  background: #020617;
+  color: #f1f5f9;
+}
+
+/* Mantiene el fondo claro limpio del panel en modo claro */
+html:not(.dark) body {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+/* =========================================================
+   BLOQUE 3: CONTROLES OCULTOS Y ADAPTABILIDAD DEL ODONTOGRAMA
+   ========================================================= */
+
+/* Oculta botones innecesarios de la barra superior del odontograma sin afectar el resto de la app */
+.odontrace-odontogram-scope #languageMenu,
+.odontrace-odontogram-scope #languageMenu + button.btn-theme,
+.odontrace-odontogram-scope #btnExportMenu,
+.odontrace-odontogram-scope #btnImportMenu,
+.odontrace-odontogram-scope #btnCreditsMenu,
+.odontrace-odontogram-scope #btnGithubLink,
+.odontrace-odontogram-scope .topbar-group:has(#btnExportMenu),
+.odontrace-odontogram-scope .topbar-group:has(#btnImportMenu),
+.odontrace-odontogram-scope .topbar-group:has(#btnCreditsMenu) {
+  display: none !important;
+}
+
+/* Evita desbordes horizontales dentro del contenedor del odontograma */
+.odontrace-odontogram-scope {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.odontrace-odontogram-scope .odontogram-root {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.odontrace-odontogram-scope .topbar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.odontrace-odontogram-scope .layout {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.odontrace-odontogram-scope .layout > * {
+  min-width: 0;
+}
+
+/* Apila el panel derecho debajo del gráfico en pantallas angostas para evitar recortes */
+@media (max-width: 1200px) {
+  .odontrace-odontogram-scope .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Adapta el fondo translúcido de la barra superior del odontograma al tema oscuro */
+html.dark .odontrace-odontogram-scope .topbar {
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom-color: #1e293b;
+}
+
+/* =========================================================
+   BLOQUE 4: SELECTOR DE SEDES DEL HEADER (anula regla global select)
+   ========================================================= */
+
+/* Neutraliza los estilos globales que react-advanced-odontogram/style.css aplica a todos los <select> */
+select.odontrace-sede-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 2rem 0 2.25rem !important;
+  color: inherit;
+  font-weight: 500;
+}
+
+/* Quita el anillo azul global al enfocar el select porque el foco se muestra en la cápsula contenedora */
+select.odontrace-sede-select:focus {
+  outline: none;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   BLOQUE 5: ESMALTE BLANCO EN MODO OSCURO (alto contraste)
+   ========================================================= */
+
+/* Mantiene el interior y esmalte de las piezas dentales blancos aunque el panel esté en modo oscuro */
+html.dark .odontrace-odontogram-scope .odontogram-root {
+  --odon-tooth-body: #f8fafc; /* Color principal blanco del esmalte dental */
+  --odon-tooth-dentin: #f1ede2; /* Dentina clara para el perfil anatómico medido */
+  --odon-tooth-outline: #334155; /* Contorno oscuro nítido alrededor de cada pieza */
+  --odon-tooth-highlight: #ffffff; /* Brillo blanco puro sobre la corona */
+  --odon-milktooth-body: #f1f5f9; /* Esmalte blanco suave para dientes temporales */
+  --odon-milktooth-highlight: #ffffff; /* Brillo de dientes temporales */
+  --odon-tooth-cusp: #f8fafc; /* Cúspides oclusales blancas */
+  --odon-tooth-groove: #94a3b8; /* Surcos oclusales suaves para dar relieve legible */
+  --odon-tooth-occlusal-light: #ffffff; /* Luz de la vista oclusal */
+  --odon-tooth-occlusal-shade: #e2e8f0; /* Sombra suave de la vista oclusal */
+  --odon-gum: #f3a6b1; /* Encía rosada clara con buen contraste frente al diente blanco */
+  --odon-bone: #e8d8a8; /* Hueso claro de referencia */
+  --odon-pulp-healthy: #e07a7a; /* Pulpa sana en tono rosado natural */
+  --odon-caries: #1e293b; /* Caries oscura claramente visible sobre esmalte blanco */
+  --odon-caries-highlight: #64748b; /* Reflejo suave en lesiones de caries */
+  --odon-caries-outline: #0f172a; /* Borde oscuro para delimitar caries */
+  --odon-wear: #e2e8f0; /* Desgaste dental legible sobre blanco */
+  --odon-wear-outline: #64748b; /* Contorno del desgaste */
+  --odon-extraction-socket: #cbd5e1; /* Alvéolo tras extracción */
+  --odon-extraction-socket-outline: #ef4444; /* Borde rojo de alerta de extracción */
+  --odon-contact-point: #475569; /* Puntos de contacto oscuros legibles */
+  --odon-fill-temporary: #fef3c7; /* Obturación provisoria crema clara */
+  --odon-fill-temporary-outline: #b45309; /* Borde ámbar de obturación provisoria */
+  --odon-rest-temporary: #fef3c7; /* Restauración provisoria */
+  --odon-endo-medical-filling: #fde68a; /* Medicación intraconducto legible */
+  --odon-outline-dark: #1e293b; /* Contorno oscuro para marcas sobre el diente */
+}

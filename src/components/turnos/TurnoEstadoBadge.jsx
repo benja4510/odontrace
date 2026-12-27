@@ -10,30 +10,30 @@
 
 const ESTADO_STYLES = {
   Pendiente: {
-    badge: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-    dot: 'bg-amber-500',
+    badge: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
+    dot: 'bg-amber-500 dark:bg-amber-400',
   },
   Confirmado: {
-    badge: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-    dot: 'bg-sky-500',
+    badge: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/30',
+    dot: 'bg-sky-500 dark:bg-sky-400',
   },
   'En sala': {
-    badge: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-    dot: 'bg-indigo-500',
+    badge: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30',
+    dot: 'bg-indigo-500 dark:bg-indigo-400',
   },
   Atendido: {
-    badge: 'bg-teal-50 text-teal-700 ring-teal-600/20',
-    dot: 'bg-teal-600',
+    badge: 'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30',
+    dot: 'bg-teal-600 dark:bg-teal-400',
   },
   Cancelado: {
-    badge: 'bg-red-50 text-red-700 ring-red-600/20',
-    dot: 'bg-red-500',
+    badge: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',
+    dot: 'bg-red-500 dark:bg-red-400',
   },
 } // Paleta de colores para cada estado posible del turno
 
 const DEFAULT_STYLE = {
-  badge: 'bg-slate-100 text-slate-600 ring-slate-500/20',
-  dot: 'bg-slate-400',
+  badge: 'bg-slate-100 text-slate-600 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-600/40',
+  dot: 'bg-slate-400 dark:bg-slate-500',
 } // Estilo de respaldo si llega un estado desconocido desde la base de datos
 
 // =========================================================

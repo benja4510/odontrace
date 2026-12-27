@@ -110,7 +110,7 @@ export default function PacienteDetalleModal({
   return (
     // Fondo oscuro que cierra la ficha al hacer clic fuera de la tarjeta
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px] dark:bg-slate-950/75"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -118,21 +118,21 @@ export default function PacienteDetalleModal({
       aria-modal="true"
       aria-labelledby="paciente-detalle-title"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
         {/* Encabezado con iniciales, nombre completo y DNI */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 dark:border-slate-800">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30">
               {getInitials(paciente.nombre, paciente.apellido)}
             </div>
             <div className="min-w-0">
               <h2
                 id="paciente-detalle-title"
-                className="truncate text-lg font-semibold text-slate-900"
+                className="truncate text-lg font-semibold text-slate-900 dark:text-slate-100"
               >
                 {paciente.apellido}, {paciente.nombre}
               </h2>
-              <p className="mt-0.5 font-mono text-xs text-slate-500">
+              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                 DNI {paciente.dni}
               </p>
             </div>
@@ -141,7 +141,7 @@ export default function PacienteDetalleModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             aria-label="Cerrar ficha"
           >
             <X className="h-5 w-5" />
@@ -154,20 +154,20 @@ export default function PacienteDetalleModal({
           {tieneAlergias ? (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
             >
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
               <div className="min-w-0">
-                <p className="font-semibold text-amber-900">
+                <p className="font-semibold text-amber-900 dark:text-amber-200">
                   Alerta de alergias
                 </p>
-                <p className="mt-0.5 whitespace-pre-line text-amber-800">
+                <p className="mt-0.5 whitespace-pre-line text-amber-800 dark:text-amber-100/90">
                   {paciente.alergias}
                 </p>
               </div>
             </div>
           ) : (
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
               Sin alergias registradas.
             </div>
           )}
@@ -177,13 +177,15 @@ export default function PacienteDetalleModal({
             <div className="flex items-start gap-2.5">
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
               <div>
-                <dt className="text-xs font-medium text-slate-500">
+                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Fecha de nacimiento
                 </dt>
-                <dd className="mt-0.5 text-sm text-slate-900">
+                <dd className="mt-0.5 text-sm text-slate-900 dark:text-slate-100">
                   {formatFechaNacimiento(paciente.fecha_nacimiento)}
                   {edad !== null && (
-                    <span className="ml-1.5 text-slate-500">({edad} años)</span>
+                    <span className="ml-1.5 text-slate-500 dark:text-slate-400">
+                      ({edad} años)
+                    </span>
                   )}
                 </dd>
               </div>
@@ -192,8 +194,10 @@ export default function PacienteDetalleModal({
             <div className="flex items-start gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
               <div>
-                <dt className="text-xs font-medium text-slate-500">Teléfono</dt>
-                <dd className="mt-0.5 text-sm text-slate-900">
+                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Teléfono
+                </dt>
+                <dd className="mt-0.5 text-sm text-slate-900 dark:text-slate-100">
                   {paciente.telefono || '—'}
                 </dd>
               </div>
@@ -202,20 +206,22 @@ export default function PacienteDetalleModal({
             <div className="flex items-start gap-2.5 sm:col-span-2">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
               <div className="min-w-0">
-                <dt className="text-xs font-medium text-slate-500">Email</dt>
-                <dd className="mt-0.5 break-all text-sm text-slate-900">
+                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Email
+                </dt>
+                <dd className="mt-0.5 break-all text-sm text-slate-900 dark:text-slate-100">
                   {paciente.email || '—'}
                 </dd>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
               <div>
-                <dt className="text-xs font-medium text-slate-500">
+                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Obra Social
                 </dt>
-                <dd className="mt-0.5 text-sm font-medium text-slate-900">
+                <dd className="mt-0.5 text-sm font-medium text-slate-900 dark:text-slate-100">
                   {obraSocialTexto}
                 </dd>
               </div>
@@ -224,10 +230,10 @@ export default function PacienteDetalleModal({
             <div className="flex items-start gap-2.5">
               <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
               <div>
-                <dt className="text-xs font-medium text-slate-500">
+                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   N.º de afiliado
                 </dt>
-                <dd className="mt-0.5 font-mono text-sm text-slate-900">
+                <dd className="mt-0.5 font-mono text-sm text-slate-900 dark:text-slate-100">
                   {paciente.numero_afiliado || '—'}
                 </dd>
               </div>
@@ -236,18 +242,18 @@ export default function PacienteDetalleModal({
 
           {/* Fecha en que se registró la ficha */}
           {createdAt && (
-            <p className="border-t border-slate-100 pt-3 text-xs text-slate-400">
+            <p className="border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
               Ficha registrada el {createdAt}
             </p>
           )}
         </div>
 
         {/* Pie con acceso directo a Editar y botón Cerrar */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4 dark:border-slate-800 dark:bg-slate-950/60">
           <button
             type="button"
             onClick={() => onEdit(paciente)}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <Pencil className="h-4 w-4" />
             <span>Editar</span>

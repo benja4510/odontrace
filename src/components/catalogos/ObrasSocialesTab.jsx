@@ -24,7 +24,7 @@ const EMPTY_FORM = {
 } // Valores iniciales del formulario al crear una obra social nueva
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2' // Estilos base compartidos por los inputs
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Estilos base compartidos por los inputs
 
 const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
@@ -282,10 +282,10 @@ export default function ObrasSocialesTab() {
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
       {/* Tabla responsiva de obras sociales */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-5 py-3.5">Nombre</th>
                 <th className="px-5 py-3.5">Plan</th>
@@ -293,13 +293,13 @@ export default function ObrasSocialesTab() {
                 <th className="px-5 py-3.5 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
               {/* Estado de carga, estado vacío o listado de filas */}
               {loading ? (
                 <tr>
-                  <td colSpan={4} className="px-5 py-12 text-center text-slate-500">
+                  <td colSpan={4} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
                       <span>Cargando obras sociales...</span>
                     </div>
                   </td>
@@ -307,13 +307,13 @@ export default function ObrasSocialesTab() {
               ) : filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-5 py-12 text-center">
-                    <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-                    <p className="text-sm font-medium text-slate-700">
+                    <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       {search
                         ? 'No se encontraron obras sociales con ese criterio'
                         : 'Todavía no hay obras sociales registradas'}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {search
                         ? 'Probá con otro término o limpiá el buscador.'
                         : 'Hacé clic en "Nueva obra social" para cargar la primera.'}
@@ -324,12 +324,12 @@ export default function ObrasSocialesTab() {
                 filteredItems.map((item) => (
                   <tr
                     key={item.id}
-                    className="transition-colors hover:bg-slate-50/70"
+                    className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60"
                   >
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                    <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-slate-100">
                       {item.nombre}
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">
+                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300">
                       {item.plan || '—'}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5">
@@ -346,8 +346,8 @@ export default function ObrasSocialesTab() {
                           disabled={togglingId === item.id}
                           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
                             item.activa
-                              ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700'
-                              : 'text-slate-500 hover:bg-teal-50 hover:text-teal-700'
+                              ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-400'
+                              : 'text-slate-500 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400'
                           }`}
                           title={
                             item.activa ? 'Desactivar obra social' : 'Activar obra social'
@@ -365,7 +365,7 @@ export default function ObrasSocialesTab() {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
                           title="Editar obra social"
                           aria-label="Editar obra social"
                         >
@@ -374,7 +374,7 @@ export default function ObrasSocialesTab() {
                         <button
                           type="button"
                           onClick={() => openDeleteModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                           title="Eliminar obra social"
                           aria-label="Eliminar obra social"
                         >
@@ -390,7 +390,7 @@ export default function ObrasSocialesTab() {
         </div>
         {/* Pie de tabla con el contador de obras sociales visibles */}
         {!loading && filteredItems.length > 0 && (
-          <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500">
+          <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
             Mostrando {filteredItems.length} de {items.length}{' '}
             {items.length === 1 ? 'obra social' : 'obras sociales'}
           </div>
@@ -415,7 +415,7 @@ export default function ObrasSocialesTab() {
         <div>
           <label
             htmlFor="os-nombre"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Nombre *
           </label>
@@ -440,7 +440,7 @@ export default function ObrasSocialesTab() {
         <div>
           <label
             htmlFor="os-plan"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Plan
           </label>
@@ -454,12 +454,12 @@ export default function ObrasSocialesTab() {
           />
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-700">
+        <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-700 dark:text-slate-300">
           <input
             type="checkbox"
             checked={form.activa}
             onChange={(e) => setForm((f) => ({ ...f, activa: e.target.checked }))}
-            className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
+            className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 dark:border-slate-600 dark:bg-slate-800"
           />
           <span>Obra social activa</span>
         </label>

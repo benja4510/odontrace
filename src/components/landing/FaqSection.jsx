@@ -68,8 +68,8 @@ export function FaqSection() {
                   className={cn(
                     'rounded-2xl border bg-white transition-all duration-300',
                     open
-                      ? 'landing-shadow-soft border-teal-600/40'
-                      : 'border-slate-200 hover:border-teal-600/25',
+                      ? 'landing-shadow-soft border-[#1E3A5F]/40'
+                      : 'border-slate-200 hover:border-[#1E3A5F]/25',
                   )}
                 >
                   <h3>
@@ -79,7 +79,7 @@ export function FaqSection() {
                       aria-expanded={open}
                       aria-controls={panelId}
                       onClick={() => setOpenIndex(open ? null : index)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-5 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/30 md:px-6"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-5 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/30 md:px-6"
                     >
                       <span className="font-landing-display text-[17px] leading-tight font-semibold tracking-tight text-slate-900">
                         {faq.question}
@@ -89,8 +89,8 @@ export function FaqSection() {
                         className={cn(
                           'flex size-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300',
                           open
-                            ? 'rotate-45 border-teal-600 bg-teal-600 text-white'
-                            : 'border-slate-200 bg-slate-50 text-teal-600',
+                            ? 'rotate-45 border-[#1E3A5F] bg-[#1E3A5F] text-white'
+                            : 'border-slate-200 bg-slate-50 text-[#1E3A5F]',
                         )}
                       >
                         <Plus className="size-4" />

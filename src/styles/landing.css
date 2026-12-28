@@ -7,20 +7,20 @@
   color-scheme: light;
   background-color: #ffffff;
   color: #0f172a;
-  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: 'PT Serif', Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* Fuente de títulos exclusiva dentro de la landing pública */
 .odontrace-landing .font-landing-display {
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'PT Serif', Georgia, serif;
 }
 
-/* Color de selección de texto acorde a la marca */
+/* Color de selección de texto acorde a la marca (azul petróleo) */
 .odontrace-landing ::selection {
-  background-color: #ccfbf1;
-  color: #0f766e;
+  background-color: #dce6f2;
+  color: #162C47;
 }
 
 /* =========================================================
@@ -60,9 +60,9 @@
 }
 
 .odontrace-landing select.landing-select:focus-visible {
-  border-color: #0d9488;
+  border-color: #1E3A5F;
   outline: none;
-  box-shadow: 0 0 0 3px rgb(13 148 136 / 0.2);
+  box-shadow: 0 0 0 3px rgb(30 58 95 / 0.2);
 }
 
 /* Evita que .hidden { display: none !important } de react-advanced-odontogram/style.css oculte el menú desktop */

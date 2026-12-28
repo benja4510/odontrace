@@ -15,7 +15,7 @@ export function Logo({ className, label = true, tagline = true, light = false })
       href="#inicio"
       aria-label="Grupo Dental Alba, ir al inicio"
       className={cn(
-        'group inline-flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40',
+        'group inline-flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40',
         light && 'focus-visible:ring-white/60',
         className,
       )}

@@ -55,7 +55,7 @@ export function SiteHeader() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="relative whitespace-nowrap text-sm font-medium text-slate-700 transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-teal-600 after:transition-all after:duration-300 hover:text-teal-700 hover:after:w-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40"
+                  className="relative whitespace-nowrap text-sm font-medium text-slate-700 transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-[#1E3A5F] after:transition-all after:duration-300 hover:text-[#162C47] hover:after:w-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40"
                 >
                   {link.label}
                 </a>
@@ -70,14 +70,14 @@ export function SiteHeader() {
             <LandingButton
               to="/login"
               variant="outline"
-              className="landing-shadow-soft h-10 rounded-full border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:border-teal-600/40 hover:bg-slate-50 hover:text-teal-700 xl:px-4"
+              className="landing-shadow-soft h-10 rounded-full border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:border-[#1E3A5F]/40 hover:bg-slate-50 hover:text-[#162C47] xl:px-4"
             >
-              <LogIn className="size-4 text-teal-600" aria-hidden="true" />
+              <LogIn className="size-4 text-[#1E3A5F]" aria-hidden="true" />
               Ingresar al sistema
             </LandingButton>
             <LandingButton
               href="#consulta"
-              className="landing-shadow-soft h-10 rounded-full bg-teal-600 px-4 text-sm font-semibold text-white hover:bg-teal-700 xl:px-5"
+              className="landing-shadow-soft h-10 rounded-full bg-[#1E3A5F] px-4 text-sm font-semibold text-white hover:bg-[#162C47] xl:px-5"
             >
               <CalendarCheck className="size-4" aria-hidden="true" />
               Solicitar turno
@@ -91,7 +91,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="menu-movil"
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-            className="landing-shadow-soft flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 transition-colors hover:border-teal-600/30 hover:text-teal-600 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40 lg:hidden"
+            className="landing-shadow-soft flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 transition-colors hover:border-[#1E3A5F]/30 hover:text-[#1E3A5F] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40 lg:hidden"
           >
             {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
           </button>
@@ -127,7 +127,7 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               className="h-12 w-full rounded-full border-slate-200 bg-white text-sm font-medium text-slate-900 hover:bg-slate-50"
             >
-              <LogIn className="size-4 text-teal-600" aria-hidden="true" />
+              <LogIn className="size-4 text-[#1E3A5F]" aria-hidden="true" />
               Ingresar al sistema
             </LandingButton>
             <LandingButton

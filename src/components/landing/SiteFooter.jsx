@@ -36,7 +36,7 @@ export function SiteFooter() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.label}
-                      className="landing-shadow-soft flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-teal-600/40 hover:text-teal-600 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40"
+                      className="landing-shadow-soft flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-[#1E3A5F]/40 hover:text-[#1E3A5F] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40"
                     >
                       <Icon className="size-[18px]" />
                     </a>
@@ -56,7 +56,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="text-sm text-slate-600 transition-colors hover:text-teal-600"
+                    className="text-sm text-slate-600 transition-colors hover:text-[#1E3A5F]"
                   >
                     {link.label}
                   </a>
@@ -65,7 +65,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href="#consulta"
-                  className="text-sm font-medium text-teal-600 underline-offset-4 transition-colors hover:underline"
+                  className="text-sm font-medium text-[#1E3A5F] underline-offset-4 transition-colors hover:underline"
                 >
                   Solicitar turno
                 </a>
@@ -85,13 +85,13 @@ export function SiteFooter() {
                     href={locationMapsUrl(location)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-teal-600"
+                    className="transition-colors hover:text-[#1E3A5F]"
                   >
                     {location.address}
                   </a>
                 </p>
                 <p>
-                  <a href={location.phoneHref} className="transition-colors hover:text-teal-600">
+                  <a href={location.phoneHref} className="transition-colors hover:text-[#1E3A5F]">
                     {location.phone}
                   </a>
                 </p>

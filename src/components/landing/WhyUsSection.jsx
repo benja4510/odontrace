@@ -55,7 +55,7 @@ export function WhyUsSection() {
                 reasonIndex < reasons.length - 1 && 'lg:pr-8 xl:pr-10',
               )}
             >
-              <span className="landing-shadow-soft flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-teal-600">
+              <span className="landing-shadow-soft flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#1E3A5F]">
                 <reason.icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="font-landing-display mt-6 text-xl leading-tight font-semibold tracking-tight text-slate-900">
@@ -64,7 +64,7 @@ export function WhyUsSection() {
               <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
                 {reason.description}
               </p>
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-600">
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A5F]">
                 {reason.meta}
               </p>
             </li>

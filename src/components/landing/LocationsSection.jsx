@@ -53,7 +53,7 @@ function LocationBlock({ location, reversed, divided }) {
           {/* Datos de contacto, dirección, horarios y botones */}
           <div>
             <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
                 <Building2 className="size-6" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="font-landing-display text-3xl leading-tight font-semibold tracking-tight text-balance text-slate-900 sm:text-4xl">
@@ -63,13 +63,13 @@ function LocationBlock({ location, reversed, divided }) {
 
             <ul className="mt-7 space-y-4">
               <li className="flex gap-3.5">
-                <MapPin className="mt-0.5 size-5 shrink-0 text-teal-600" strokeWidth={1.75} aria-hidden="true" />
+                <MapPin className="mt-0.5 size-5 shrink-0 text-[#1E3A5F]" strokeWidth={1.75} aria-hidden="true" />
                 <address className="text-base leading-relaxed text-slate-900 not-italic">
                   {location.address}
                 </address>
               </li>
               <li className="flex gap-3.5">
-                <Clock className="mt-0.5 size-5 shrink-0 text-teal-600" strokeWidth={1.75} aria-hidden="true" />
+                <Clock className="mt-0.5 size-5 shrink-0 text-[#1E3A5F]" strokeWidth={1.75} aria-hidden="true" />
                 <div className="text-base leading-relaxed text-slate-600">
                   {location.hours.map((line) => (
                     <p key={line}>{line}</p>
@@ -77,10 +77,10 @@ function LocationBlock({ location, reversed, divided }) {
                 </div>
               </li>
               <li className="flex items-center gap-3.5">
-                <Phone className="size-5 shrink-0 text-teal-600" strokeWidth={1.75} aria-hidden="true" />
+                <Phone className="size-5 shrink-0 text-[#1E3A5F]" strokeWidth={1.75} aria-hidden="true" />
                 <a
                   href={location.phoneHref}
-                  className="text-base font-medium text-slate-900 underline-offset-4 transition-colors hover:text-teal-600 hover:underline"
+                  className="text-base font-medium text-slate-900 underline-offset-4 transition-colors hover:text-[#1E3A5F] hover:underline"
                 >
                   {location.phone}
                 </a>
@@ -102,9 +102,9 @@ function LocationBlock({ location, reversed, divided }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="outline"
-                className="landing-shadow-soft min-h-[48px] flex-1 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-900 hover:border-teal-600/30 hover:bg-slate-50 md:h-12 md:min-h-0 md:py-0"
+                className="landing-shadow-soft min-h-[48px] flex-1 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-900 hover:border-[#1E3A5F]/30 hover:bg-slate-50 md:h-12 md:min-h-0 md:py-0"
               >
-                <MapPin className="size-4 text-teal-600" aria-hidden="true" />
+                <MapPin className="size-4 text-[#1E3A5F]" aria-hidden="true" />
                 Cómo llegar
               </LandingButton>
             </div>

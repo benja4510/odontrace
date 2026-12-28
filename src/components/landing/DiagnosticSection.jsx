@@ -50,7 +50,7 @@ export function DiagnosticSection() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="group mt-8 inline-flex items-center gap-2 text-[15px] font-semibold text-teal-600 underline-offset-4 transition-colors hover:text-teal-700 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40 focus-visible:ring-offset-4"
+              className="group mt-8 inline-flex items-center gap-2 text-[15px] font-semibold text-[#1E3A5F] underline-offset-4 transition-colors hover:text-[#162C47] hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40 focus-visible:ring-offset-4"
             >
               Consultar por estudios
               <ArrowRight
@@ -67,7 +67,7 @@ export function DiagnosticSection() {
                 key={study.title}
                 className="flex gap-4 border-t border-slate-200 py-6 first:border-t-0 first:pt-0 last:pb-0"
               >
-                <span className="landing-shadow-soft flex size-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-teal-600">
+                <span className="landing-shadow-soft flex size-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#1E3A5F]">
                   <study.icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div>

@@ -61,13 +61,13 @@ export function LocationMap({ name, address, mapsUrl }) {
           onClick={openMap}
           aria-haspopup="dialog"
           aria-label={`Ver mapa ampliado de ${name}`}
-          className="group absolute inset-0 flex cursor-pointer items-start justify-end gap-2 p-3 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-teal-600/60"
+          className="group absolute inset-0 flex cursor-pointer items-start justify-end gap-2 p-3 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-[#1E3A5F]/60"
         >
-          <span className="landing-shadow-soft inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-900 ring-1 ring-slate-200 transition-colors group-hover:bg-teal-600 group-hover:text-white group-hover:ring-teal-600">
+          <span className="landing-shadow-soft inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-900 ring-1 ring-slate-200 transition-colors group-hover:bg-[#1E3A5F] group-hover:text-white group-hover:ring-[#1E3A5F]">
             <MapPin className="size-3.5" aria-hidden="true" />
             Ver mapa
           </span>
-          <span className="landing-shadow-soft flex size-9 items-center justify-center rounded-full bg-white/95 text-slate-900 ring-1 ring-slate-200 transition-colors group-hover:bg-teal-600 group-hover:text-white group-hover:ring-teal-600">
+          <span className="landing-shadow-soft flex size-9 items-center justify-center rounded-full bg-white/95 text-slate-900 ring-1 ring-slate-200 transition-colors group-hover:bg-[#1E3A5F] group-hover:text-white group-hover:ring-[#1E3A5F]">
             <Maximize2 className="size-4" aria-hidden="true" />
           </span>
         </button>
@@ -87,7 +87,7 @@ export function LocationMap({ name, address, mapsUrl }) {
           <>
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
                   <MapPin className="size-5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -100,7 +100,7 @@ export function LocationMap({ name, address, mapsUrl }) {
                 onClick={closeMap}
                 autoFocus
                 aria-label="Cerrar mapa"
-                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 transition-colors hover:border-teal-600/30 hover:text-teal-600 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40"
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 transition-colors hover:border-[#1E3A5F]/30 hover:text-[#1E3A5F] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -118,7 +118,7 @@ export function LocationMap({ name, address, mapsUrl }) {
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm font-medium text-teal-600 underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/40"
+                className="text-sm font-medium text-[#1E3A5F] underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40"
               >
                 Abrir en Google Maps
               </a>

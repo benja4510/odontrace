@@ -33,7 +33,7 @@ export function InsurersSection() {
       className="scroll-mt-24 bg-white pb-20 md:pb-28"
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <div className="rounded-[2rem] border border-teal-200/70 bg-teal-50/70 px-6 py-12 text-center md:px-12 md:py-14">
+        <div className="rounded-[2rem] border border-[#c5d3e3]/70 bg-[#eef3f8]/70 px-6 py-12 text-center md:px-12 md:py-14">
           {/* Título y subtítulo centrados */}
           <div className="mx-auto max-w-2xl">
             <h2 className="font-landing-display text-3xl leading-tight font-semibold tracking-tight text-balance text-slate-900 md:text-[2.1rem]">
@@ -56,7 +56,7 @@ export function InsurersSection() {
                     onClick={() => handleToggleLogo(insurer.id)}
                     aria-pressed={isActive}
                     aria-label={`Ver cobertura ${insurer.name}`}
-                    className="flex h-24 w-full cursor-pointer items-center justify-center rounded-2xl border border-teal-900/10 bg-white/70 p-5 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-teal-600/30 md:cursor-default"
+                    className="flex h-24 w-full cursor-pointer items-center justify-center rounded-2xl border border-[#1E3A5F]/10 bg-white/70 p-5 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/30 md:cursor-default"
                   >
                     <img
                       src={insurer.src}
@@ -78,8 +78,8 @@ export function InsurersSection() {
 
           {/* Píldora inferior centrada de atención particular */}
           <div className="mt-9 flex justify-center">
-            <p className="landing-shadow-soft inline-flex items-start gap-2.5 rounded-2xl border border-teal-200 bg-white px-5 py-3 text-left text-sm leading-relaxed text-slate-900 sm:items-center sm:rounded-full">
-              <Check className="mt-0.5 size-4 shrink-0 text-teal-600 sm:mt-0" aria-hidden="true" />
+            <p className="landing-shadow-soft inline-flex items-start gap-2.5 rounded-2xl border border-[#c5d3e3] bg-white px-5 py-3 text-left text-sm leading-relaxed text-slate-900 sm:items-center sm:rounded-full">
+              <Check className="mt-0.5 size-4 shrink-0 text-[#1E3A5F] sm:mt-0" aria-hidden="true" />
               <span>
                 <span className="font-semibold">También atención particular.</span>{' '}
                 <span className="text-slate-600">Consultá aranceles y planes de pago.</span>

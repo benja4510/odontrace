@@ -15,7 +15,7 @@ const sedeOptions = [
 ] // Opciones de sede preferida para la consulta
 
 const fieldClass =
-  'w-full rounded-2xl border border-slate-200 bg-white px-4 text-[15px] text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus-visible:border-teal-600 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/20 aria-invalid:border-red-600 aria-invalid:ring-red-600/15' // Estilo compartido de inputs y textarea
+  'w-full rounded-2xl border border-slate-200 bg-white px-4 text-[15px] text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus-visible:border-[#1E3A5F] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/20 aria-invalid:border-red-600 aria-invalid:ring-red-600/15' // Estilo compartido de inputs y textarea
 
 // =========================================================
 // BLOQUE 2: COMPONENTE DE FORMULARIO DE CONSULTA
@@ -88,7 +88,7 @@ export function ContactFormSection() {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="consulta-nombre" className="text-sm font-medium text-slate-900">
                   Nombre y apellido{' '}
-                  <span className="text-teal-600" aria-hidden="true">
+                  <span className="text-[#1E3A5F]" aria-hidden="true">
                     *
                   </span>
                 </label>
@@ -115,7 +115,7 @@ export function ContactFormSection() {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="consulta-telefono" className="text-sm font-medium text-slate-900">
                   Teléfono / WhatsApp{' '}
-                  <span className="text-teal-600" aria-hidden="true">
+                  <span className="text-[#1E3A5F]" aria-hidden="true">
                     *
                   </span>
                 </label>
@@ -168,7 +168,7 @@ export function ContactFormSection() {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="consulta-mensaje" className="text-sm font-medium text-slate-900">
                   Consulta{' '}
-                  <span className="text-teal-600" aria-hidden="true">
+                  <span className="text-[#1E3A5F]" aria-hidden="true">
                     *
                   </span>
                 </label>
@@ -202,16 +202,16 @@ export function ContactFormSection() {
               {sentUrl ? (
                 <p
                   role="status"
-                  className="flex items-start gap-2.5 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm leading-relaxed text-slate-900"
+                  className="flex items-start gap-2.5 rounded-2xl border border-[#c5d3e3] bg-[#eef3f8] px-4 py-3 text-sm leading-relaxed text-slate-900"
                 >
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden="true" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#1E3A5F]" aria-hidden="true" />
                   <span>
                     Abrimos WhatsApp en una pestaña nueva con tu consulta. Si no se abrió,{' '}
                     <a
                       href={sentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-teal-600 underline underline-offset-2 transition-colors hover:text-teal-700"
+                      className="font-semibold text-[#1E3A5F] underline underline-offset-2 transition-colors hover:text-[#162C47]"
                     >
                       tocá acá para abrirla
                     </a>

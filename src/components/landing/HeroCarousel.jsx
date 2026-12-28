@@ -172,12 +172,12 @@ export function HeroCarousel() {
               <div className="max-w-2xl">
                 <HeadingTag className="font-landing-display text-[1.9rem] leading-tight font-semibold tracking-tight text-balance text-white sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
                   {slide.title}{' '}
-                  <span className="text-teal-200">{slide.accent}</span>
+                  <span className="text-[#b8d0eb]">{slide.accent}</span>
                 </HeadingTag>
                 <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:items-center md:mt-10 md:gap-3">
                   <LandingButton
                     href="#consulta"
-                    className="landing-shadow-card group h-12 justify-between rounded-full bg-teal-600 pr-1.5 pl-5 text-sm font-semibold text-white hover:bg-teal-700 sm:justify-center md:h-14 md:pr-2 md:pl-6 md:text-[15px]"
+                    className="landing-shadow-card group h-12 justify-between rounded-full bg-[#1E3A5F] pr-1.5 pl-5 text-sm font-semibold text-white hover:bg-[#162C47] sm:justify-center md:h-14 md:pr-2 md:pl-6 md:text-[15px]"
                   >
                     Reservar turno
                     <span

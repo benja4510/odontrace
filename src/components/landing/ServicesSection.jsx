@@ -85,16 +85,16 @@ export function ServicesSection() {
                 className={cn(
                   'landing-shadow-soft group cursor-pointer rounded-3xl border bg-white p-7 transition-all duration-300 hover:-translate-y-1 md:cursor-default',
                   isActive
-                    ? 'border-teal-600/40 shadow-xl md:border-slate-200 md:hover:border-teal-600/30 md:hover:shadow-xl'
-                    : 'border-slate-200 hover:border-teal-600/30 hover:shadow-xl',
+                    ? 'border-[#1E3A5F]/40 shadow-xl md:border-slate-200 md:hover:border-[#1E3A5F]/30 md:hover:shadow-xl'
+                    : 'border-slate-200 hover:border-[#1E3A5F]/30 hover:shadow-xl',
                 )}
               >
                 <span
                   className={cn(
                     'flex size-12 items-center justify-center rounded-2xl transition-colors duration-300',
                     isActive
-                      ? 'bg-teal-600 text-white md:bg-teal-50 md:text-teal-600 md:group-hover:bg-teal-600 md:group-hover:text-white'
-                      : 'bg-teal-50 text-teal-600 group-hover:bg-teal-600 group-hover:text-white',
+                      ? 'bg-[#1E3A5F] text-white md:bg-[#eef3f8] md:text-[#1E3A5F] md:group-hover:bg-[#1E3A5F] md:group-hover:text-white'
+                      : 'bg-[#eef3f8] text-[#1E3A5F] group-hover:bg-[#1E3A5F] group-hover:text-white',
                   )}
                 >
                   <service.icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
@@ -117,7 +117,7 @@ export function ServicesSection() {
             href={whatsappUrl('Hola Grupo Dental Alba, tengo una consulta sobre un tratamiento.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-teal-600 underline-offset-4 hover:underline"
+            className="font-semibold text-[#1E3A5F] underline-offset-4 hover:underline"
           >
             Escribinos por WhatsApp
           </a>{' '}

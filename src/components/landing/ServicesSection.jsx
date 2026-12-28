@@ -2,6 +2,7 @@
 // BLOQUE 1: IMPORTS Y LISTA DE SERVICIOS
 // =========================================================
 
+import { useState } from 'react' // Hook para recordar qué tarjeta está activa al tocar en móvil
 import {
   AlignHorizontalDistributeCenter, // Ícono de Ortodoncia
   Baby, // Ícono de Odontopediatría
@@ -11,7 +12,7 @@ import {
   Syringe, // Ícono de Endodoncia
 } from 'lucide-react'
 import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
-import { whatsappUrl } from './siteData' // Generador del link de WhatsApp
+import { cn, whatsappUrl } from './siteData' // Helper de clases y generador del link de WhatsApp
 
 const services = [
   {
@@ -58,6 +59,13 @@ const services = [
 
 // Muestra la grilla de especialidades odontológicas con enlace directo a WhatsApp.
 export function ServicesSection() {
+  const [activeId, setActiveId] = useState(null) // Servicio iluminado al tocar en móvil
+
+  // Alterna el resaltado de la tarjeta tocada en móvil; al tocar otra, la anterior se apaga.
+  function handleToggleService(title) {
+    setActiveId((current) => (current === title ? null : title))
+  }
+
   return (
     <section id="servicios" className="scroll-mt-24 bg-slate-50 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
@@ -66,24 +74,40 @@ export function ServicesSection() {
           description="Todas las especialidades en un mismo lugar, con planes de tratamiento claros y presupuesto por escrito antes de empezar."
         />
 
-        {/* Tarjetas de especialidades */}
+        {/* Tarjetas de especialidades: interactivas al tocar en móvil (< md) y hover en escritorio */}
         <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => (
-            <li
-              key={service.title}
-              className="landing-shadow-soft group rounded-3xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-teal-600/30 hover:shadow-xl"
-            >
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 transition-colors duration-300 group-hover:bg-teal-600 group-hover:text-white">
-                <service.icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <h3 className="font-landing-display mt-6 text-xl leading-tight font-semibold tracking-tight text-slate-900">
-                {service.title}
-              </h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-                {service.description}
-              </p>
-            </li>
-          ))}
+          {services.map((service) => {
+            const isActive = activeId === service.title
+            return (
+              <li
+                key={service.title}
+                onClick={() => handleToggleService(service.title)}
+                className={cn(
+                  'landing-shadow-soft group cursor-pointer rounded-3xl border bg-white p-7 transition-all duration-300 hover:-translate-y-1 md:cursor-default',
+                  isActive
+                    ? 'border-teal-600/40 shadow-xl md:border-slate-200 md:hover:border-teal-600/30 md:hover:shadow-xl'
+                    : 'border-slate-200 hover:border-teal-600/30 hover:shadow-xl',
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex size-12 items-center justify-center rounded-2xl transition-colors duration-300',
+                    isActive
+                      ? 'bg-teal-600 text-white md:bg-teal-50 md:text-teal-600 md:group-hover:bg-teal-600 md:group-hover:text-white'
+                      : 'bg-teal-50 text-teal-600 group-hover:bg-teal-600 group-hover:text-white',
+                  )}
+                >
+                  <service.icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <h3 className="font-landing-display mt-6 text-xl leading-tight font-semibold tracking-tight text-slate-900">
+                  {service.title}
+                </h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  {service.description}
+                </p>
+              </li>
+            )
+          })}
         </ul>
 
         {/* Enlace de orientación por WhatsApp */}

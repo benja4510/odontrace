@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react' // Hooks para el menú móvil y list
 import { CalendarCheck, ChevronRight, LogIn, Menu, X } from 'lucide-react' // Íconos de botones y menú
 import { Logo } from './Logo' // Logo vectorial de Grupo Dental Alba
 import { LandingButton } from './LandingButton' // Botón/enlace reutilizable de la landing
-import { internalSystemPath, navLinks } from './siteData' // Enlaces de navegación y ruta /panel
+import { navLinks } from './siteData' // Enlaces de navegación principal
 
 // =========================================================
 // BLOQUE 2: COMPONENTE DE CABECERA FIJA
@@ -68,7 +68,7 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center justify-self-end">
           <div className="landing-header-desktop shrink-0 items-center gap-2 xl:gap-2.5">
             <LandingButton
-              to={internalSystemPath}
+              to="/login"
               variant="outline"
               className="landing-shadow-soft h-10 rounded-full border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:border-teal-600/40 hover:bg-slate-50 hover:text-teal-700 xl:px-4"
             >
@@ -122,7 +122,7 @@ export function SiteHeader() {
           </nav>
           <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-5">
             <LandingButton
-              to={internalSystemPath}
+              to="/login"
               variant="outline"
               onClick={() => setOpen(false)}
               className="h-12 w-full rounded-full border-slate-200 bg-white text-sm font-medium text-slate-900 hover:bg-slate-50"

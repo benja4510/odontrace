@@ -139,7 +139,7 @@ function formatHoraTurno(isoString) {
   if (!isoString) return '—'
   const parsed = new Date(isoString)
   if (Number.isNaN(parsed.getTime())) return '—'
-  return parsed.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+  return parsed.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 // Devuelve el nombre completo de una persona relacionada (paciente u odontólogo).

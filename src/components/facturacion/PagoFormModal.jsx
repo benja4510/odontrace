@@ -20,13 +20,15 @@ export const METODOS_PAGO = [
 ] // Métodos de pago habilitados en caja
 
 export const ESTADOS_PAGO = [
-  'Pagado',
-  'Pendiente',
-  'Anulado',
-] // Estados posibles de un movimiento de pago
+  { value: 'pagado', label: 'Pagado' },
+  { value: 'pendiente', label: 'Pendiente' },
+  { value: 'anulado', label: 'Anulado' },
+] // Valores en minúscula exigidos por pagos_estado_check con etiqueta legible para el staff
+
+const ESTADOS_PAGO_VALUES = ESTADOS_PAGO.map((item) => item.value) // Lista de códigos válidos para validar
 
 const INPUT_BASE_CLASS =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Clase base compartida para inputs y selects
+  'h-10 min-w-0 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Clase base compartida para inputs y selects
 
 const INPUT_OK_CLASS =
   'border-slate-200 focus:border-teal-500 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-500' // Estilo normal sin error de validación
@@ -88,7 +90,7 @@ function buildInitialForm(pago, defaultSucursalId) {
           : '',
       monto: pago.monto !== null && pago.monto !== undefined ? String(pago.monto) : '',
       metodo_pago: pago.metodo_pago || 'Efectivo',
-      estado: pago.estado || 'Pagado',
+      estado: String(pago.estado || 'pagado').trim().toLowerCase(),
       fecha_pago: toDateInputValue(pago.fecha_pago),
       notas: pago.notas || '',
     }
@@ -100,7 +102,7 @@ function buildInitialForm(pago, defaultSucursalId) {
     sucursal_id: defaultSucursalId ? String(defaultSucursalId) : '',
     monto: '',
     metodo_pago: 'Efectivo',
-    estado: 'Pagado',
+    estado: 'pagado',
     fecha_pago: getTodayInputDate(),
     notas: '',
   }
@@ -129,7 +131,7 @@ function validateForm(values) {
     errors.metodo_pago = 'Seleccioná un método de pago válido.'
   }
 
-  if (!ESTADOS_PAGO.includes(values.estado)) {
+  if (!ESTADOS_PAGO_VALUES.includes(values.estado)) {
     errors.estado = 'Seleccioná un estado válido.'
   }
 
@@ -223,7 +225,7 @@ export default function PagoFormModal({
       sucursal_id: Number(form.sucursal_id),
       monto: Number(form.monto),
       metodo_pago: form.metodo_pago,
-      estado: form.estado,
+      estado: String(form.estado).trim().toLowerCase(),
       fecha_pago: form.fecha_pago,
       notas: form.notas.trim() || null,
     }
@@ -351,7 +353,7 @@ export default function PagoFormModal({
 
       {/* Sucursal y Fecha de pago */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="pago-sucursal"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -381,7 +383,7 @@ export default function PagoFormModal({
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="pago-fecha"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -408,7 +410,7 @@ export default function PagoFormModal({
 
       {/* Monto, Método de pago y Estado */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="pago-monto"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -436,7 +438,7 @@ export default function PagoFormModal({
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="pago-metodo"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -465,7 +467,7 @@ export default function PagoFormModal({
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="pago-estado"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -482,8 +484,8 @@ export default function PagoFormModal({
             }`}
           >
             {ESTADOS_PAGO.map((estado) => (
-              <option key={estado} value={estado}>
-                {estado}
+              <option key={estado.value} value={estado.value}>
+                {estado.label}
               </option>
             ))}
           </select>

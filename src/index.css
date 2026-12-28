@@ -77,10 +77,34 @@ html.dark .odontrace-odontogram-scope .topbar {
 }
 
 /* =========================================================
-   BLOQUE 4: SELECTOR DE SEDES DEL HEADER (anula regla global select)
+   BLOQUE 4: NEUTRALIZACIÓN GLOBAL DE <select> (sin afectar odontograma ni sede)
    ========================================================= */
 
-/* Neutraliza los estilos globales que react-advanced-odontogram/style.css aplica a todos los <select> */
+/* Revierte las reglas globales de react-advanced-odontogram/dist/style.css fuera del odontograma para que manden las clases de Tailwind */
+select:not(.odontrace-sede-select):not(.landing-select):not(.odontrace-odontogram-scope select) {
+  appearance: auto;
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  border: revert-layer;
+  background: revert-layer;
+  color: revert-layer;
+  padding: revert-layer;
+  border-radius: revert-layer;
+  font-weight: revert-layer;
+  min-width: 0;
+  box-shadow: revert-layer;
+}
+
+select:not(.odontrace-sede-select):not(.landing-select):not(.odontrace-odontogram-scope select):focus {
+  outline: revert-layer;
+  box-shadow: revert-layer;
+}
+
+html.dark select:not(.odontrace-sede-select):not(.landing-select):not(.odontrace-odontogram-scope select) {
+  background: revert-layer;
+}
+
+/* Neutraliza los estilos globales que react-advanced-odontogram/style.css aplica al selector de sedes del header */
 select.odontrace-sede-select {
   appearance: none;
   -webkit-appearance: none;

@@ -44,13 +44,15 @@ const PAGOS_SELECT = `
 ` // Campos y relaciones traídas desde Supabase para cada pago
 
 const ESTADO_BADGE_CLASS = {
-  Pagado:
+  pagado:
     'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30',
-  Pendiente:
+  pendiente:
     'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
-  Anulado:
+  anulado:
     'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',
-} // Clases visuales por estado del pago en modo claro y oscuro
+} // Clases visuales por estado normalizado en modo claro y oscuro
+
+const ESTADO_LABELS = Object.fromEntries(ESTADOS_PAGO.map((item) => [item.value, item.label])) // Etiquetas legibles para el staff
 
 // Formatea fecha_pago (date o timestamptz) en DD/MM/YYYY evitando desfases horarios.
 function formatFechaPago(value) {
@@ -187,7 +189,7 @@ export default function FacturacionPage() {
         return false
       }
 
-      if (filtroEstado !== 'Todos' && pago.estado !== filtroEstado) {
+      if (filtroEstado !== 'Todos' && normalizeText(pago.estado) !== filtroEstado) {
         return false
       }
 
@@ -215,8 +217,9 @@ export default function FacturacionPage() {
 
     for (const pago of pagosVisibles) {
       const monto = Number(pago.monto) || 0
-      if (pago.estado === 'Pagado') totalCobrado += monto
-      else if (pago.estado === 'Pendiente') pendienteCobro += monto
+      const estadoNorm = normalizeText(pago.estado)
+      if (estadoNorm === 'pagado') totalCobrado += monto
+      else if (estadoNorm === 'pendiente') pendienteCobro += monto
     }
 
     return {
@@ -415,15 +418,15 @@ export default function FacturacionPage() {
 
       {/* Barra de búsqueda y filtros rápidos */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_180px_190px_auto]">
-          <div className="relative">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(170px,190px)_minmax(180px,200px)_auto]">
+          <div className="relative min-w-0">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por paciente, DNI o nota..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
           </div>
 
@@ -431,12 +434,12 @@ export default function FacturacionPage() {
             value={filtroEstado}
             onChange={(e) => setFiltroEstado(e.target.value)}
             aria-label="Filtrar por estado"
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="Todos">Todos los estados</option>
             {ESTADOS_PAGO.map((estado) => (
-              <option key={estado} value={estado}>
-                {estado}
+              <option key={estado.value} value={estado.value}>
+                {estado.label}
               </option>
             ))}
           </select>
@@ -445,7 +448,7 @@ export default function FacturacionPage() {
             value={filtroMetodo}
             onChange={(e) => setFiltroMetodo(e.target.value)}
             aria-label="Filtrar por método de pago"
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="Todos">Todos los métodos</option>
             {METODOS_PAGO.map((metodo) => (
@@ -516,9 +519,11 @@ export default function FacturacionPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {pagosVisibles.map((pago) => {
+                  const estadoNorm = normalizeText(pago.estado)
                   const badgeClass =
-                    ESTADO_BADGE_CLASS[pago.estado] ||
+                    ESTADO_BADGE_CLASS[estadoNorm] ||
                     'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300'
+                  const estadoLabel = ESTADO_LABELS[estadoNorm] || pago.estado
 
                   return (
                     <tr
@@ -548,7 +553,7 @@ export default function FacturacionPage() {
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${badgeClass}`}
                         >
-                          {pago.estado}
+                          {estadoLabel}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">

@@ -7,14 +7,14 @@
   color-scheme: light;
   background-color: #ffffff;
   color: #0f172a;
-  font-family: 'PT Serif', Georgia, serif;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* Fuente de títulos exclusiva dentro de la landing pública */
 .odontrace-landing .font-landing-display {
-  font-family: 'PT Serif', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Color de selección de texto acorde a la marca (azul petróleo) */

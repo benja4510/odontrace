@@ -24,7 +24,7 @@ export default function LoginPage() {
 
         <Link
           to="/panel"
-          className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-700"
+          className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-[#1E3A5F] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#162C47]"
         >
           Entrar al Panel
         </Link>

@@ -8,7 +8,7 @@ import { cn } from './siteData' // Helper para combinar clases CSS
 // BLOQUE 2: COMPONENTE DE ENCABEZADO DE SECCIÓN
 // =========================================================
 
-// Dibuja el título principal (con PT Serif) y la descripción opcional de cada sección.
+// Dibuja el título principal (con Plus Jakarta Sans) y la descripción opcional de cada sección.
 export function SectionHeading({ title, description, align = 'left', className }) {
   return (
     <div className={cn('max-w-2xl', align === 'center' && 'mx-auto text-center', className)}>

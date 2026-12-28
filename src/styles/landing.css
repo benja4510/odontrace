@@ -1,0 +1,88 @@
+/* =========================================================
+   BLOQUE 1: VARIABLES Y TIPOGRAFÍA EXCLUSIVA DE LA LANDING
+   ========================================================= */
+
+/* Todos los estilos viven bajo .odontrace-landing para no afectar al panel interno ni al modo oscuro */
+.odontrace-landing {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fuente de títulos exclusiva dentro de la landing pública */
+.odontrace-landing .font-landing-display {
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Color de selección de texto acorde a la marca */
+.odontrace-landing ::selection {
+  background-color: #ccfbf1;
+  color: #0f766e;
+}
+
+/* =========================================================
+   BLOQUE 2: SOMBRAS Y UTILIDADES VISUALES
+   ========================================================= */
+
+.odontrace-landing .landing-shadow-soft {
+  box-shadow:
+    0 1px 2px 0 rgb(15 23 42 / 0.04),
+    0 10px 30px -14px rgb(15 23 42 / 0.14);
+}
+
+.odontrace-landing .landing-shadow-card {
+  box-shadow:
+    0 2px 4px 0 rgb(15 23 42 / 0.04),
+    0 24px 48px -20px rgb(15 23 42 / 0.22);
+}
+
+/* =========================================================
+   BLOQUE 3: AISLAMIENTO FRENTE A ESTILOS GLOBALES EXTERNOS
+   ========================================================= */
+
+/* Evita que la regla global select de react-advanced-odontogram/style.css pise el formulario de consulta */
+.odontrace-landing select.landing-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  color: #0f172a;
+  font-weight: 400;
+  min-width: 0;
+  padding: 0 2.75rem 0 1rem;
+  box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+}
+
+.odontrace-landing select.landing-select:focus-visible {
+  border-color: #0d9488;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(13 148 136 / 0.2);
+}
+
+/* Evita que .hidden { display: none !important } de react-advanced-odontogram/style.css oculte el menú desktop */
+.odontrace-landing .landing-header-desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .odontrace-landing .landing-header-desktop {
+    display: flex;
+  }
+}
+
+/* Oculta las flechas del hero solo en móvil (< 768px) sin usar .hidden por conflicto con el CSS del odontograma */
+.odontrace-landing .landing-hero-arrow {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .odontrace-landing .landing-hero-arrow {
+    display: flex;
+  }
+}

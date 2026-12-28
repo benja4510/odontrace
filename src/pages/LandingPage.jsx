@@ -1,30 +1,57 @@
-import { Link } from 'react-router-dom'
-import logoGDA from '../assets/logoGDA.jpg'
+// =========================================================
+// BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
+// =========================================================
 
+import '../styles/landing.css' // Tipografías y variables aisladas bajo .odontrace-landing
+import { SiteHeader } from '../components/landing/SiteHeader' // Cabecera fija con acceso al sistema /panel
+import { HeroCarousel } from '../components/landing/HeroCarousel' // Carrusel principal con los dos banners
+import { ServicesSection } from '../components/landing/ServicesSection' // Grilla de especialidades
+import { DiagnosticSection } from '../components/landing/DiagnosticSection' // Sector de diagnóstico por imagen
+import { LocationsSection } from '../components/landing/LocationsSection' // Bloques alternados de ambas sedes + mapa
+import { InsurersSection } from '../components/landing/InsurersSection' // Obras sociales y coberturas
+import { WhyUsSection } from '../components/landing/WhyUsSection' // Diferenciales del equipo y Odontrace
+import { FaqSection } from '../components/landing/FaqSection' // Acordeón de preguntas frecuentes
+import { ContactFormSection } from '../components/landing/ContactFormSection' // Formulario conectado a WhatsApp
+import { SiteFooter } from '../components/landing/SiteFooter' // Pie de página con redes y sedes
+import { WhatsAppButton } from '../components/landing/WhatsAppButton' // Botón flotante de WhatsApp
+
+// =========================================================
+// BLOQUE 2: COMPONENTE PRINCIPAL DE LA LANDING PÚBLICA
+// =========================================================
+
+// Landing pública de Grupo Dental Alba montada en la ruta "/" e independiente del tema oscuro del panel.
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6 text-center">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-10 shadow-sm">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 overflow-hidden rounded-xl bg-black">
-          <img
-            src={logoGDA}
-            alt="Grupo Dental Alba"
-            className="h-full w-full object-cover"
-          />
-        </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-          Grupo Dental Alba
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Odontrace
-        </p>
-        <Link
-          to="/login"
-          className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-700"
-        >
-          Acceso Staff
-        </Link>
-      </div>
+    <div className="odontrace-landing min-h-screen">
+      {/* Enlace accesible para saltar directo al contenido principal */}
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-teal-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Saltar al contenido
+      </a>
+
+      {/* Header superior fijo */}
+      <SiteHeader />
+
+      {/* Secciones públicas de la clínica */}
+      <main id="contenido">
+        <section id="inicio" className="relative scroll-mt-24 bg-slate-950 pt-20">
+          <HeroCarousel />
+        </section>
+
+        <ServicesSection />
+        <DiagnosticSection />
+        <LocationsSection />
+        <InsurersSection />
+        <WhyUsSection />
+        <FaqSection />
+        <ContactFormSection />
+      </main>
+
+      {/* Pie de página y botón flotante */}
+      <SiteFooter />
+      <WhatsAppButton />
     </div>
   )
 }

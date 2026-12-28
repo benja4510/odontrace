@@ -52,7 +52,18 @@ const ESTADO_BADGE_CLASS = {
     'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',
 } // Clases visuales por estado normalizado en modo claro y oscuro
 
-const ESTADO_LABELS = Object.fromEntries(ESTADOS_PAGO.map((item) => [item.value, item.label])) // Etiquetas legibles para el staff
+const ESTADO_LABELS = Object.fromEntries(ESTADOS_PAGO.map((item) => [item.value, item.label])) // Etiquetas legibles de estado
+const METODO_LABELS = Object.fromEntries(METODOS_PAGO.map((item) => [item.value, item.label])) // Etiquetas legibles de método de pago
+
+// Normaliza un método de pago (minúsculas, sin tildes y guion bajo) para comparar filtros y mostrar etiquetas.
+function normalizeMetodo(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '_')
+}
 
 // Formatea fecha_pago (date o timestamptz) en DD/MM/YYYY evitando desfases horarios.
 function formatFechaPago(value) {
@@ -193,7 +204,7 @@ export default function FacturacionPage() {
         return false
       }
 
-      if (filtroMetodo !== 'Todos' && pago.metodo_pago !== filtroMetodo) {
+      if (filtroMetodo !== 'Todos' && normalizeMetodo(pago.metodo_pago) !== filtroMetodo) {
         return false
       }
 
@@ -452,8 +463,8 @@ export default function FacturacionPage() {
           >
             <option value="Todos">Todos los métodos</option>
             {METODOS_PAGO.map((metodo) => (
-              <option key={metodo} value={metodo}>
-                {metodo}
+              <option key={metodo.value} value={metodo.value}>
+                {metodo.label}
               </option>
             ))}
           </select>
@@ -544,7 +555,7 @@ export default function FacturacionPage() {
                         {formatFechaPago(pago.fecha_pago)}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-slate-600 dark:text-slate-300">
-                        {pago.metodo_pago}
+                        {METODO_LABELS[normalizeMetodo(pago.metodo_pago)] || pago.metodo_pago}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
                         {formatARS(pago.monto)}

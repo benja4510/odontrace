@@ -12,12 +12,14 @@ import { formatSupabaseError } from '../catalogos/utils' // Formatea errores de 
 // =========================================================
 
 export const METODOS_PAGO = [
-  'Efectivo',
-  'Transferencia',
-  'Débito',
-  'Crédito',
-  'Obra Social',
-] // Métodos de pago habilitados en caja
+  { value: 'efectivo', label: 'Efectivo' },
+  { value: 'transferencia', label: 'Transferencia' },
+  { value: 'debito', label: 'Débito' },
+  { value: 'credito', label: 'Crédito' },
+  { value: 'obra_social', label: 'Obra Social' },
+] // Valores en minúscula sin tildes exigidos por la restricción CHECK con etiqueta legible
+
+const METODOS_PAGO_VALUES = METODOS_PAGO.map((item) => item.value) // Lista de códigos válidos para validar método
 
 export const ESTADOS_PAGO = [
   { value: 'pagado', label: 'Pagado' },
@@ -25,7 +27,17 @@ export const ESTADOS_PAGO = [
   { value: 'anulado', label: 'Anulado' },
 ] // Valores en minúscula exigidos por pagos_estado_check con etiqueta legible para el staff
 
-const ESTADOS_PAGO_VALUES = ESTADOS_PAGO.map((item) => item.value) // Lista de códigos válidos para validar
+const ESTADOS_PAGO_VALUES = ESTADOS_PAGO.map((item) => item.value) // Lista de códigos válidos para validar estado
+
+// Normaliza un método de pago (minúsculas, sin tildes y guion bajo) para compatibilidad con datos previos.
+function normalizeMetodoValue(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '_')
+}
 
 const INPUT_BASE_CLASS =
   'h-10 min-w-0 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Clase base compartida para inputs y selects
@@ -89,7 +101,7 @@ function buildInitialForm(pago, defaultSucursalId) {
           ? String(defaultSucursalId)
           : '',
       monto: pago.monto !== null && pago.monto !== undefined ? String(pago.monto) : '',
-      metodo_pago: pago.metodo_pago || 'Efectivo',
+      metodo_pago: normalizeMetodoValue(pago.metodo_pago) || 'efectivo',
       estado: String(pago.estado || 'pagado').trim().toLowerCase(),
       fecha_pago: toDateInputValue(pago.fecha_pago),
       notas: pago.notas || '',
@@ -101,7 +113,7 @@ function buildInitialForm(pago, defaultSucursalId) {
     turno_id: '',
     sucursal_id: defaultSucursalId ? String(defaultSucursalId) : '',
     monto: '',
-    metodo_pago: 'Efectivo',
+    metodo_pago: 'efectivo',
     estado: 'pagado',
     fecha_pago: getTodayInputDate(),
     notas: '',
@@ -127,7 +139,7 @@ function validateForm(values) {
     errors.monto = 'El monto debe ser un número mayor a 0.'
   }
 
-  if (!METODOS_PAGO.includes(values.metodo_pago)) {
+  if (!METODOS_PAGO_VALUES.includes(values.metodo_pago)) {
     errors.metodo_pago = 'Seleccioná un método de pago válido.'
   }
 
@@ -224,7 +236,7 @@ export default function PagoFormModal({
       turno_id: form.turno_id ? Number(form.turno_id) : null,
       sucursal_id: Number(form.sucursal_id),
       monto: Number(form.monto),
-      metodo_pago: form.metodo_pago,
+      metodo_pago: normalizeMetodoValue(form.metodo_pago),
       estado: String(form.estado).trim().toLowerCase(),
       fecha_pago: form.fecha_pago,
       notas: form.notas.trim() || null,
@@ -455,8 +467,8 @@ export default function PagoFormModal({
             }`}
           >
             {METODOS_PAGO.map((metodo) => (
-              <option key={metodo} value={metodo}>
-                {metodo}
+              <option key={metodo.value} value={metodo.value}>
+                {metodo.label}
               </option>
             ))}
           </select>

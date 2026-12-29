@@ -15,16 +15,16 @@ export default function LoginPage() {
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     const prevTheme = metaTheme?.getAttribute('content') ?? null
 
-    document.documentElement.style.backgroundColor = '#1E3A5F'
-    document.body.style.backgroundColor = '#1E3A5F'
+    document.documentElement.style.backgroundColor = '#ffffff'
+    document.body.style.backgroundColor = '#ffffff'
 
     let createdMeta = null
     if (metaTheme) {
-      metaTheme.setAttribute('content', '#1E3A5F')
+      metaTheme.setAttribute('content', '#ffffff')
     } else {
       createdMeta = document.createElement('meta')
       createdMeta.name = 'theme-color'
-      createdMeta.content = '#1E3A5F'
+      createdMeta.content = '#ffffff'
       document.head.appendChild(createdMeta)
     }
 
@@ -50,7 +50,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0d1f33] p-4 sm:p-6">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-white p-4 sm:p-6">
       {/* Tarjeta principal */}
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-[0_28px_70px_-10px_rgba(2,10,22,0.72)] md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
         {/* Panel SVG izquierdo: tonos de azul + franja curva + logo grande abajo y recortado */}

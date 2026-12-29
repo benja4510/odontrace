@@ -63,12 +63,9 @@ export function InsurersSection() {
                       alt={`Logo de ${insurer.name}`}
                       loading="lazy"
                       className={cn(
-                        'object-contain transition-all duration-300',
-                        isActive
-                          ? 'grayscale-0 opacity-100 md:grayscale md:opacity-75 md:hover:grayscale-0 md:hover:opacity-100'
-                          : 'grayscale opacity-75 hover:grayscale-0 hover:opacity-100',
-                        insurer.sizeClass,
-                      )}
+                       'object-contain transition-transform duration-300 hover:scale-105',
+                         insurer.sizeClass,
+                    )}
                     />
                   </button>
                 </li>

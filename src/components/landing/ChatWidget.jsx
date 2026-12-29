@@ -1,0 +1,151 @@
+// src/components/landing/ChatWidget.jsx
+import { useEffect, useRef, useState } from 'react'
+import { MessageCircle, Send, X } from 'lucide-react'
+
+const INITIAL_MESSAGE = {
+  id: 'welcome',
+  role: 'assistant',
+  text: '¡Hola! Bienvenido a Grupo Dental Alba. ¿En qué te podemos ayudar hoy? Podés consultarnos por turnos, obras sociales, sedes o tratamientos.',
+}
+
+export default function ChatWidget() {
+  const [open, setOpen] = useState(false)
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [messages, setMessages] = useState([INITIAL_MESSAGE])
+  const bottomRef = useRef(null)
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, loading, open])
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const text = input.trim()
+    if (!text || loading) return
+
+    const userMessage = { id: crypto.randomUUID(), role: 'user', text }
+    const nextMessages = [...messages, userMessage]
+
+    setMessages(nextMessages)
+    setInput('')
+    setLoading(true)
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: nextMessages }),
+      })
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Error de conexión')
+
+      setMessages((prev) => [
+        ...prev,
+        { id: crypto.randomUUID(), role: 'assistant', text: data.reply },
+      ])
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          text: 'Ahora mismo no pude conectarme. Podés dejarnos tu consulta en el formulario de contacto de la web.',
+        },
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end sm:right-6 sm:bottom-6">
+      {open && (
+        <section
+          aria-label="Chat de consultas de Grupo Dental Alba"
+          className="mb-3 flex h-[480px] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        >
+          {/* Header */}
+          <header className="flex items-center justify-between bg-[#1E3A5F] px-4 py-3.5 text-white">
+            <div>
+              <h2 className="text-sm font-semibold">Grupo Dental Alba</h2>
+              <p className="text-xs text-white/80">Respondemos al instante</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Cerrar chat"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
+            >
+              <X className="size-4" />
+            </button>
+          </header>
+
+          {/* Mensajes */}
+          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-4">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
+              >
+                <p
+                  className={
+                    msg.role === 'user'
+                      ? 'max-w-[82%] rounded-2xl rounded-br-sm bg-[#1E3A5F] px-3.5 py-2.5 text-sm leading-relaxed text-white'
+                      : 'max-w-[85%] rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-700 shadow-xs'
+                  }
+                >
+                  {msg.text}
+                </p>
+              </div>
+            ))}
+
+            {loading && (
+              <div className="flex justify-start">
+                <p className="rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-500">
+                  Escribiendo...
+                </p>
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          {/* Input */}
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-2 border-t border-slate-200 bg-white p-3"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="Escribí tu mensaje..."
+              aria-label="Escribí tu mensaje"
+              className="h-10 flex-1 rounded-full border border-[#1E3A5F]/40 px-4 text-sm text-slate-800 outline-none focus:border-[#1E3A5F]"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || loading}
+              aria-label="Enviar mensaje"
+              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#1E3A5F] px-4 text-sm font-medium text-white transition-colors hover:bg-[#162C47] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span>Enviar</span>
+              <Send className="size-3.5" />
+            </button>
+          </form>
+        </section>
+      )}
+
+      {/* Botón flotante */}
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label={open ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'}
+        className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1E3A5F] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#162C47] active:scale-95"
+      >
+        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+      </button>
+    </div>
+  )
+}

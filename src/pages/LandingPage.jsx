@@ -13,7 +13,7 @@ import { WhyUsSection } from '../components/landing/WhyUsSection' // Diferencial
 import { FaqSection } from '../components/landing/FaqSection' // Acordeón de preguntas frecuentes
 import { ContactFormSection } from '../components/landing/ContactFormSection' // Formulario conectado a WhatsApp
 import { SiteFooter } from '../components/landing/SiteFooter' // Pie de página con redes y sedes
-import { WhatsAppButton } from '../components/landing/WhatsAppButton' // Botón flotante de WhatsApp
+import ChatWidget from '../components/landing/ChatWidget' // Botón flotante de Chat con IA (solo en landing pública)
 import { Reveal } from '../components/landing/Reveal' // Animación suave fade-up al hacer scroll
 
 // =========================================================
@@ -72,7 +72,7 @@ export default function LandingPage() {
 
       {/* Pie de página y botón flotante */}
       <SiteFooter />
-      <WhatsAppButton />
+      <ChatWidget />
     </div>
   )
 }

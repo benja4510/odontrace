@@ -14,6 +14,7 @@ import { FaqSection } from '../components/landing/FaqSection' // Acordeón de pr
 import { ContactFormSection } from '../components/landing/ContactFormSection' // Formulario conectado a WhatsApp
 import { SiteFooter } from '../components/landing/SiteFooter' // Pie de página con redes y sedes
 import { WhatsAppButton } from '../components/landing/WhatsAppButton' // Botón flotante de WhatsApp
+import { Reveal } from '../components/landing/Reveal' // Animación suave fade-up al hacer scroll
 
 // =========================================================
 // BLOQUE 2: COMPONENTE PRINCIPAL DE LA LANDING PÚBLICA
@@ -40,13 +41,33 @@ export default function LandingPage() {
           <HeroCarousel />
         </section>
 
-        <ServicesSection />
-        <DiagnosticSection />
-        <LocationsSection />
-        <InsurersSection />
-        <WhyUsSection />
-        <FaqSection />
-        <ContactFormSection />
+        <Reveal>
+          <ServicesSection />
+        </Reveal>
+
+        <Reveal delay={60}>
+          <DiagnosticSection />
+        </Reveal>
+
+        <Reveal>
+          <LocationsSection />
+        </Reveal>
+
+        <Reveal>
+          <InsurersSection />
+        </Reveal>
+
+        <Reveal>
+          <WhyUsSection />
+        </Reveal>
+
+        <Reveal>
+          <FaqSection />
+        </Reveal>
+
+        <Reveal>
+          <ContactFormSection />
+        </Reveal>
       </main>
 
       {/* Pie de página y botón flotante */}

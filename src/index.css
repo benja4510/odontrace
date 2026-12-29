@@ -161,3 +161,22 @@ html.dark .odontrace-odontogram-scope .odontogram-root {
   --odon-endo-medical-filling: #fde68a; /* Medicación intraconducto legible */
   --odon-outline-dark: #1e293b; /* Contorno oscuro para marcas sobre el diente */
 }
+
+/* =========================================================
+   BLOQUE 6: SCROLL SUAVE Y MICROINTERACCIONES DE LA LANDING
+   ========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.odontrace-landing a,
+.odontrace-landing button {
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}

@@ -17,7 +17,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-4 sm:p-6">
-      {/* Círculos sutiles en el fondo general (igual que la referencia) */}
+      {/* Círculos sutiles en el fondo general */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-white/[0.04]"
@@ -29,7 +29,7 @@ export default function LoginPage() {
 
       {/* Tarjeta principal */}
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
-        {/* Forma semicircular azul petróleo de fondo (solo escritorio, sin .hidden por conflicto con el odontograma) */}
+        {/* Forma semicircular azul petróleo con marca de agua recortada (solo escritorio, sin .hidden por conflicto con el odontograma) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 600 600"
@@ -37,21 +37,40 @@ export default function LoginPage() {
           className="pointer-events-none absolute inset-y-0 left-0 h-full w-[56%] opacity-0 md:opacity-100"
         >
           <defs>
-            <linearGradient id="gda-login-blob" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient
+              id="gda-login-blob"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
               <stop offset="0%" stopColor="#264c7a" />
               <stop offset="55%" stopColor="#1E3A5F" />
               <stop offset="100%" stopColor="#132944" />
             </linearGradient>
+            <clipPath id="gda-blob-clip">
+              <path d="M0,0 L465,0 C555,150 515,390 345,465 C220,520 110,525 0,485 Z" />
+            </clipPath>
           </defs>
           <path
             d="M0,0 L465,0 C555,150 515,390 345,465 C220,520 110,525 0,485 Z"
             fill="url(#gda-login-blob)"
           />
+          <image
+            href="/logoGDA.svg"
+            x="90"
+            y="140"
+            width="360"
+            height="360"
+            opacity="0.09"
+            clipPath="url(#gda-blob-clip)"
+            style={{ filter: 'brightness(0) invert(1)' }}
+          />
         </svg>
 
         {/* Panel izquierdo */}
         <div className="relative z-10 flex flex-col justify-between bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:bg-none md:pr-16">
-          {/* Logo superior izquierdo */}
+          {/* Encabezado de marca */}
           <div className="flex items-center gap-2.5">
             <img
               src="/logoGDA.svg"
@@ -65,8 +84,8 @@ export default function LoginPage() {
             </span>
           </div>
 
-         {/* Texto principal en la parte media-alta */}
-          <div className="mt-10 md:mt-12 md:mb-auto">
+          {/* Texto principal */}
+          <div className="mt-10 md:mt-16 md:mb-auto">
             <h1 className="text-2xl font-extrabold tracking-tight text-white uppercase sm:text-[1.65rem] md:whitespace-nowrap">
               Bienvenido de nuevo
             </h1>
@@ -78,17 +97,8 @@ export default function LoginPage() {
               un solo panel.
             </p>
           </div>
-
-         {/* Logo grande dentro del medio círculo (debajo del texto en escritorio) */}
-          <div className="pointer-events-none relative mt-4 flex items-center justify-start opacity-0 select-none md:mb-16 md:pl-6 md:opacity-100">
-            <img
-              src="/logoGDA.svg"
-              alt=""
-              aria-hidden="true"
-              className="h-32 w-32 object-contain opacity-90 brightness-0 invert drop-shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
-            />
-          </div>
         </div>
+
         {/* Panel derecho: formulario de login */}
         <div className="relative z-10 flex flex-col justify-center bg-white p-8 sm:p-10 md:bg-transparent md:pl-8 dark:bg-slate-900">
           <div className="mx-auto w-full max-w-xs">
@@ -100,7 +110,7 @@ export default function LoginPage() {
             </p>
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-3.5">
-              {/* Campo Correo electrónico (estilo integrado como en la referencia) */}
+              {/* Campo Correo electrónico */}
               <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-100/80 px-3.5 py-2.5 transition-colors focus-within:border-[#1E3A5F] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E3A5F]/15 dark:border-slate-700 dark:bg-slate-800/80 dark:focus-within:border-sky-400">
                 <Mail
                   className="h-4 w-4 shrink-0 text-slate-400"
@@ -125,7 +135,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Campo Contraseña con botón VER / OCULTAR */}
+              {/* Campo Contraseña */}
               <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-100/80 px-3.5 py-2.5 transition-colors focus-within:border-[#1E3A5F] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E3A5F]/15 dark:border-slate-700 dark:bg-slate-800/80 dark:focus-within:border-sky-400">
                 <Lock
                   className="h-4 w-4 shrink-0 text-slate-400"
@@ -157,7 +167,7 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Recordarme / ¿Olvidaste tu contraseña? */}
+              {/* Recordarme */}
               <div className="flex items-center justify-between pt-1 text-xs">
                 <label className="flex cursor-pointer items-center gap-2 text-slate-600 dark:text-slate-300">
                   <input

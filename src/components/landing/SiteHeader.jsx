@@ -52,7 +52,7 @@ export function SiteHeader() {
             <MapPin className="size-3.5 shrink-0 text-sky-300" aria-hidden="true" />
             <span className="truncate">
               <strong className="font-medium text-white">Bazán y Bustos 155</strong> ·{' '}
-              <strong className="font-medium text-white">Av. Peñaloza 463</strong>
+              <strong className="font-medium text-white">Av. Ángel Vicente Peñaloza 463</strong>
             </span>
           </a>
 

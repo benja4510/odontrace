@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react' // Hooks para autoplay, pausa y gestos táctiles
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react' // Íconos del carrusel
 import { LandingButton } from './LandingButton' // Botón estilizado reutilizable
-import { cn } from './siteData' // Helper para combinar clases CSS
+import { cn, socialLinks } from './siteData' // Helper para combinar clases CSS y enlaces a redes
 
 const slides = [
   {
@@ -198,11 +198,11 @@ export function HeroCarousel() {
                     Ver servicios
                   </LandingButton>
                 </div>
-                {/* Redes sociales (estilo liquid glass) */}
+                {/* Redes sociales iconos */}
                     <div className="mt-5 flex items-center gap-3 md:mt-6">
                       {/* WhatsApp */}
                       <a
-                        href="https://wa.me/549380XXXXXXXX"
+                        href="https://wa.me/5493804665350?text=Hola,%20quisiera%20hacer%20una%20consulta"
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="WhatsApp"
@@ -215,7 +215,7 @@ export function HeroCarousel() {
 
                       {/* Instagram */}
                       <a
-                        href="https://instagram.com/tu_cuenta"
+                        href='https://www.instagram.com/grupodentalalba'
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Instagram"
@@ -228,7 +228,7 @@ export function HeroCarousel() {
 
                       {/* Facebook */}
                       <a
-                        href="https://facebook.com/tu_pagina"
+                        href='https://www.facebook.com/grupodentalalba'
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Facebook"

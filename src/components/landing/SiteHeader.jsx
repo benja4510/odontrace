@@ -112,7 +112,7 @@ export function SiteHeader() {
       </div>
 
       {/* Barra principal de navegación */}
-      <div className="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-8 px-6 lg:px-10">
+      <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-10 px-8 xl:px-14">
         {/* Izquierda: Logo principal sin subtítulo */}
         <Logo tagline={false} className="shrink-0 justify-self-start" />
 
@@ -121,7 +121,7 @@ export function SiteHeader() {
           aria-label="Navegación principal"
           className="landing-header-desktop justify-self-center"
         >
-          <ul className="flex items-center gap-6 xl:gap-10">
+         <ul className="flex items-center gap-8 xl:gap-12">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a

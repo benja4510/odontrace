@@ -170,7 +170,7 @@ export default function ChatWidget() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'}
-        className={`flex h-14 cursor-pointer items-center justify-center rounded-full bg-[#1E3A5F] text-white shadow-lg transition-all hover:scale-105 hover:bg-[#162C47] active:scale-95 ${
+        className={`flex h-14 cursor-pointer items-center justify-center rounded-full bg-[#1E3A5F] text-white shadow-xl shadow-[#1E3A5F]/45 transition-all hover:scale-105 hover:bg-[#162C47] hover:shadow-2xl hover:shadow-[#1E3A5F]/55 active:scale-95 ${
           open ? 'w-14' : 'gap-2.5 px-5'
         }`}
       >

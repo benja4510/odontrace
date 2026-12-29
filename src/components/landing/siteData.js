@@ -65,7 +65,7 @@ export const locations = [
       {
         src: '/sede2logo.jpg',
         alt: 'Cartel del logo de Grupo Dental Alba en la pared de la Sede Av. Ángel Vicente Peñaloza',
-        className: 'object-[center_60%]',
+        className: 'scale-125 object-[center_45%]',
       },
     ],
   },

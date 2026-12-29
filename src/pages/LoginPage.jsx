@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Lock, Mail } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -9,6 +9,40 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
 
+  useEffect(() => {
+    const prevHtmlBg = document.documentElement.style.backgroundColor
+    const prevBodyBg = document.body.style.backgroundColor
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+    const prevTheme = metaTheme?.getAttribute('content') ?? null
+
+    document.documentElement.style.backgroundColor = '#1E3A5F'
+    document.body.style.backgroundColor = '#1E3A5F'
+
+    let createdMeta = null
+    if (metaTheme) {
+      metaTheme.setAttribute('content', '#1E3A5F')
+    } else {
+      createdMeta = document.createElement('meta')
+      createdMeta.name = 'theme-color'
+      createdMeta.content = '#1E3A5F'
+      document.head.appendChild(createdMeta)
+    }
+
+    return () => {
+      document.documentElement.style.backgroundColor = prevHtmlBg
+      document.body.style.backgroundColor = prevBodyBg
+      if (metaTheme) {
+        if (prevTheme === null) {
+          metaTheme.removeAttribute('content')
+        } else {
+          metaTheme.setAttribute('content', prevTheme)
+        }
+      } else if (createdMeta) {
+        createdMeta.remove()
+      }
+    }
+  }, [])
+
   function handleSubmit(event) {
     event.preventDefault()
     // Ingreso temporal: en el Paso 8 se reemplaza por supabase.auth.signInWithPassword
@@ -16,9 +50,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0d1f33] p-4 sm:p-6">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0d1f33] p-4 sm:p-6">
       {/* Tarjeta principal */}
-      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-950/40 md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
+      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-[0_28px_70px_-10px_rgba(2,10,22,0.72)] md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
         {/* Panel SVG izquierdo: tonos de azul + franja curva + logo grande abajo y recortado */}
         <svg
           aria-hidden="true"
@@ -122,6 +156,9 @@ export default function LoginPage() {
             <h1 className="text-2xl font-extrabold tracking-tight text-white uppercase sm:text-[1.65rem] md:whitespace-nowrap">
               Bienvenido de nuevo
             </h1>
+            <p className="mt-2 text-xs font-semibold tracking-wider text-sky-200 uppercase">
+              Gestión clínica en un solo lugar
+            </p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-200/90">
               Turnos, historias clínicas, odontograma y caja de ambas sedes en
               un solo panel.
@@ -191,9 +228,16 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="cursor-pointer px-1 text-[11px] font-bold tracking-wide text-[#1E3A5F] uppercase transition-colors hover:text-[#162C47] dark:text-sky-300 dark:hover:text-sky-200"
+                  aria-label={
+                    showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                  }
+                  className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-sky-300"
                 >
-                  {showPassword ? 'Ocultar' : 'Ver'}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
 

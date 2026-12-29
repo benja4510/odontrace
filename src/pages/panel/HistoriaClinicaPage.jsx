@@ -421,7 +421,7 @@ export default function HistoriaClinicaPage() {
             type="button"
             onClick={handleOpenCreateEvolucion}
             disabled={!selectedPaciente}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1E3A5F] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#162C47] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
             <span>Nueva evolución</span>
@@ -439,7 +439,7 @@ export default function HistoriaClinicaPage() {
               value={searchPaciente}
               onChange={(e) => setSearchPaciente(e.target.value)}
               placeholder="Filtrar pacientes por nombre, apellido o DNI..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
             />
             {searchPaciente && (
               <button
@@ -458,7 +458,7 @@ export default function HistoriaClinicaPage() {
             onChange={(e) => handleSelectPaciente(e.target.value)}
             disabled={loadingBase}
             aria-label="Seleccionar paciente"
-            className="h-10 w-full min-w-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/20 dark:disabled:bg-slate-800/50"
+            className="h-10 w-full min-w-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition-colors hover:border-slate-300 focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 disabled:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-sky-400 dark:focus:ring-sky-400/20 dark:disabled:bg-slate-800/50"
           >
             <option value="">
               {loadingBase
@@ -497,7 +497,7 @@ export default function HistoriaClinicaPage() {
           <div className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-base font-semibold text-[#1E3A5F] ring-1 ring-inset ring-[#1E3A5F]/20 dark:bg-[#1E3A5F]/35 dark:text-sky-300 dark:ring-sky-400/30">
                   {getInitials(selectedPaciente.nombre, selectedPaciente.apellido)}
                 </div>
                 <div className="min-w-0">
@@ -522,7 +522,7 @@ export default function HistoriaClinicaPage() {
               </div>
 
               <div className="inline-flex max-w-full min-w-0 items-center gap-2 self-start rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:self-auto dark:border-slate-700 dark:bg-slate-800">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#1E3A5F] dark:text-sky-400" />
                 <div className="min-w-0">
                   <p className="truncate font-medium text-slate-800 dark:text-slate-100">
                     {obraSocialTexto}
@@ -569,12 +569,12 @@ export default function HistoriaClinicaPage() {
                 onClick={() => setActiveTab('odontograma')}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
                   activeTab === 'odontograma'
-                    ? 'border-teal-600 text-teal-700 dark:border-teal-500 dark:text-teal-400'
+                    ? 'border-[#1E3A5F] text-[#1E3A5F] dark:border-sky-400 dark:text-sky-300'
                     : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
                 }`}
               >
                 <Stethoscope
-                  className={`h-4 w-4 ${activeTab === 'odontograma' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'}`}
+                  className={`h-4 w-4 ${activeTab === 'odontograma' ? 'text-[#1E3A5F] dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'}`}
                 />
                 <span>Odontograma</span>
               </button>
@@ -586,18 +586,18 @@ export default function HistoriaClinicaPage() {
                 onClick={() => setActiveTab('evoluciones')}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
                   activeTab === 'evoluciones'
-                    ? 'border-teal-600 text-teal-700 dark:border-teal-500 dark:text-teal-400'
+                    ? 'border-[#1E3A5F] text-[#1E3A5F] dark:border-sky-400 dark:text-sky-300'
                     : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
                 }`}
               >
                 <FileText
-                  className={`h-4 w-4 ${activeTab === 'evoluciones' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'}`}
+                  className={`h-4 w-4 ${activeTab === 'evoluciones' ? 'text-[#1E3A5F] dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'}`}
                 />
                 <span>Evoluciones clínicas</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs ${
                     activeTab === 'evoluciones'
-                      ? 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300'
+                      ? 'bg-[#eef3f8] text-[#1E3A5F] dark:bg-[#1E3A5F]/35 dark:text-sky-300'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                   }`}
                 >
@@ -618,7 +618,7 @@ export default function HistoriaClinicaPage() {
               {loadingPacienteData ? (
                 <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                   <div className="inline-flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F] dark:text-sky-400" />
                     <span>Cargando evoluciones clínicas...</span>
                   </div>
                 </div>
@@ -642,7 +642,7 @@ export default function HistoriaClinicaPage() {
                     <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                          <Calendar className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                          <Calendar className="h-4 w-4 text-[#1E3A5F] dark:text-sky-400" />
                           <span>
                             {formatFechaGrupo(getLocalDateKey(evo.fecha))} ·{' '}
                             {formatHora(evo.fecha)}
@@ -674,7 +674,7 @@ export default function HistoriaClinicaPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEditEvolucion(evo)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300"
                           title="Editar evolución"
                           aria-label="Editar evolución"
                         >

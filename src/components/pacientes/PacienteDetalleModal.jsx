@@ -122,7 +122,7 @@ export default function PacienteDetalleModal({
         {/* Encabezado con iniciales, nombre completo y DNI */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 dark:border-slate-800">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-base font-semibold text-[#1E3A5F] ring-1 ring-inset ring-[#1E3A5F]/20 dark:bg-[#1E3A5F]/35 dark:text-sky-300 dark:ring-sky-400/30">
               {getInitials(paciente.nombre, paciente.apellido)}
             </div>
             <div className="min-w-0">
@@ -216,7 +216,7 @@ export default function PacienteDetalleModal({
             </div>
 
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1E3A5F] dark:text-sky-400" />
               <div>
                 <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Obra Social
@@ -261,7 +261,7 @@ export default function PacienteDetalleModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-teal-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1E3A5F] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#162C47]"
           >
             Cerrar
           </button>

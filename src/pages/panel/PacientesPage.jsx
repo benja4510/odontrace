@@ -274,7 +274,7 @@ export default function PacientesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nombre, apellido o DNI..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
             />
             {search && (
               <button
@@ -292,7 +292,7 @@ export default function PacientesPage() {
             value={obraSocialFilter}
             onChange={(e) => setObraSocialFilter(e.target.value)}
             aria-label="Filtrar por obra social"
-            className="h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 sm:w-64 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
+            className="h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 sm:w-64 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
           >
             <option value="">Todas las obras sociales</option>
             <option value={SIN_OBRA_SOCIAL_VALUE}>
@@ -326,7 +326,7 @@ export default function PacientesPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700 sm:flex-none"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#1E3A5F] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#162C47] sm:flex-none"
           >
             <Plus className="h-4 w-4" />
             <span>Añadir paciente</span>
@@ -357,7 +357,7 @@ export default function PacientesPage() {
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F] dark:text-sky-400" />
                       <span>Cargando pacientes...</span>
                     </div>
                   </td>
@@ -393,7 +393,7 @@ export default function PacientesPage() {
                           <button
                             type="button"
                             onClick={() => setDetallePaciente(item)}
-                            className="font-medium text-slate-900 transition-colors hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-400"
+                            className="font-medium text-slate-900 transition-colors hover:text-[#1E3A5F] dark:text-slate-100 dark:hover:text-sky-300"
                           >
                             {item.apellido}, {item.nombre}
                           </button>
@@ -447,7 +447,7 @@ export default function PacientesPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(item)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300"
                             title="Editar paciente"
                             aria-label="Editar paciente"
                           >

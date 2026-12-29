@@ -112,7 +112,7 @@ export function SiteHeader() {
       </div>
 
       {/* Barra principal de navegación */}
-      <div className="mx-auto flex h-20 w-full max-w-5xl items-center justify-between gap-6 px-5">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
         {/* Izquierda: Logo principal sin subtítulo */}
         <Logo tagline={false} className="shrink-0 justify-self-start" />
 

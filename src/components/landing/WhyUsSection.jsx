@@ -60,7 +60,7 @@ export function WhyUsSection() {
             Por qué elegirnos
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-            Un equipo interdisciplinario, procesos claros y más de dos décadas cuidando la salud bucal de las familias riojanas.
+            Un equipo interdisciplinario, procesos claros y más de dos décadas cuidando la salud bucal.
           </p>
         </div>
 

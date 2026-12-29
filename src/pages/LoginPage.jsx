@@ -60,12 +60,12 @@ export default function LoginPage() {
             Bazán y Bustos · Av. Ángel Vicente Peñaloza
           </p>
 
-          {/* Arco semicircular único (solo escritorio) */}
+         {/* Arco semicircular único (solo escritorio) */}
           <svg
             aria-hidden="true"
             viewBox="0 0 100 600"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute top-0 -right-px hidden h-full w-24 md:block"
+            className="pointer-events-none absolute top-0 -right-px h-full w-24 opacity-0 md:opacity-100"
           >
             <path
               d="M0,0 C125,110 125,490 0,600 L100,600 L100,0 Z"

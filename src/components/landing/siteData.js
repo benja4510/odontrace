@@ -25,6 +25,58 @@ export const navLinks = [
   { label: 'Contacto', href: '#consulta' },
 ] // Enlaces principales de navegación en el header y el footer
 
+export const SERVICIOS = [
+  {
+    id: 'implantologia',
+    title: 'Implantología',
+    description:
+      'Reemplazos dentales permanentes y de aspecto natural con implantes de titanio y coronas de cerámica.',
+    image: '/servicios/implantologia.jpeg',
+    alt: 'Implantología dental - implante de titanio sobre bandeja clínica',
+  },
+  {
+    id: 'ortodoncia',
+    title: 'Ortodoncia',
+    description:
+      'Alineación dental precisa para niños, adolescentes y adultos con brackets y planes personalizados.',
+    image: '/servicios/ortodoncia.jpeg',
+    alt: 'Ortodoncia con brackets metálicos',
+  },
+  {
+    id: 'estetica',
+    title: 'Estética Dental',
+    description:
+      'Blanqueamiento profesional, carillas y diseño de sonrisa para lograr armonía y naturalidad.',
+    image: '/servicios/estetica.jpeg',
+    alt: 'Estética dental - comparación antes y después de blanqueamiento',
+  },
+  {
+    id: 'endodoncia',
+    title: 'Endodoncia',
+    description:
+      'Tratamientos de conducto con instrumental de precisión para aliviar el dolor y conservar tu pieza dental.',
+    image: '/servicios/endodoncia.jpeg',
+    alt: 'Modelo dental anatómico para endodoncia',
+  },
+  {
+    id: 'odontopediatria',
+    title: 'Odontopediatría',
+    description:
+      'Atención cuidadosa y preventiva para los más chicos, construyendo hábitos saludables desde temprana edad.',
+    image: '/servicios/odontopediatria.jpeg',
+    alt: 'Revisión odontopediátrica con espejo dental',
+  },
+  {
+    id: 'limpieza',
+    title: 'Limpieza y Cuidado Dental',
+    description:
+      'Profilaxis ultrasónica, control de encías y prevención periódica para mantener tu salud bucal.',
+    image: '/servicios/limpieza.jpeg',
+    alt: 'Limpieza dental ultrasónica con chorro de agua',
+  },
+];
+
+
 // =========================================================
 // BLOQUE 2: SEDES Y REDES SOCIALES
 // =========================================================

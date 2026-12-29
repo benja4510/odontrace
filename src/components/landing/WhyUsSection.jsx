@@ -1,74 +1,106 @@
 // =========================================================
-// BLOQUE 1: IMPORTS Y DIFERENCIALES DEL EQUIPO
+// BLOQUE 1: IMPORTS Y PILARES
 // =========================================================
 
-import { BadgeCheck, CalendarClock, FileHeart } from 'lucide-react' // Íconos de los 3 diferenciales
-import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
-import { cn } from './siteData' // Helper para combinar clases CSS
+import { Award, CalendarCheck, FileHeart, ShieldCheck } from 'lucide-react' // Íconos vectoriales para cada pilar
+import { SectionHeading } from './SectionHeading' // Encabezado reutilizable de la landing
+import { cn } from './siteData' // Helper para combinar clases de Tailwind de forma limpia
 
-const reasons = [
+// Lista de diferenciales de Grupo Dental Alba mostrados en la grilla
+const pillars = [
   {
-    icon: BadgeCheck,
+    id: 'trayectoria',
+    icon: Award, // Ícono de distinción / trayectoria
+    title: 'Trayectoria desde 2002',
+    description:
+      'Más de 20 años cuidando la salud bucal de las familias riojanas en nuestras dos sedes, con continuidad y compromiso.',
+    badge: 'Más de 20 años en La Rioja', // Etiqueta corta alineada al pie de la tarjeta
+  },
+  {
+    id: 'profesionales',
+    icon: ShieldCheck, // Ícono de respaldo profesional
     title: 'Profesionales matriculados',
     description:
       'Cada especialidad está a cargo de odontólogos con matrícula vigente y formación continua.',
-    meta: 'Equipo interdisciplinario',
+    badge: 'Equipo interdisciplinario',
   },
   {
-    icon: CalendarClock,
+    id: 'turnos',
+    icon: CalendarCheck, // Ícono de agenda / turnos
     title: 'Turnos ágiles',
     description:
       'Pedí tu turno por WhatsApp y coordinamos día y horario entre la agenda de las dos sedes.',
-    meta: 'Respuesta en el día',
+    badge: 'Respuesta en el día',
   },
   {
-    icon: FileHeart,
+    id: 'historia-clinica',
+    icon: FileHeart, // Ícono de historia clínica
     title: 'Historia clínica digital',
     description:
       'Tu historia clínica se registra en Odontrace, así todo el equipo conoce tus antecedentes y tratamientos.',
-    meta: 'Sistema Odontrace',
+    badge: 'Sistema Odontrace',
   },
-] // Tres pilares principales de atención de Grupo Dental Alba
+]
 
 // =========================================================
-// BLOQUE 2: COMPONENTE "POR QUÉ ELEGIRNOS"
+// BLOQUE 2: COMPONENTE POR QUÉ ELEGIRNOS
 // =========================================================
 
-// Renderiza la sección de tres columnas destacando el equipo, la agilidad y Odontrace.
+// Muestra la sección de pilares de confianza en una grilla de 4 columnas en escritorio.
 export function WhyUsSection() {
   return (
-    <section id="equipo" className="scroll-mt-24 bg-slate-50 pt-20 pb-20 md:pt-28 lg:pb-24">
-      <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <SectionHeading
-          align="center"
-          title="Por qué elegirnos"
-          description="Un equipo interdisciplinario, procesos claros y tecnología pensada para que tu experiencia sea simple de principio a fin."
-        />
+    // scroll-mt-24 evita que el header fijo tape el título al navegar por ancla (#por-que-elegirnos)
+    <section id="por-que-elegirnos" className="scroll-mt-24 bg-slate-50 py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        {/* Encabezado de la sección con eyebrow superior en azul petróleo */}
+        <div className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+            Trayectoria y confianza
+          </p>
+          <div className="mt-2">
+            <SectionHeading
+              title="Por qué elegirnos"
+              description="Un equipo interdisciplinario, procesos claros y más de dos décadas cuidando la salud bucal de las familias riojanas."
+            />
+          </div>
+        </div>
 
-        <ul className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-0">
-          {reasons.map((reason, reasonIndex) => (
-            <li
-              key={reason.title}
-              className={cn(
-                'flex flex-col',
-                reasonIndex > 0 && 'lg:border-l lg:border-slate-200 lg:pl-8 xl:pl-10',
-                reasonIndex < reasons.length - 1 && 'lg:pr-8 xl:pr-10',
-              )}
-            >
-              <span className="landing-shadow-soft flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#1E3A5F]">
-                <reason.icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <h3 className="font-landing-display mt-6 text-xl leading-tight font-semibold tracking-tight text-slate-900">
-                {reason.title}
-              </h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-                {reason.description}
-              </p>
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A5F]">
-                {reason.meta}
-              </p>
-            </li>
-          ))}
+        {/* Grilla adaptable: 1 col en móvil, 2 en tablet (sm) y 4 en escritorio (lg) */}
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {pillars.map((pillar) => {
+            const Icon = pillar.icon // Se guarda el componente de ícono en mayúscula para renderizarlo en JSX
+            return (
+              <li
+                key={pillar.id} // Identificador único para React
+                className={cn(
+                  // flex-col permite empujar la etiqueta inferior (badge) hacia abajo con mt-auto
+                  'landing-shadow-soft flex flex-col rounded-3xl border border-slate-200/90 bg-white p-7 transition-all duration-300',
+                  // Efecto sutil de elevación y borde azul petróleo al pasar el cursor
+                  'hover:-translate-y-1 hover:border-[#1E3A5F]/35 hover:shadow-xl',
+                )}
+              >
+                {/* Contenedor del ícono con fondo suave acorde a la paleta */}
+                <span className="flex size-12 items-center justify-center rounded-2xl border border-slate-200/80 bg-[#f4f7fa] text-[#1E3A5F]">
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+
+                {/* Título del pilar usando la tipografía display de la landing (PT Serif) */}
+                <h3 className="font-landing-display mt-6 text-xl leading-snug font-semibold tracking-tight text-slate-900">
+                  {pillar.title}
+                </h3>
+
+                {/* Descripción breve del beneficio */}
+                <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
+                  {pillar.description}
+                </p>
+
+                {/* Etiqueta inferior alineada en la misma base en todas las tarjetas */}
+                <span className="mt-auto pt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  {pillar.badge}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </section>

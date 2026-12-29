@@ -43,7 +43,7 @@ export function SiteHeader() {
     <header className="landing-shadow-soft fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white text-slate-900">
       {/* Barra superior informativa */}
       <div className="bg-[#1E3A5F] text-white/90">
-        <div className="flex h-9 w-full items-center justify-between gap-4 px-5 text-xs lg:px-6 xl:px-10">
+        <div className="mx-auto flex h-9 w-full max-w-5xl items-center justify-between gap-4 px-5 text-xs">
           {/* Izquierda: teléfono + horario */}
           <div className="flex shrink-0 items-center gap-4">
             <a

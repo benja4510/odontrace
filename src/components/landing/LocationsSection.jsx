@@ -15,11 +15,11 @@ import { cn, locationMapsUrl, locationWhatsappUrl, locations } from './siteData'
 // Muestra las dos fotos de una sede ocupando el alto completo para alinearse con el mapa.
 function LocationPhotos({ photos }) {
   return (
-    <div className="grid h-full min-h-[320px] grid-cols-2 gap-3 lg:min-h-[380px]">
+    <div className="grid h-full min-h-[320px] grid-cols-2 gap-3 lg:min-h-[440px]">
       {photos.map((photo) => (
         <div
           key={photo.src}
-          className="h-full min-h-[320px] overflow-hidden rounded-2xl bg-slate-100 lg:min-h-[380px]"
+          className="h-full min-h-[320px] overflow-hidden rounded-2xl bg-slate-100 lg:min-h-[440px]"
         >
           <img
             src={photo.src}
@@ -37,7 +37,12 @@ function LocationPhotos({ photos }) {
 function LocationBlock({ location, reversed, divided }) {
   return (
     <article className={cn(divided && 'border-t border-slate-200/80 pt-16')}>
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
+      <div
+        className={cn(
+          'grid grid-cols-1 items-stretch gap-6 lg:gap-10',
+          reversed ? 'lg:grid-cols-[1fr_1.45fr]' : 'lg:grid-cols-[1.45fr_1fr]',
+        )}
+      >
         {/* Columna de fotos: siempre arriba en móvil; alternada en escritorio */}
         <div className={cn('h-full', reversed ? 'order-1 lg:order-2' : 'order-1 lg:order-1')}>
           <LocationPhotos photos={location.photos} />
@@ -132,7 +137,7 @@ function LocationBlock({ location, reversed, divided }) {
 export function LocationsSection() {
   return (
     <section id="sucursales" className="scroll-mt-24 bg-white py-20 md:py-28">
-      <div className="mx-auto max-w-6xl px-6 lg:px-10">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <SectionHeading
           title="Nuestras sedes"
           description="Dos puntos de atención en La Rioja, con el mismo equipo y los mismos protocolos, de lunes a viernes."

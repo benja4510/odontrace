@@ -171,7 +171,7 @@ export default function ChatWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'}
         className={`flex h-14 cursor-pointer items-center justify-center rounded-full bg-[#1E3A5F] text-white shadow-lg transition-all hover:scale-105 hover:bg-[#162C47] active:scale-95 ${
-          open ? 'w-14' : 'w-14 sm:w-auto sm:gap-2.5 sm:px-5'
+          open ? 'w-14' : 'gap-2.5 px-5'
         }`}
       >
         {open ? (
@@ -179,7 +179,7 @@ export default function ChatWidget() {
         ) : (
           <>
             <Bot className="size-6 shrink-0" />
-            <span className="hidden text-sm font-medium whitespace-nowrap sm:inline">
+            <span className="text-sm font-medium whitespace-nowrap">
               Asistente virtual
             </span>
           </>

@@ -171,8 +171,8 @@ export function HeroCarousel() {
             <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-center px-6 py-14 md:px-20 md:py-20 xl:px-8">
               <div className="max-w-2xl">
                 <HeadingTag
-                  style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
-                  className="text-[2.4rem] leading-[1.05] font-normal tracking-tight text-balance text-white sm:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
+                  style={{ fontFamily: "'Lora', Georgia, serif" }}
+                    className="text-[2.4rem] leading-[1.05] font-normal tracking-tight text-balance text-white sm:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
                 >
                   {slide.title}{' '}
                   <span className="text-[#b8d0eb]">{slide.accent}</span>

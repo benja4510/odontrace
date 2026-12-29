@@ -1,6 +1,6 @@
 // src/components/landing/ChatWidget.jsx
 import { useEffect, useRef, useState } from 'react'
-import { MessageCircle, Send, X } from 'lucide-react'
+import { Bot, Send, X } from 'lucide-react'
 
 const INITIAL_MESSAGE = {
   id: 'welcome',
@@ -164,14 +164,26 @@ export default function ChatWidget() {
         </section>
       )}
 
+      
       {/* Botón flotante */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'}
-        className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1E3A5F] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#162C47] active:scale-95"
+        className={`flex h-14 cursor-pointer items-center justify-center rounded-full bg-[#1E3A5F] text-white shadow-lg transition-all hover:scale-105 hover:bg-[#162C47] active:scale-95 ${
+          open ? 'w-14' : 'w-14 sm:w-auto sm:gap-2.5 sm:px-5'
+        }`}
       >
-        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+        {open ? (
+          <X className="size-6" />
+        ) : (
+          <>
+            <Bot className="size-6 shrink-0" />
+            <span className="hidden text-sm font-medium whitespace-nowrap sm:inline">
+              Asistente virtual
+            </span>
+          </>
+        )}
       </button>
     </div>
   )

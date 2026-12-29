@@ -42,8 +42,8 @@ export function ServicesSection() {
                     : 'border-slate-200 hover:border-[#1E3A5F]/30 hover:shadow-xl',
                 )}
               >
-                {/* Foto de la especialidad */}
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B121C]">
+                {/* Foto de la especialidad con borde y micro-degradado inferior para asentar el corte */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-slate-900/10 bg-[#0B121C]">
                   <img
                     src={service.image}
                     alt={service.alt}
@@ -52,6 +52,10 @@ export function ServicesSection() {
                       'h-full w-full object-cover object-center transition-transform duration-500 ease-out',
                       isActive ? 'scale-105 md:scale-100 md:group-hover:scale-105' : 'group-hover:scale-105',
                     )}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-gradient-to-t from-[#0B121C]/70 via-[#0B121C]/20 to-transparent"
                   />
                 </div>
 

@@ -52,17 +52,17 @@ export function WhyUsSection() {
     // scroll-mt-24 evita que el header fijo tape el título al navegar por ancla (#por-que-elegirnos)
     <section id="por-que-elegirnos" className="scroll-mt-24 bg-slate-50 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        {/* Encabezado de la sección con eyebrow superior en azul petróleo */}
-        <div className="text-center">
+       {/* Encabezado centrado: eyebrow, título y bajada comparten el mismo eje */}
+        <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
             Trayectoria y confianza
           </p>
-          <div className="mt-2">
-            <SectionHeading
-              title="Por qué elegirnos"
-              description="Un equipo interdisciplinario, procesos claros y más de dos décadas cuidando la salud bucal de las familias riojanas."
-            />
-          </div>
+          <h2 className="font-landing-display mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+           Por qué elegirnos
+          </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
+             Un equipo interdisciplinario, procesos claros y más de dos décadas cuidando la salud bucal de las familias riojanas.
+            </p>
         </div>
 
         {/* Grilla adaptable: 1 col en móvil, 2 en tablet (sm) y 4 en escritorio (lg) */}

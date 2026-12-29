@@ -16,32 +16,29 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 transition-colors sm:p-6 dark:bg-slate-950">
-      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:border-slate-800 dark:bg-slate-900">
-        {/* Panel izquierdo: identidad de marca en azul petróleo */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:pr-16">
-          {/* Marca de agua sutil con el logo oficial */}
+      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl md:min-h-[560px] md:grid-cols-[1.12fr_1fr] dark:border-slate-800 dark:bg-slate-900">
+        {/* Panel izquierdo: identidad de marca en azul petróleo con semicírculo en escritorio */}
+        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:pr-28">
+          {/* Marca de agua grande del logo oficial */}
           <img
             src="/logoGDA.svg"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -right-14 -bottom-14 h-72 w-72 opacity-[0.07] brightness-0 invert select-none"
+            className="pointer-events-none absolute -right-14 -bottom-14 h-72 w-72 opacity-[0.07] brightness-0 invert select-none md:top-1/2 md:right-6 md:bottom-auto md:h-80 md:w-80 md:-translate-y-1/2 md:opacity-[0.09]"
           />
 
           {/* Encabezado de marca */}
-          <div className="relative z-10 flex items-center gap-3">
+          <div className="relative z-10 flex items-center gap-2.5">
             <img
               src="/logoGDA.svg"
               alt="Grupo Dental Alba"
-              width={40}
-              height={40}
-              className="h-10 w-10 object-contain brightness-0 invert"
+              width={32}
+              height={32}
+              className="h-8 w-8 object-contain brightness-0 invert"
             />
-            <div className="leading-tight">
-              <p className="text-sm font-semibold tracking-tight text-white">
-                Odontrace
-              </p>
-              <p className="text-xs text-sky-200/80">Grupo Dental Alba</p>
-            </div>
+            <span className="text-base font-semibold tracking-tight text-white">
+              Grupo Dental Alba
+            </span>
           </div>
 
           {/* Mensaje principal */}
@@ -49,6 +46,9 @@ export default function LoginPage() {
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Bienvenido de nuevo
             </h1>
+            <p className="mt-2 text-xs font-semibold tracking-wider text-sky-200 uppercase">
+              Gestión clínica en un solo lugar
+            </p>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-200/85">
               Accedé a la agenda de turnos, historias clínicas, odontograma y
               caja de ambas sedes.
@@ -60,15 +60,15 @@ export default function LoginPage() {
             Bazán y Bustos · Av. Ángel Vicente Peñaloza
           </p>
 
-          {/* Curva divisoria estática (solo escritorio) */}
+          {/* Arco semicircular único (solo escritorio) */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 80 600"
+            viewBox="0 0 100 600"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute top-0 -right-px hidden h-full w-16 md:block"
+            className="pointer-events-none absolute top-0 -right-px hidden h-full w-24 md:block"
           >
             <path
-              d="M80,0 L42,0 C12,110 72,210 38,320 C12,410 56,505 28,600 L80,600 Z"
+              d="M0,0 C125,110 125,490 0,600 L100,600 L100,0 Z"
               className="fill-white dark:fill-slate-900"
             />
           </svg>

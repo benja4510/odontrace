@@ -9,7 +9,7 @@ import { Bot, Send, X } from 'lucide-react' // Íconos del widget y botones de a
 const INITIAL_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Hola. Soy el asistente virtual del Grupo Dental Alba. En que puedo ayudarte hoy?',
+  text: 'Hola!, Soy el asistente virtual del Grupo Dental Alba. En que puedo ayudarte hoy?',
 }
 
 // Accesos rápidos que se muestran solo antes de enviar el primer mensaje

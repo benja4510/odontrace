@@ -15,11 +15,11 @@ import { cn, locationMapsUrl, locationWhatsappUrl, locations } from './siteData'
 // Muestra las dos fotos de una sede ocupando el alto completo para alinearse con el mapa.
 function LocationPhotos({ photos }) {
   return (
-    <div className="grid h-full min-h-[320px] grid-cols-2 gap-3 lg:min-h-[440px]">
+    <div className="grid h-[320px] grid-cols-2 gap-3 lg:h-[480px]">
       {photos.map((photo) => (
         <div
           key={photo.src}
-          className="h-full min-h-[320px] overflow-hidden rounded-2xl bg-slate-100 lg:min-h-[440px]"
+          className="h-full overflow-hidden rounded-2xl bg-slate-100"
         >
           <img
             src={photo.src}

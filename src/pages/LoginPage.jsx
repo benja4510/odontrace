@@ -17,19 +17,9 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0d1f33] p-4 sm:p-6">
-      {/* Capas circulares sutiles en distintos tonos de azul en el fondo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 h-96 w-96 rounded-full bg-[#315d91]/25 blur-sm"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 -bottom-32 h-[28rem] w-[28rem] rounded-full bg-sky-400/10 blur-sm"
-      />
-
       {/* Tarjeta principal */}
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-950/40 md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
-        {/* Panel SVG izquierdo: distintos tonos de azul + curva + logo grande abajo y recortado */}
+        {/* Panel SVG izquierdo: tonos de azul + franja curva + logo grande abajo y recortado */}
         <svg
           aria-hidden="true"
           viewBox="0 0 600 600"
@@ -44,20 +34,33 @@ export default function LoginPage() {
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#1b3556" />
+              <stop offset="0%" stopColor="#193252" />
               <stop offset="55%" stopColor="#1E3A5F" />
               <stop offset="100%" stopColor="#11243b" />
             </linearGradient>
 
             <linearGradient
-              id="gda-panel-layer"
-              x1="20%"
+              id="gda-band-mid"
+              x1="0%"
               y1="0%"
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#2a5282" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#1E3A5F" stopOpacity="0" />
+              <stop offset="0%" stopColor="#264e7d" stopOpacity="0.9" />
+              <stop offset="55%" stopColor="#1E3A5F" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#152d4a" stopOpacity="0.85" />
+            </linearGradient>
+
+            <linearGradient
+              id="gda-band-edge"
+              x1="0%"
+              y1="0%"
+              x2="0%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#2f5f94" stopOpacity="0.7" />
+              <stop offset="50%" stopColor="#22446c" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#173150" stopOpacity="0.75" />
             </linearGradient>
 
             <clipPath id="gda-curve-clip">
@@ -65,30 +68,27 @@ export default function LoginPage() {
             </clipPath>
           </defs>
 
-          {/* Forma principal azul petróleo */}
+          {/* Base principal azul petróleo */}
           <path
             d="M0,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L0,600 Z"
             fill="url(#gda-panel-base)"
           />
 
-          {/* Capa diagonal en otro tono de azul (igual que la foto) */}
+          {/* Capa curva intermedia en otro tono de azul */}
           <path
-            d="M310,0 L485,0 C555,140 500,320 435,445 C365,310 345,140 310,0 Z"
-            fill="url(#gda-panel-layer)"
+            d="M355,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L300,600 C305,530 330,455 370,375 C425,260 440,120 355,0 Z"
+            fill="url(#gda-band-mid)"
             clipPath="url(#gda-curve-clip)"
           />
 
-          {/* Arco suave inferior-izquierdo en azul más claro */}
-          <circle
-            cx="160"
-            cy="560"
-            r="240"
-            fill="#2b5587"
-            opacity="0.22"
+          {/* Franja curva del borde (tono azul más claro) */}
+          <path
+            d="M425,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L362,600 C360,545 375,480 410,415 C468,295 492,135 425,0 Z"
+            fill="url(#gda-band-edge)"
             clipPath="url(#gda-curve-clip)"
           />
 
-          {/* Logo grande translúcido, más abajo y recortado por la curva y el borde */}
+          {/* Logo grande translúcido, más abajo y recortado por la curva y el borde inferior */}
           <image
             href="/logoGDA.svg"
             x="175"

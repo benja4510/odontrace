@@ -90,28 +90,36 @@ export default function ChatWidget() {
           aria-label="Chat de consultas de Grupo Dental Alba"
           className="mb-3 flex h-[480px] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
-          {/* Cabecera institucional con indicador de disponibilidad */}
-          <header className="flex items-center justify-between bg-[#1E3A5F] px-4 py-3.5 text-white">
-            <div>
-              <h2 className="text-sm font-semibold">Grupo Dental Alba</h2>
-              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/85">
-                {/* Punto verde decorativo oculto para lectores de pantalla */}
-                <span
-                  className="size-2 rounded-full bg-emerald-400"
-                  aria-hidden="true"
+          {/* Cabecera institucional con logo, nombre e indicador de disponibilidad */}
+          <header className="flex items-center justify-between gap-3 bg-[#1E3A5F] px-4 py-3.5 text-white">
+            <div className="flex min-w-0 items-center gap-3">
+             <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 p-1.5 ring-1 ring-white/20">
+              <img
+               src="/logoGDA.svg"
+               alt="Grupo Dental Alba"
+               className="h-full w-full object-contain"
+              />
+              </span>
+             <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold">Grupo Dental Alba</h2>
+             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/85">
+              <span
+               className="size-2 shrink-0 rounded-full bg-emerald-400"
+                aria-hidden="true"
                 />
-                <span>En línea · responde al instante</span>
-              </p>
+             <span className="truncate">En línea · responde al instante</span>
+             </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar chat"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
-            >
-              <X className="size-4" />
-            </button>
-          </header>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar chat"
+                className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
+              >
+                <X className="size-4" />
+              </button>
+            </header>
 
           {/* Historial de mensajes y sugerencias iniciales */}
           <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-4">

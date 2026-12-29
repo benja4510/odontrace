@@ -122,9 +122,6 @@ export default function LoginPage() {
             <h1 className="text-2xl font-extrabold tracking-tight text-white uppercase sm:text-[1.65rem] md:whitespace-nowrap">
               Bienvenido de nuevo
             </h1>
-            <p className="mt-2 text-xs font-semibold tracking-wider text-sky-200 uppercase">
-              Gestión clínica en un solo lugar
-            </p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-200/90">
               Turnos, historias clínicas, odontograma y caja de ambas sedes en
               un solo panel.

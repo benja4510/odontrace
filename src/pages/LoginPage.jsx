@@ -16,60 +16,93 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-4 sm:p-6">
-      {/* Círculos sutiles en el fondo general */}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0d1f33] p-4 sm:p-6">
+      {/* Capas circulares sutiles en distintos tonos de azul en el fondo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-white/[0.04]"
+        className="pointer-events-none absolute -top-28 -left-24 h-96 w-96 rounded-full bg-[#315d91]/25 blur-sm"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-28 -bottom-28 h-96 w-96 rounded-full bg-sky-300/[0.06]"
+        className="pointer-events-none absolute -right-32 -bottom-32 h-[28rem] w-[28rem] rounded-full bg-sky-400/10 blur-sm"
       />
 
       {/* Tarjeta principal */}
-      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
-        {/* Forma semicircular azul petróleo con marca de agua recortada (solo escritorio, sin .hidden por conflicto con el odontograma) */}
+      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-950/40 md:min-h-[560px] md:grid-cols-[1.08fr_1fr] dark:bg-slate-900">
+        {/* Panel SVG izquierdo: distintos tonos de azul + curva + logo grande abajo y recortado */}
         <svg
           aria-hidden="true"
           viewBox="0 0 600 600"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[56%] opacity-0 md:opacity-100"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-[57%] opacity-0 md:opacity-100"
         >
           <defs>
             <linearGradient
-              id="gda-login-blob"
+              id="gda-panel-base"
               x1="0%"
               y1="0%"
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#264c7a" />
+              <stop offset="0%" stopColor="#1b3556" />
               <stop offset="55%" stopColor="#1E3A5F" />
-              <stop offset="100%" stopColor="#132944" />
+              <stop offset="100%" stopColor="#11243b" />
             </linearGradient>
-            <clipPath id="gda-blob-clip">
-              <path d="M0,0 L465,0 C555,150 515,390 345,465 C220,520 110,525 0,485 Z" />
+
+            <linearGradient
+              id="gda-panel-layer"
+              x1="20%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#2a5282" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#1E3A5F" stopOpacity="0" />
+            </linearGradient>
+
+            <clipPath id="gda-curve-clip">
+              <path d="M0,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L0,600 Z" />
             </clipPath>
           </defs>
+
+          {/* Forma principal azul petróleo */}
           <path
-            d="M0,0 L465,0 C555,150 515,390 345,465 C220,520 110,525 0,485 Z"
-            fill="url(#gda-login-blob)"
+            d="M0,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L0,600 Z"
+            fill="url(#gda-panel-base)"
           />
+
+          {/* Capa diagonal en otro tono de azul (igual que la foto) */}
+          <path
+            d="M310,0 L485,0 C555,140 500,320 435,445 C365,310 345,140 310,0 Z"
+            fill="url(#gda-panel-layer)"
+            clipPath="url(#gda-curve-clip)"
+          />
+
+          {/* Arco suave inferior-izquierdo en azul más claro */}
+          <circle
+            cx="160"
+            cy="560"
+            r="240"
+            fill="#2b5587"
+            opacity="0.22"
+            clipPath="url(#gda-curve-clip)"
+          />
+
+          {/* Logo grande translúcido, más abajo y recortado por la curva y el borde */}
           <image
             href="/logoGDA.svg"
-            x="90"
-            y="140"
-            width="360"
-            height="360"
-            opacity="0.09"
-            clipPath="url(#gda-blob-clip)"
+            x="175"
+            y="290"
+            width="370"
+            height="370"
+            opacity="0.16"
+            clipPath="url(#gda-curve-clip)"
             style={{ filter: 'brightness(0) invert(1)' }}
           />
         </svg>
 
-        {/* Panel izquierdo */}
-        <div className="relative z-10 flex flex-col justify-between bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:bg-none md:pr-16">
+        {/* Panel izquierdo (contenido) */}
+        <div className="relative z-10 flex flex-col justify-between bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:bg-none md:pr-20">
           {/* Encabezado de marca */}
           <div className="flex items-center gap-2.5">
             <img
@@ -100,7 +133,7 @@ export default function LoginPage() {
         </div>
 
         {/* Panel derecho: formulario de login */}
-        <div className="relative z-10 flex flex-col justify-center bg-white p-8 sm:p-10 md:bg-transparent md:pl-8 dark:bg-slate-900">
+        <div className="relative z-10 flex flex-col justify-center bg-white p-8 sm:p-10 md:bg-transparent md:pl-6 dark:bg-slate-900">
           <div className="mx-auto w-full max-w-xs">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Acceso Staff
@@ -110,7 +143,7 @@ export default function LoginPage() {
             </p>
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-3.5">
-              {/* Campo Correo electrónico */}
+              {/* Correo electrónico */}
               <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-100/80 px-3.5 py-2.5 transition-colors focus-within:border-[#1E3A5F] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E3A5F]/15 dark:border-slate-700 dark:bg-slate-800/80 dark:focus-within:border-sky-400">
                 <Mail
                   className="h-4 w-4 shrink-0 text-slate-400"
@@ -135,7 +168,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Campo Contraseña */}
+              {/* Contraseña */}
               <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-100/80 px-3.5 py-2.5 transition-colors focus-within:border-[#1E3A5F] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E3A5F]/15 dark:border-slate-700 dark:bg-slate-800/80 dark:focus-within:border-sky-400">
                 <Lock
                   className="h-4 w-4 shrink-0 text-slate-400"

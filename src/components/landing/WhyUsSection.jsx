@@ -49,7 +49,7 @@ const pillars = [
 export function WhyUsSection() {
   return (
     // scroll-mt-24 evita que el header fijo tape la sección al navegar por ancla
-    <section id="por-que-elegirnos" className="scroll-mt-24 bg-slate-50 py-20 md:py-28">
+    <section id="equipo" className="scroll-mt-24 bg-slate-50 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         {/* Encabezado centrado sobre el mismo eje para evitar desalineaciones */}
         <div className="mx-auto max-w-2xl text-center">

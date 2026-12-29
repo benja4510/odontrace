@@ -3,7 +3,7 @@
 // =========================================================
 
 import { useEffect, useState } from 'react' // Hooks para el menú móvil y listeners de teclado/resize
-import { CalendarCheck, ChevronRight, LogIn, Menu, X } from 'lucide-react' // Íconos de botones y menú
+import { CalendarCheck, ChevronRight, Clock, LogIn, MapPin, Menu, Phone, X } from 'lucide-react' // Íconos de barra superior, botones y menú
 import { Logo } from './Logo' // Logo vectorial de Grupo Dental Alba
 import { LandingButton } from './LandingButton' // Botón/enlace reutilizable de la landing
 import { navLinks } from './siteData' // Enlaces de navegación principal
@@ -41,6 +41,41 @@ export function SiteHeader() {
 
   return (
     <header className="landing-shadow-soft fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white text-slate-900">
+      {/* Barra superior informativa */}
+      <div className="bg-[#1E3A5F] text-white/90">
+        <div className="flex h-9 w-full items-center justify-between gap-4 px-5 text-xs lg:px-6 xl:px-10">
+          {/* Izquierda: sedes */}
+          <a
+            href="#sucursales"
+            className="flex min-w-0 items-center gap-1.5 truncate transition-colors hover:text-white"
+          >
+            <MapPin className="size-3.5 shrink-0 text-sky-300" aria-hidden="true" />
+            <span className="hidden md:inline">
+              2 sedes en La Rioja:{' '}
+              <strong className="font-medium text-white">Bazán y Bustos 155</strong> ·{' '}
+              <strong className="font-medium text-white">Av. Peñaloza 463</strong>
+            </span>
+            <span className="md:hidden">2 sedes en La Rioja</span>
+          </a>
+
+          {/* Derecha: horario + teléfono */}
+          <div className="flex shrink-0 items-center gap-4">
+            <span className="hidden items-center gap-1.5 text-white/80 lg:inline-flex">
+              <Clock className="size-3.5 text-sky-300" aria-hidden="true" />
+              Lun a Vie · Atención con turno
+            </span>
+            <a
+              href="tel:+543804665350"
+              className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-sky-200"
+            >
+              <Phone className="size-3.5 text-sky-300" aria-hidden="true" />
+              0380 466-5350
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Barra principal de navegación */}
       <div className="flex h-20 w-full items-center justify-between gap-4 px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 lg:px-6 xl:px-10">
         {/* Izquierda: Logo principal sin subtítulo */}
         <Logo tagline={false} className="shrink-0 justify-self-start" />

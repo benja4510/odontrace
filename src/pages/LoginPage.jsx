@@ -65,9 +65,9 @@ export default function LoginPage() {
             </span>
           </div>
 
-          {/* Texto principal en la parte media-alta */}
-          <div className="mt-10 md:mt-14 md:mb-auto">
-            <h1 className="text-3xl font-extrabold tracking-tight text-white uppercase sm:text-[2.1rem]">
+         {/* Texto principal en la parte media-alta */}
+          <div className="mt-10 md:mt-12 md:mb-auto">
+            <h1 className="text-2xl font-extrabold tracking-tight text-white uppercase sm:text-[1.65rem] md:whitespace-nowrap">
               Bienvenido de nuevo
             </h1>
             <p className="mt-2 text-xs font-semibold tracking-wider text-sky-200 uppercase">
@@ -79,17 +79,16 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Logo grande dentro del medio círculo (debajo del texto en escritorio) */}
-          <div className="pointer-events-none relative mt-6 flex items-end justify-center opacity-0 select-none md:mb-6 md:opacity-100">
+         {/* Logo grande dentro del medio círculo (debajo del texto en escritorio) */}
+          <div className="pointer-events-none relative mt-4 flex items-center justify-start opacity-0 select-none md:mb-16 md:pl-6 md:opacity-100">
             <img
               src="/logoGDA.svg"
               alt=""
               aria-hidden="true"
-              className="h-44 w-44 object-contain opacity-90 brightness-0 invert drop-shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
+              className="h-32 w-32 object-contain opacity-90 brightness-0 invert drop-shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
             />
           </div>
         </div>
-
         {/* Panel derecho: formulario de login */}
         <div className="relative z-10 flex flex-col justify-center bg-white p-8 sm:p-10 md:bg-transparent md:pl-8 dark:bg-slate-900">
           <div className="mx-auto w-full max-w-xs">

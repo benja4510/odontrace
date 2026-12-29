@@ -325,7 +325,7 @@ export default function TratamientosTab() {
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F] dark:text-sky-400" />
                       <span>Cargando tratamientos...</span>
                     </div>
                   </td>
@@ -376,7 +376,7 @@ export default function TratamientosTab() {
                           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
                             item.activo
                               ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-400'
-                              : 'text-slate-500 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400'
+                              : 'text-slate-500 hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300'
                           }`}
                           title={
                             item.activo
@@ -398,7 +398,7 @@ export default function TratamientosTab() {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300"
                           title="Editar tratamiento"
                           aria-label="Editar tratamiento"
                         >
@@ -483,7 +483,7 @@ export default function TratamientosTab() {
             value={form.descripcion}
             onChange={(e) => setForm((f) => ({ ...f, descripcion: e.target.value }))}
             placeholder="Detalle breve del procedimiento..."
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
           />
         </div>
 
@@ -536,7 +536,7 @@ export default function TratamientosTab() {
             type="checkbox"
             checked={form.activo}
             onChange={(e) => setForm((f) => ({ ...f, activo: e.target.checked }))}
-            className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 dark:border-slate-600 dark:bg-slate-800"
+            className="h-4 w-4 rounded border-slate-300 accent-[#1E3A5F] text-[#1E3A5F] focus:ring-[#1E3A5F] dark:border-slate-600 dark:bg-slate-800 dark:accent-sky-400"
           />
           <span>Tratamiento activo</span>
         </label>

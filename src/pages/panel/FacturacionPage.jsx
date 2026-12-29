@@ -45,7 +45,7 @@ const PAGOS_SELECT = `
 
 const ESTADO_BADGE_CLASS = {
   pagado:
-    'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30',
+    'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
   pendiente:
     'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
   anulado:
@@ -364,7 +364,7 @@ export default function FacturacionPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1E3A5F] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#162C47]"
           >
             <Plus className="h-4 w-4" />
             <span>Registrar pago</span>
@@ -389,7 +389,7 @@ export default function FacturacionPage() {
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
               Total cobrado
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef3f8] text-[#1E3A5F] dark:bg-[#1E3A5F]/35 dark:text-sky-300">
               <Wallet className="h-5 w-5" />
             </span>
           </div>
@@ -437,7 +437,7 @@ export default function FacturacionPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por paciente, DNI o nota..."
-              className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A5F] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
             />
           </div>
 
@@ -445,7 +445,7 @@ export default function FacturacionPage() {
             value={filtroEstado}
             onChange={(e) => setFiltroEstado(e.target.value)}
             aria-label="Filtrar por estado"
-            className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#1E3A5F] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
           >
             <option value="Todos">Todos los estados</option>
             {ESTADOS_PAGO.map((estado) => (
@@ -459,7 +459,7 @@ export default function FacturacionPage() {
             value={filtroMetodo}
             onChange={(e) => setFiltroMetodo(e.target.value)}
             aria-label="Filtrar por método de pago"
-            className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="h-10 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#1E3A5F] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
           >
             <option value="Todos">Todos los métodos</option>
             {METODOS_PAGO.map((metodo) => (
@@ -485,7 +485,7 @@ export default function FacturacionPage() {
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-slate-500 dark:text-slate-400">
-            <Loader2 className="h-6 w-6 animate-spin text-teal-600 dark:text-teal-400" />
+            <Loader2 className="h-6 w-6 animate-spin text-[#1E3A5F] dark:text-sky-400" />
             <p className="text-sm">Cargando movimientos de caja...</p>
           </div>
         ) : pagosVisibles.length === 0 ? (
@@ -574,7 +574,7 @@ export default function FacturacionPage() {
                             onClick={() => handleOpenEdit(pago)}
                             title="Editar pago"
                             aria-label={`Editar pago de ${getPacienteNombre(pago)}`}
-                            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-teal-400"
+                            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>

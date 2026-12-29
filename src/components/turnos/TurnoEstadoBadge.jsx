@@ -22,8 +22,8 @@ const ESTADO_STYLES = {
     dot: 'bg-indigo-500 dark:bg-indigo-400',
   },
   Atendido: {
-    badge: 'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30',
-    dot: 'bg-teal-600 dark:bg-teal-400',
+    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
+    dot: 'bg-emerald-600 dark:bg-emerald-400',
   },
   Cancelado: {
     badge: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',

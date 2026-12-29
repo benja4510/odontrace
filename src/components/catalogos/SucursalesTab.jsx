@@ -328,7 +328,7 @@ export default function SucursalesTab() {
                 <tr>
                   <td colSpan={5} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F] dark:text-sky-400" />
                       <span>Cargando sucursales...</span>
                     </div>
                   </td>
@@ -379,7 +379,7 @@ export default function SucursalesTab() {
                           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
                             item.activa
                               ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-400'
-                              : 'text-slate-500 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400'
+                              : 'text-slate-500 hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300'
                           }`}
                           title={item.activa ? 'Desactivar sucursal' : 'Activar sucursal'}
                           aria-label={item.activa ? 'Desactivar sucursal' : 'Activar sucursal'}
@@ -393,7 +393,7 @@ export default function SucursalesTab() {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300"
                           title="Editar sucursal"
                           aria-label="Editar sucursal"
                         >
@@ -516,7 +516,7 @@ export default function SucursalesTab() {
             type="checkbox"
             checked={form.activa}
             onChange={(e) => setForm((f) => ({ ...f, activa: e.target.checked }))}
-            className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 dark:border-slate-600 dark:bg-slate-800"
+            className="h-4 w-4 rounded border-slate-300 accent-[#1E3A5F] text-[#1E3A5F] focus:ring-[#1E3A5F] dark:border-slate-600 dark:bg-slate-800 dark:accent-sky-400"
           />
           <span>Sucursal activa</span>
         </label>

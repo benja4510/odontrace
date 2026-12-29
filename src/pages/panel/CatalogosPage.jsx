@@ -63,12 +63,12 @@ export default function CatalogosPage() {
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-medium transition-colors sm:px-4 ${
                   isActive
-                    ? 'border-teal-600 text-teal-700 dark:border-teal-500 dark:text-teal-400'
+                    ? 'border-[#1E3A5F] text-[#1E3A5F] dark:border-sky-400 dark:text-sky-300'
                     : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 ${isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'}`}
+                  className={`h-4 w-4 ${isActive ? 'text-[#1E3A5F] dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'}`}
                 />
                 <span>{label}</span>
               </button>

@@ -43,7 +43,7 @@ const INPUT_BASE_CLASS =
   'h-10 min-w-0 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Clase base compartida para inputs y selects
 
 const INPUT_OK_CLASS =
-  'border-slate-200 focus:border-teal-500 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-500' // Estilo normal sin error de validación
+  'border-slate-200 focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/20' // Estilo normal sin error de validación
 
 const INPUT_ERROR_CLASS =
   'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500' // Estilo visual cuando el campo tiene un error
@@ -524,7 +524,7 @@ export default function PagoFormModal({
           value={form.notas}
           onChange={(e) => handleChange('notas', e.target.value)}
           disabled={saving}
-          className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+          className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A5F] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
         />
       </div>
     </CatalogoModal>

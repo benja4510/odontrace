@@ -21,7 +21,7 @@ export const ESTADO_SELECT_CLASSES = {
   'En sala':
     'border-indigo-200 bg-indigo-50 text-indigo-800 focus:border-indigo-400 focus:ring-indigo-400/20 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300',
   Atendido:
-    'border-teal-200 bg-teal-50 text-teal-800 focus:border-teal-500 focus:ring-teal-500/20 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300',
+    'border-emerald-200 bg-emerald-50 text-emerald-800 focus:border-emerald-500 focus:ring-emerald-500/20 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
   Cancelado:
     'border-red-200 bg-red-50 text-red-700 focus:border-red-400 focus:ring-red-400/20 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
 } // Clases visuales del selector compacto de estado según el valor actual

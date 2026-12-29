@@ -127,7 +127,7 @@ export default function PanelLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-teal-600 text-white'
+                    ? 'bg-[#1E3A5F] text-white shadow-sm ring-1 ring-inset ring-sky-300/20'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`
               }
@@ -141,7 +141,7 @@ export default function PanelLayout() {
         {/* Pie del sidebar: usuario y botón salir */}
         <div className="border-t border-slate-800 p-4">
           <div className="flex items-center gap-3 px-1">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-teal-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-sky-300">
               DB
             </div>
             <div className="min-w-0 leading-tight">
@@ -191,9 +191,9 @@ export default function PanelLayout() {
           {/* Derecha: selector de sedes, botón de tema y campana */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             {/* Selector de sedes: el select ocupa toda la cápsula para que cualquier clic (incluidos los íconos) lo despliegue */}
-            <div className="relative h-9 rounded-full border border-slate-200 bg-white transition-colors hover:border-slate-300 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus-within:border-teal-500 dark:focus-within:ring-teal-500/20">
+            <div className="relative h-9 rounded-full border border-slate-200 bg-white transition-colors hover:border-slate-300 focus-within:border-[#1E3A5F] focus-within:ring-2 focus-within:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus-within:border-sky-400 dark:focus-within:ring-sky-400/20">
               <MapPin
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-600 dark:text-teal-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1E3A5F] dark:text-sky-400"
                 aria-hidden="true"
               />
               <select

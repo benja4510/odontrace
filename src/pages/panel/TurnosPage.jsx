@@ -42,7 +42,7 @@ import {
 // =========================================================
 
 const FILTER_SELECT_CLASS =
-  'h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/20' // Estilo compartido de los filtros desplegables
+  'h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-sky-400 dark:focus:ring-sky-400/20' // Estilo compartido de los filtros desplegables
 
 // Carga todas las tablas maestras usadas por los filtros y por el modal de turnos.
 async function fetchCatalogosTurnos() {
@@ -419,7 +419,7 @@ export default function TurnosPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1E3A5F] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#162C47]"
           >
             <Plus className="h-4 w-4" />
             <span>Nuevo turno</span>
@@ -438,7 +438,7 @@ export default function TurnosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por paciente, DNI, odontólogo o tratamiento..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
             />
             {search && (
               <button
@@ -459,14 +459,14 @@ export default function TurnosPage() {
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               aria-label="Filtrar por fecha"
-              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/20"
+              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
             />
             <button
               type="button"
               onClick={() => setDateFilter(todayKey)}
               className={`h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
                 dateFilter === todayKey
-                  ? 'border-teal-600 bg-teal-50 text-teal-700 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
+                  ? 'border-[#1E3A5F] bg-[#eef3f8] text-[#1E3A5F] dark:border-sky-400/60 dark:bg-[#1E3A5F]/35 dark:text-sky-300'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -477,7 +477,7 @@ export default function TurnosPage() {
               onClick={() => setDateFilter('')}
               className={`h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
                 !dateFilter
-                  ? 'border-teal-600 bg-teal-50 text-teal-700 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
+                  ? 'border-[#1E3A5F] bg-[#eef3f8] text-[#1E3A5F] dark:border-sky-400/60 dark:bg-[#1E3A5F]/35 dark:text-sky-300'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -539,7 +539,7 @@ export default function TurnosPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="text-xs font-medium text-teal-700 transition-colors hover:text-teal-800 hover:underline dark:text-teal-400 dark:hover:text-teal-300"
+              className="text-xs font-medium text-[#1E3A5F] transition-colors hover:text-[#162C47] hover:underline dark:text-sky-400 dark:hover:text-sky-300"
             >
               Limpiar todos los filtros
             </button>
@@ -571,7 +571,7 @@ export default function TurnosPage() {
                 <tr>
                   <td colSpan={7} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-teal-600 dark:text-teal-400" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F] dark:text-sky-400" />
                       <span>Cargando turnos...</span>
                     </div>
                   </td>
@@ -661,10 +661,10 @@ function DiaTurnosGroup({
       <tr className="bg-slate-50/90 dark:bg-slate-800/80">
         <td colSpan={7} className="px-5 py-2">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <CalendarDays className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+            <CalendarDays className="h-3.5 w-3.5 text-[#1E3A5F] dark:text-sky-400" />
             <span>{formatFechaGrupo(dayKey)}</span>
             {isToday && (
-              <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[10px] font-medium text-white">
+              <span className="rounded-full bg-[#1E3A5F] px-2 py-0.5 text-[10px] font-medium text-white dark:bg-[#1E3A5F] dark:ring-1 dark:ring-inset dark:ring-sky-300/30">
                 Hoy
               </span>
             )}
@@ -679,7 +679,7 @@ function DiaTurnosGroup({
       {items.map((turno) => {
         const estadoSelectClass =
           ESTADO_SELECT_CLASSES[turno.estado] ??
-          'border-slate-200 bg-slate-50 text-slate-700 focus:border-teal-600 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+          'border-slate-200 bg-slate-50 text-slate-700 focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-sky-400 dark:focus:ring-sky-400/20'
 
         return (
           <tr
@@ -752,7 +752,7 @@ function DiaTurnosGroup({
               <div className="flex items-center gap-2">
                 {updatingEstadoId === turno.id ? (
                   <div className="inline-flex items-center gap-1.5">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600 dark:text-teal-400" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1E3A5F] dark:text-sky-400" />
                     <TurnoEstadoBadge estado={turno.estado} />
                   </div>
                 ) : (
@@ -782,7 +782,7 @@ function DiaTurnosGroup({
                 <button
                   type="button"
                   onClick={() => onEdit(turno)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-400"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300"
                   title="Editar turno"
                   aria-label="Editar turno"
                 >

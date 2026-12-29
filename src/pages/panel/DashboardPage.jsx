@@ -25,11 +25,11 @@ import { formatARS, formatSupabaseError } from '../../components/catalogos/utils
 // =========================================================
 
 const METODOS_RESUMEN = [
-  { value: 'efectivo', label: 'Efectivo', barClass: 'bg-teal-500 dark:bg-teal-400' },
-  { value: 'transferencia', label: 'Transferencia', barClass: 'bg-sky-500 dark:bg-sky-400' },
-  { value: 'debito', label: 'Débito', barClass: 'bg-indigo-500 dark:bg-indigo-400' },
-  { value: 'credito', label: 'Crédito', barClass: 'bg-violet-500 dark:bg-violet-400' },
-  { value: 'obra_social', label: 'Obra Social', barClass: 'bg-emerald-500 dark:bg-emerald-400' },
+  { value: 'efectivo', label: 'Efectivo', barClass: 'bg-[#1B3A5C] dark:bg-sky-500' },
+  { value: 'transferencia', label: 'Transferencia', barClass: 'bg-slate-600 dark:bg-slate-400' },
+  { value: 'debito', label: 'Débito', barClass: 'bg-indigo-600 dark:bg-indigo-400' },
+  { value: 'credito', label: 'Crédito', barClass: 'bg-violet-600 dark:bg-violet-400' },
+  { value: 'obra_social', label: 'Obra Social', barClass: 'bg-amber-600 dark:bg-amber-400' },
 ] // Orden, etiquetas y color de barra por método de pago (valores en minúsculas)
 
 const METODO_LABELS = Object.fromEntries(METODOS_RESUMEN.map((item) => [item.value, item.label])) // Diccionario de etiquetas legibles
@@ -38,7 +38,7 @@ const ESTADO_PAGO_META = {
   pagado: {
     label: 'Pagado',
     className:
-      'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30',
+      'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
   },
   pendiente: {
     label: 'Pendiente',
@@ -56,7 +56,7 @@ const ESTADO_TURNO_CLASS = {
   pendiente:
     'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
   confirmado:
-    'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30',
+    'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
   'en sala':
     'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/30',
   atendido:
@@ -64,6 +64,13 @@ const ESTADO_TURNO_CLASS = {
   cancelado:
     'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',
 } // Estilo de badge por estado de turno normalizado
+
+// Capitaliza la primera letra de una etiqueta de estado (ej.: "confirmado" -> "Confirmado").
+function formatEstadoLabel(value, fallback = 'Sin estado') {
+  const clean = String(value || '').trim()
+  if (!clean) return fallback
+  return clean.charAt(0).toUpperCase() + clean.slice(1)
+}
 
 // Normaliza texto simple para comparar nombres de sede y estados sin distinguir mayúsculas.
 function normalizeText(value) {
@@ -340,14 +347,14 @@ export default function DashboardPage() {
           </button>
           <Link
             to="/panel/turnos"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-teal-500/40 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-[#1E3A5F]/40 hover:text-[#1E3A5F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-400/40 dark:hover:text-sky-300"
           >
-            <CalendarCheck2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <CalendarCheck2 className="h-4 w-4 text-[#1E3A5F] dark:text-sky-400" />
             <span>Turnos</span>
           </Link>
           <Link
             to="/panel/facturacion"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-teal-600 px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#1E3A5F] px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#162C47]"
           >
             <Receipt className="h-4 w-4" />
             <span>Facturación</span>
@@ -361,7 +368,7 @@ export default function DashboardPage() {
       {/* 4 tarjetas KPI principales */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* KPI 1: Turnos de hoy */}
-        <div className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-teal-500/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/40">
+        <div className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-[#1E3A5F]/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400/40">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -375,7 +382,7 @@ export default function DashboardPage() {
                 </p>
               )}
             </div>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3f8] text-[#1E3A5F] dark:bg-[#1E3A5F]/35 dark:text-sky-300">
               <CalendarClock className="h-5 w-5" />
             </span>
           </div>
@@ -415,7 +422,7 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI 3: Ingresos del mes */}
-        <div className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-teal-500/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/40">
+        <div className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-[#1E3A5F]/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400/40">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -478,7 +485,7 @@ export default function DashboardPage() {
             </div>
             <Link
               to="/panel/turnos"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-teal-600 transition-colors hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#1E3A5F] transition-colors hover:text-[#162C47] dark:text-sky-400 dark:hover:text-sky-300"
             >
               <span>Ver agenda completa</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -538,7 +545,7 @@ export default function DashboardPage() {
                       <span
                         className={`inline-flex w-fit shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${badgeClass}`}
                       >
-                        {turno.estado || 'Sin estado'}
+                        {formatEstadoLabel(turno.estado)}
                       </span>
                     </li>
                   )
@@ -553,7 +560,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Ingresos por método
+                Ingresos
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Pagos cobrados en el mes actual
@@ -620,7 +627,7 @@ export default function DashboardPage() {
           </div>
           <Link
             to="/panel/facturacion"
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-teal-600 transition-colors hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#1E3A5F] transition-colors hover:text-[#162C47] dark:text-sky-400 dark:hover:text-sky-300"
           >
             <span>Ir a Facturación</span>
             <ArrowRight className="h-3.5 w-3.5" />

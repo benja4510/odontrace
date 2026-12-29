@@ -46,7 +46,7 @@ export default async function handler(req, res) {
           },
           contents,
           generationConfig: {
-             maxOutputTokens: 500,
+             maxOutputTokens: 2048,
 },
         }),
       },

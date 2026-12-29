@@ -1,31 +1,42 @@
-// src/components/landing/ChatWidget.jsx
-import { useEffect, useRef, useState } from 'react'
-import { Bot, Send, X } from 'lucide-react'
+// =========================================================
+// BLOQUE 1: IMPORTS Y CONSTANTES DEL CHAT
+// =========================================================
 
+import { useEffect, useRef, useState } from 'react' // Hooks de estado, referencia y ciclo de vida
+import { Bot, Send, X } from 'lucide-react' // Íconos del widget y botones de acción
+
+// Mensaje inicial del asistente sin emojis, alineado al tono de Grupo Dental Alba
 const INITIAL_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
-  text: '¡Hola! Bienvenido a Grupo Dental Alba. ¿En qué te podemos ayudar hoy? Podés consultarnos por turnos, obras sociales, sedes o tratamientos.',
+  text: 'Hola. Soy el asistente virtual de Grupo Dental Alba. En que puedo ayudarte con tu consulta hoy? Podes consultarnos por turnos, obras sociales, sedes o tratamientos.',
 }
 
+// Accesos rápidos que se muestran solo antes de enviar el primer mensaje
 const QUICK_REPLIES = [
   { label: 'Turnos', text: 'Quiero sacar un turno' },
-  { label: 'Obras sociales', text: '¿Qué obras sociales y coberturas aceptan?' },
-  { label: 'Horarios', text: '¿Cuáles son sus horarios de atención?' },
-  { label: 'Servicios', text: '¿Qué tratamientos y servicios ofrecen?' },
+  { label: 'Obras sociales', text: 'Que obras sociales y coberturas aceptan?' },
+  { label: 'Horarios', text: 'Cuales son sus horarios de atencion?' },
+  { label: 'Servicios', text: 'Que tratamientos y servicios ofrecen?' },
 ]
 
-export default function ChatWidget() {
-  const [open, setOpen] = useState(false)
-  const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [messages, setMessages] = useState([INITIAL_MESSAGE])
-  const bottomRef = useRef(null)
+// =========================================================
+// BLOQUE 2: COMPONENTE PRINCIPAL DEL WIDGET
+// =========================================================
 
+export default function ChatWidget() {
+  const [open, setOpen] = useState(false) // Controla si la ventana del chat está desplegada
+  const [input, setInput] = useState('') // Texto actual del campo de entrada
+  const [loading, setLoading] = useState(false) // Bloquea envíos duplicados mientras responde el API
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]) // Historial de mensajes de la sesión
+  const bottomRef = useRef(null) // Ancla al final del historial para autoscroll
+
+  // Desplaza suavemente al último mensaje cuando llega una respuesta o se abre el panel
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading, open])
 
+  // Envía el mensaje al endpoint serverless de Vercel y agrega la respuesta del asistente
   async function sendMessage(rawText) {
     const text = rawText.trim()
     if (!text || loading) return
@@ -52,6 +63,7 @@ export default function ChatWidget() {
         { id: crypto.randomUUID(), role: 'assistant', text: data.reply },
       ])
     } catch {
+      // Fallback amigable si falla la red o el endpoint
       setMessages((prev) => [
         ...prev,
         {
@@ -65,6 +77,7 @@ export default function ChatWidget() {
     }
   }
 
+  // Intercepta el submit del formulario para evitar recarga de página
   function handleSubmit(event) {
     event.preventDefault()
     sendMessage(input)
@@ -77,11 +90,18 @@ export default function ChatWidget() {
           aria-label="Chat de consultas de Grupo Dental Alba"
           className="mb-3 flex h-[480px] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
-          {/* Header */}
+          {/* Cabecera institucional con indicador de disponibilidad */}
           <header className="flex items-center justify-between bg-[#1E3A5F] px-4 py-3.5 text-white">
             <div>
               <h2 className="text-sm font-semibold">Grupo Dental Alba</h2>
-              <p className="text-xs text-white/80">Respondemos al instante</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/85">
+                {/* Punto verde decorativo oculto para lectores de pantalla */}
+                <span
+                  className="size-2 rounded-full bg-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>En línea · responde al instante</span>
+              </p>
             </div>
             <button
               type="button"
@@ -93,7 +113,7 @@ export default function ChatWidget() {
             </button>
           </header>
 
-          {/* Mensajes */}
+          {/* Historial de mensajes y sugerencias iniciales */}
           <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-4">
             {messages.map((msg) => (
               <div
@@ -112,7 +132,7 @@ export default function ChatWidget() {
               </div>
             ))}
 
-            {/* Botones rápidos (solo al inicio de la charla) */}
+            {/* Botones rápidos visibles solo al inicio de la conversación */}
             {messages.length === 1 && !loading && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {QUICK_REPLIES.map((option) => (
@@ -128,6 +148,7 @@ export default function ChatWidget() {
               </div>
             )}
 
+            {/* Indicador temporal mientras espera la respuesta del modelo */}
             {loading && (
               <div className="flex justify-start">
                 <p className="rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-500">
@@ -138,7 +159,7 @@ export default function ChatWidget() {
             <div ref={bottomRef} />
           </div>
 
-          {/* Input */}
+          {/* Formulario de envío */}
           <form
             onSubmit={handleSubmit}
             className="flex items-center gap-2 border-t border-slate-200 bg-white p-3"
@@ -164,8 +185,7 @@ export default function ChatWidget() {
         </section>
       )}
 
-      
-      {/* Botón flotante */}
+      {/* Botón flotante para abrir o cerrar el asistente */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

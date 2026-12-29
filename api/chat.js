@@ -46,10 +46,14 @@ export default async function handler(req, res) {
           },
           contents,
           generationConfig: {
-             maxOutputTokens: 2048,
-},
-        }),
-      },
+          maxOutputTokens: 2048,
+          thinkingConfig: {
+            thinkingLevel: 'MINIMAL',
+          },
+        },
+      }),
+    },
+  
     )
 
     if (!response.ok) {
@@ -59,12 +63,22 @@ export default async function handler(req, res) {
     }
 
     const data = await response.json()
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      'Disculpá, no pude procesar tu consulta. ¿Podés repetirla?'
+const candidate = data?.candidates?.[0]
+const parts = candidate?.content?.parts ?? []
 
-    return res.status(200).json({ reply })
-  } catch (error) {
+const reply =
+  parts
+    .filter((part) => !part.thought && typeof part.text === 'string')
+    .map((part) => part.text)
+    .join('')
+    .trim() || 'Disculpá, no pude procesar tu consulta. ¿Podés repetirla?'
+
+if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
+  console.warn('Respuesta finalizada antes:', candidate.finishReason)
+}
+
+return res.status(200).json({ reply })
+} catch (error) {
     console.error('Error en /api/chat:', error)
     return res.status(500).json({ error: 'Error interno al procesar el chat.' })
   }

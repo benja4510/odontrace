@@ -8,6 +8,13 @@ const INITIAL_MESSAGE = {
   text: '¡Hola! Bienvenido a Grupo Dental Alba. ¿En qué te podemos ayudar hoy? Podés consultarnos por turnos, obras sociales, sedes o tratamientos.',
 }
 
+const QUICK_REPLIES = [
+  { label: 'Turnos', text: 'Quiero sacar un turno' },
+  { label: 'Obras sociales', text: '¿Qué obras sociales y coberturas aceptan?' },
+  { label: 'Horarios', text: '¿Cuáles son sus horarios de atención?' },
+  { label: 'Servicios', text: '¿Qué tratamientos y servicios ofrecen?' },
+]
+
 export default function ChatWidget() {
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
@@ -19,9 +26,8 @@ export default function ChatWidget() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading, open])
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    const text = input.trim()
+  async function sendMessage(rawText) {
+    const text = rawText.trim()
     if (!text || loading) return
 
     const userMessage = { id: crypto.randomUUID(), role: 'user', text }
@@ -57,6 +63,11 @@ export default function ChatWidget() {
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    sendMessage(input)
   }
 
   return (
@@ -100,6 +111,22 @@ export default function ChatWidget() {
                 </p>
               </div>
             ))}
+
+            {/* Botones rápidos (solo al inicio de la charla) */}
+            {messages.length === 1 && !loading && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {QUICK_REPLIES.map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    onClick={() => sendMessage(option.text)}
+                    className="cursor-pointer rounded-full border border-[#1E3A5F]/30 bg-white px-3 py-1.5 text-xs font-medium text-[#1E3A5F] transition-colors hover:bg-[#1E3A5F] hover:text-white"
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {loading && (
               <div className="flex justify-start">

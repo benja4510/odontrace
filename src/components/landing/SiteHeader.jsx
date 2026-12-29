@@ -50,17 +50,16 @@ export function SiteHeader() {
             className="flex min-w-0 items-center gap-1.5 truncate transition-colors hover:text-white"
           >
             <MapPin className="size-3.5 shrink-0 text-sky-300" aria-hidden="true" />
-            <span className="hidden md:inline">
+            <span className="truncate">
               2 sedes en La Rioja:{' '}
               <strong className="font-medium text-white">Bazán y Bustos 155</strong> ·{' '}
               <strong className="font-medium text-white">Av. Peñaloza 463</strong>
             </span>
-            <span className="md:hidden">2 sedes en La Rioja</span>
           </a>
 
           {/* Derecha: horario + teléfono */}
           <div className="flex shrink-0 items-center gap-4">
-            <span className="hidden items-center gap-1.5 text-white/80 lg:inline-flex">
+            <span className="inline-flex items-center gap-1.5 text-white/80 max-lg:sr-only">
               <Clock className="size-3.5 text-sky-300" aria-hidden="true" />
               Lun a Vie · Atención con turno
             </span>

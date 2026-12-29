@@ -96,7 +96,7 @@ export function SiteHeader() {
                 </svg>
               </a>
               <a
-                href='https://www.facebook.com/grupodentalalba'
+                href="https://www.facebook.com/grupodentalalba"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -121,7 +121,7 @@ export function SiteHeader() {
           aria-label="Navegación principal"
           className="landing-header-desktop justify-self-center"
         >
-         <ul className="flex items-center gap-8 xl:gap-12">
+          <ul className="flex items-center gap-8 xl:gap-12">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
@@ -141,14 +141,14 @@ export function SiteHeader() {
             <LandingButton
               to="/login"
               variant="outline"
-              className="landing-shadow-soft h-10 rounded-full border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:border-[#1E3A5F]/40 hover:bg-slate-50 hover:text-[#162C47] xl:px-4"
+              className="h-10 rounded-full border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 shadow-md shadow-slate-900/10 transition-all hover:border-[#1E3A5F]/40 hover:bg-slate-50 hover:text-[#162C47] hover:shadow-lg hover:shadow-slate-900/15 xl:px-4"
             >
               <LogIn className="size-4 text-[#1E3A5F]" aria-hidden="true" />
               Ingresar al sistema
             </LandingButton>
             <LandingButton
               href="#consulta"
-              className="landing-shadow-soft h-10 rounded-full bg-[#1E3A5F] px-4 text-sm font-semibold text-white hover:bg-[#162C47] xl:px-5"
+              className="h-10 rounded-full bg-[#1E3A5F] px-4 text-sm font-semibold text-white shadow-md shadow-[#1E3A5F]/30 transition-all hover:bg-[#162C47] hover:shadow-lg hover:shadow-[#1E3A5F]/40 xl:px-5"
             >
               <CalendarCheck className="size-4" aria-hidden="true" />
               Solicitar turno

@@ -84,12 +84,21 @@ export function ContactFormSection() {
     <section id="consulta" className="scroll-mt-24 bg-white py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-14">
-          {/* Columna izquierda: título y bajada */}
-          <div>
+          {/* Columna izquierda: título, bajada y foto del escritorio */}
+          <div className="space-y-6">
             <SectionHeading
               title="Envianos tu consulta"
               description="Completá el formulario y te respondemos por WhatsApp para coordinar tu turno o despejar tus dudas. También podés llamarnos o acercarte a cualquiera de nuestras dos sedes."
             />
+
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xs">
+              <img
+                src="/contacto.jpg"
+                alt="Tarjeta de Grupo Dental Alba, portalapicero en forma de muela y notebook sobre el escritorio"
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover object-center"
+              />
+            </div>
           </div>
 
           {/* Columna derecha: formulario */}

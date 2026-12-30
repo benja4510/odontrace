@@ -12,8 +12,8 @@ const slides = [
     id: 'precision',
     title: 'Odontología de precisión',
     accent: 'en cada detalle.', // Evita que "en" quede colgado al final de la primera línea
-    image: '/fotobanner.jpeg',
-    alt: 'Profesional odontológico examinando la dentadura de una paciente con espejo e instrumental de precisión',
+    image: '/sillonhero.jpeg', // Imagen panorámica del consultorio sin plásticos guardada en /public
+    alt: 'Consultorio odontológico moderno de Grupo Dental Alba con sillón azul petróleo y equipamiento limpio',
   },
   {
     id: 'estetica',

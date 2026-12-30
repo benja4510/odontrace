@@ -2,16 +2,15 @@
 // BLOQUE 1: IMPORTS Y MAPA DE ÍCONOS SOCIALES
 // =========================================================
 
-import { MessageCircle } from 'lucide-react' // Ícono para el canal de WhatsApp
 import { Logo } from './Logo' // Logo de Grupo Dental Alba
-import { FacebookIcon, InstagramIcon } from './SocialIcons' // Íconos vectoriales de redes sociales
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons' // Íconos vectoriales de redes y WhatsApp
 import { locationMapsUrl, locations, navLinks, socialLinks } from './siteData' // Datos de navegación, sedes y redes
 
 const socialIcons = {
-  whatsapp: MessageCircle,
+  whatsapp: WhatsAppIcon,
   instagram: InstagramIcon,
   facebook: FacebookIcon,
-} // Relación entre id de red social/canal y su componente de ícono
+} // Relación entre id de red social/canal y su componente SVG
 
 // =========================================================
 // BLOQUE 2: COMPONENTE DE PIE DE PÁGINA
@@ -31,7 +30,7 @@ export function SiteFooter() {
             <ul className="mt-6 flex items-center gap-2">
               {socialLinks.map((social) => {
                 const Icon = socialIcons[social.id]
-                if (!Icon) return null
+                if (!Icon) return null // Evita renderizar un ícono vacío si falta el id en el mapa
 
                 return (
                   <li key={social.id}>

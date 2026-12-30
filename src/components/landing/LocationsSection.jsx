@@ -100,7 +100,7 @@ function LocationBlock({ location, reversed, divided }) {
                 className="landing-shadow-soft min-h-[48px] flex-1 rounded-full px-5 py-3 text-sm font-semibold md:h-12 md:min-h-0 md:py-0"
               >
                 <MessageCircle className="size-4" aria-hidden="true" />
-                Pedir turno
+                Solicitar turno
               </LandingButton>
               <LandingButton
                 href={locationMapsUrl(location)}

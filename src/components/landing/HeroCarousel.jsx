@@ -182,7 +182,7 @@ export function HeroCarousel() {
                     href="#consulta"
                     className="landing-shadow-card group h-12 justify-between rounded-full bg-[#1E3A5F] pr-1.5 pl-5 text-sm font-semibold text-white hover:bg-[#162C47] sm:justify-center md:h-14 md:pr-2 md:pl-6 md:text-[15px]"
                   >
-                    Reservar turno
+                    Solicitar turno
                     <span
                       aria-hidden="true"
                       className="flex size-8 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:translate-x-0.5 md:size-10"

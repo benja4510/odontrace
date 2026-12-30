@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react' // Hooks para autoplay, pausa y gestos táctiles
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react' // Íconos del carrusel
 import { LandingButton } from './LandingButton' // Botón estilizado reutilizable
-import { cn, socialLinks } from './siteData' // Helper para combinar clases CSS y enlaces a redes
+import { cn } from './siteData' // Helper para combinar clases CSS
 
 const slides = [
   {
@@ -59,7 +59,7 @@ export function HeroCarousel() {
       AUTOPLAY_MS,
     )
     return () => window.clearInterval(timer)
-  }, [playing, hovered, focused, index])
+  }, [playing, hovered, focused])
 
   // Guarda el punto inicial del toque para detectar swipe horizontal.
   const handleTouchStart = (event) => {
@@ -131,7 +131,7 @@ export function HeroCarousel() {
       {/* Diapositivas superpuestas con transición de opacidad */}
       {slides.map((slide, slideIndex) => {
         const active = slideIndex === index
-        const HeadingTag = slideIndex === 0 ? 'h1' : 'h2'
+        const HeadingTag = slideIndex === 0 ? 'h1' : 'h2' // Mantiene un único h1 en la landing
 
         return (
           <div
@@ -167,12 +167,12 @@ export function HeroCarousel() {
               className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
             />
 
-            {/* Texto y botones de llamada a la acción (en móvil sin flechas usa margen cómodo; en md+ deja lugar a las flechas) */}
+            {/* Texto y botones de llamada a la acción */}
             <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-center px-6 py-14 md:px-20 md:py-20 xl:px-8">
               <div className="max-w-2xl">
                 <HeadingTag
                   style={{ fontFamily: "'Lora', Georgia, serif" }}
-                    className="text-[2.4rem] leading-[1.05] font-normal tracking-tight text-balance text-white sm:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
+                  className="text-[2.4rem] leading-[1.05] font-normal tracking-tight text-balance text-white sm:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
                 >
                   {slide.title}{' '}
                   <span className="text-[#b8d0eb]">{slide.accent}</span>
@@ -204,7 +204,7 @@ export function HeroCarousel() {
         )
       })}
 
-      {/* Flechas laterales: ocultas en móvil (< 768px) y siempre visibles en md+ (sin .hidden por conflicto con el CSS del odontograma) */}
+      {/* Flechas laterales: ocultas en móvil (< 768px) y visibles en md+ */}
       <button
         type="button"
         onClick={prev}

@@ -1,11 +1,29 @@
 // =========================================================
-// BLOQUE 1: IMPORTS
+// BLOQUE 1: IMPORTS Y MAPEO DE ÍCONOS
 // =========================================================
 
 import { useState } from 'react' // Hook para recordar qué tarjeta está activa al tocar en móvil
-import { ArrowUpRight } from 'lucide-react' // Ícono discreto para el enlace directo a WhatsApp
+import {
+  ArrowUpRight,
+  Baby,
+  Bone,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+  Stethoscope,
+} from 'lucide-react' // Íconos limpios por especialidad (sin fotos)
 import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
 import { SERVICIOS, cn, whatsappUrl } from './siteData' // Lista de servicios, helper de clases y link de WhatsApp
+
+// Mapeo exacto por id de SERVICIOS en siteData.js
+const SERVICE_ICONS = {
+  implantologia: Bone,
+  ortodoncia: Smile,
+  estetica: Sparkles,
+  endodoncia: Stethoscope,
+  odontopediatria: Baby,
+  limpieza: ShieldCheck,
+}
 
 // =========================================================
 // BLOQUE 2: COMPONENTE DE SERVICIOS
@@ -32,7 +50,7 @@ export function ServicesSection() {
         <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {SERVICIOS.map((service) => {
             const isActive = activeId === service.id
-            const Icon = service.icon
+            const Icon = service.icon ?? SERVICE_ICONS[service.id] ?? Stethoscope
             const message = `Hola Grupo Dental Alba, me gustaría consultar por ${service.title}.`
 
             return (
@@ -47,11 +65,9 @@ export function ServicesSection() {
                 )}
               >
                 <div>
-                  {Icon ? (
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
-                      <Icon className="size-6" aria-hidden="true" />
-                    </div>
-                  ) : null}
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
+                    <Icon className="size-6" aria-hidden="true" />
+                  </div>
 
                   <h3 className="mt-5 text-lg font-bold tracking-tight text-slate-900">
                     {service.title}

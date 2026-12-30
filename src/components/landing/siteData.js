@@ -70,7 +70,7 @@ export const SERVICIOS = [
     id: 'limpieza',
     title: 'Limpieza y Cuidado Dental',
     description:
-      'Profilaxis ultrasónica, control de encías y prevención periódica para mantener tu salud bucal.',
+      'Control de encías y prevención periódica para mantener tu salud bucal.',
     image: '/servicios/limpieza.jpeg',
     alt: 'Limpieza dental ultrasónica con chorro de agua',
   },

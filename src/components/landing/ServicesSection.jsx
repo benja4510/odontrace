@@ -1,111 +1,83 @@
 // =========================================================
-// BLOQUE 1: IMPORTS Y CATÁLOGO DE SERVICIOS
+// BLOQUE 1: IMPORTS
 // =========================================================
 
-import {
-  Activity,
-  Baby,
-  ClipboardCheck,
-  Scan,
-  ShieldCheck,
-  Smile,
-  Sparkles,
-  Stethoscope,
-} from 'lucide-react' // Íconos limpios para cada especialidad sin depender de fotos
-import { SectionHeading } from './SectionHeading' // Encabezado reutilizable de sección
-
-const services = [
-  {
-    id: 'clinica',
-    title: 'Odontología general',
-    description: 'Diagnóstico integral, restauraciones estéticas, prevención y controles periódicos.',
-    icon: Stethoscope,
-  },
-  {
-    id: 'ortodoncia',
-    title: 'Ortodoncia y alineación',
-    description: 'Corrección de mordida y alineación dental para niños, jóvenes y adultos.',
-    icon: Smile,
-  },
-  {
-    id: 'estetica',
-    title: 'Estética dental',
-    description: 'Armonización de sonrisa, carillas y tratamientos conservadores a medida.',
-    icon: Sparkles,
-  },
-  {
-    id: 'endodoncia',
-    title: 'Endodoncia',
-    description: 'Tratamientos de conducto con enfoque conservador y control del dolor.',
-    icon: Activity,
-  },
-  {
-    id: 'odontopediatria',
-    title: 'Odontopediatría',
-    description: 'Atención paciente y preventiva para chicos en un entorno cuidado.',
-    icon: Baby,
-  },
-  {
-    id: 'diagnostico',
-    title: 'Diagnóstico por imágenes',
-    description: 'Apoyo radiográfico y evaluación clínica para planificar cada etapa.',
-    icon: Scan,
-  },
-  {
-    id: 'prevencion',
-    title: 'Higiene y prevención',
-    description: 'Limpieza profesional, profilaxis y educación para sostener la salud bucal.',
-    icon: ShieldCheck,
-  },
-  {
-    id: 'planes',
-    title: 'Presupuesto por escrito',
-    description: 'Planes de tratamiento claros y transparentes antes de iniciar cualquier práctica.',
-    icon: ClipboardCheck,
-  },
-]
+import { useState } from 'react' // Hook para recordar qué tarjeta está activa al tocar en móvil
+import { ArrowUpRight } from 'lucide-react' // Ícono discreto para el enlace directo a WhatsApp
+import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
+import { SERVICIOS, cn, whatsappUrl } from './siteData' // Lista de servicios, helper de clases y link de WhatsApp
 
 // =========================================================
 // BLOQUE 2: COMPONENTE DE SERVICIOS
 // =========================================================
 
-// Renderiza la grilla de especialidades con íconos en azul petróleo y sin fotografías.
+// Muestra la grilla de especialidades odontológicas con íconos (sin fotos) y enlace directo a WhatsApp.
 export function ServicesSection() {
+  const [activeId, setActiveId] = useState(null) // Servicio resaltado al tocar en móvil
+
+  // Alterna el resaltado de la tarjeta tocada en móvil; al tocar otra, la anterior se apaga.
+  function handleToggleService(id) {
+    setActiveId((current) => (current === id ? null : id))
+  }
+
   return (
-    <section id="servicios" className="scroll-mt-24 bg-slate-50/70 py-20 md:py-28">
+    <section id="servicios" className="scroll-mt-24 bg-slate-50 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
           title="Nuestros servicios"
           description="Todas las especialidades en un mismo lugar, con planes de tratamiento claros y presupuesto por escrito antes de empezar."
         />
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((service) => {
+        {/* Tarjetas de especialidades: interactivas al tocar en móvil (< md) y hover en escritorio */}
+        <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {SERVICIOS.map((service) => {
+            const isActive = activeId === service.id
             const Icon = service.icon
+            const message = `Hola Grupo Dental Alba, me gustaría consultar por ${service.title}.`
 
             return (
-              <article
+              <li
                 key={service.id}
-                className="landing-shadow-soft flex flex-col rounded-3xl border border-slate-200/90 bg-white p-6 transition-colors hover:border-[#1E3A5F]/35"
+                onClick={() => handleToggleService(service.id)}
+                className={cn(
+                  'landing-shadow-soft group flex cursor-pointer flex-col justify-between rounded-3xl border bg-white p-6 transition-all duration-300 hover:-translate-y-1 md:cursor-default',
+                  isActive
+                    ? 'border-[#1E3A5F]/40 shadow-xl md:border-slate-200 md:hover:border-[#1E3A5F]/30 md:hover:shadow-xl'
+                    : 'border-slate-200 hover:border-[#1E3A5F]/30 hover:shadow-xl',
+                )}
               >
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
-                  <Icon className="size-6" aria-hidden="true" />
+                <div>
+                  {Icon ? (
+                    <div className="flex size-12 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
+                      <Icon className="size-6" aria-hidden="true" />
+                    </div>
+                  ) : null}
+
+                  <h3 className="mt-5 text-lg font-bold tracking-tight text-slate-900">
+                    {service.title}
+                  </h3>
+
+                  {service.description ? (
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {service.description}
+                    </p>
+                  ) : null}
                 </div>
 
-                <h3
-                  style={{ fontFamily: "'Lora', Georgia, serif" }}
-                  className="mt-5 text-xl font-normal text-slate-900"
+                <a
+                  href={whatsappUrl(message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A5F] transition-colors hover:text-[#162C47]"
                 >
-                  {service.title}
-                </h3>
-
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                  {service.description}
-                </p>
-              </article>
+                  Consultar por WhatsApp
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+              </li>
             )
           })}
-        </div>
+        </ul>
       </div>
     </section>
   )

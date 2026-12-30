@@ -14,6 +14,8 @@ const slides = [
     accent: 'en cada detalle.', // Evita que "en" quede colgado al final de la primera línea
     image: '/sillonhero.jpeg', // Imagen panorámica del consultorio sin plásticos guardada en /public
     alt: 'Consultorio odontológico moderno de Grupo Dental Alba con sillón azul petróleo y equipamiento limpio',
+    // En móvil desplaza el encuadre para mostrar más el sillón hacia la derecha; en md+ conserva el centro.
+    imageClassName: 'object-[25%_center] md:object-center',
   },
   {
     id: 'estetica',
@@ -146,7 +148,7 @@ export function HeroCarousel() {
               active ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
             )}
           >
-            {/* Imagen de fondo a pantalla completa */}
+            {/* Imagen de fondo a pantalla completa; object-center queda como respaldo si slide.imageClassName no define X */}
             <img
               src={slide.image}
               alt={slide.alt}

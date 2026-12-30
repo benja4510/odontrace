@@ -74,11 +74,31 @@ export const SERVICIOS = [
     image: '/servicios/limpieza.jpeg',
     alt: 'Limpieza dental ultrasónica con chorro de agua',
   },
-];
-
+] // Listado de especialidades y servicios mostrados en la landing
 
 // =========================================================
-// BLOQUE 2: SEDES Y REDES SOCIALES
+// BLOQUE 2: GENERADORES DE ENLACES (WhatsApp y Google Maps)
+// =========================================================
+
+// Construye la URL de WhatsApp con un mensaje codificado correctamente.
+export function whatsappUrl(message = clinic.generalMessage) {
+  return `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(message)}`
+}
+
+// Construye la URL de WhatsApp personalizada para solicitar turno en una sede específica.
+export function locationWhatsappUrl(location) {
+  return `https://wa.me/${location.whatsappNumber}?text=${encodeURIComponent(
+    `Hola, quiero solicitar un turno en la ${location.name}.`,
+  )}`
+}
+
+// Construye la URL de búsqueda en Google Maps a partir de la dirección de la sede.
+export function locationMapsUrl(location) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address)}`
+}
+
+// =========================================================
+// BLOQUE 3: SEDES Y REDES SOCIALES
 // =========================================================
 
 export const locations = [
@@ -125,6 +145,11 @@ export const locations = [
 
 export const socialLinks = [
   {
+    id: 'whatsapp',
+    label: 'WhatsApp de Grupo Dental Alba',
+    href: whatsappUrl(),
+  },
+  {
     id: 'instagram',
     label: 'Instagram de Grupo Dental Alba',
     href: 'https://www.instagram.com/grupodentalalba',
@@ -134,25 +159,4 @@ export const socialLinks = [
     label: 'Facebook de Grupo Dental Alba',
     href: 'https://www.facebook.com/grupodentalalba',
   },
-] // Perfiles oficiales de redes sociales mostrados en el footer
-
-// =========================================================
-// BLOQUE 3: GENERADORES DE ENLACES (WhatsApp y Google Maps)
-// =========================================================
-
-// Construye la URL de WhatsApp con un mensaje codificado correctamente.
-export function whatsappUrl(message = clinic.generalMessage) {
-  return `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(message)}`
-}
-
-// Construye la URL de WhatsApp personalizada para solicitar turno en una sede específica.
-export function locationWhatsappUrl(location) {
-  return `https://wa.me/${location.whatsappNumber}?text=${encodeURIComponent(
-    `Hola, quiero pedir un turno en la ${location.name}.`,
-  )}`
-}
-
-// Construye la URL de búsqueda en Google Maps a partir de la dirección de la sede.
-export function locationMapsUrl(location) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address)}`
-}
+] // Canales y redes sociales mostrados en el pie de página

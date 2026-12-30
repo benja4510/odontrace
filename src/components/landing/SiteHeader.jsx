@@ -51,7 +51,7 @@ export function SiteHeader() {
               className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-sky-200"
             >
               <Phone className="size-3.5 text-sky-300" aria-hidden="true" />
-              0380 466-5350
+              (0380) 466-5350
             </a>
             <span className="inline-flex items-center gap-1.5 text-white/80 max-lg:sr-only">
               <Clock className="size-3.5 text-sky-300" aria-hidden="true" />

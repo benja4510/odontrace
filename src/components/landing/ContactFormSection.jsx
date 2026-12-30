@@ -17,6 +17,8 @@ const sedeOptions = [
 const fieldClass =
   'w-full rounded-2xl border border-slate-200 bg-white px-4 text-[15px] text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus-visible:border-[#1E3A5F] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/20 aria-invalid:border-red-600 aria-invalid:ring-red-600/15' // Estilo compartido de inputs y textarea
 
+const phoneAllowedRegex = /^[\d+\-\s()]+$/ // Permite solo números y separadores telefónicos habituales (sin letras)
+
 // =========================================================
 // BLOQUE 2: COMPONENTE DE FORMULARIO DE CONSULTA
 // =========================================================
@@ -25,23 +27,33 @@ const fieldClass =
 export function ContactFormSection() {
   const [name, setName] = useState('') // Nombre y apellido del paciente
   const [phone, setPhone] = useState('') // Teléfono o WhatsApp de contacto
-  const [sede, setSede] = useState(sedeOptions[2]) // Sede preferida seleccionada
+  const [sede, setSede] = useState(sedeOptions[2]) // Sede preferida seleccionada (por defecto: Indistinto)
   const [consulta, setConsulta] = useState('') // Texto de la consulta
   const [errors, setErrors] = useState({}) // Errores de validación por campo
-  const [sentUrl, setSentUrl] = useState(null) // URL generada para mostrar el aviso de respaldo
+  const [sentUrl, setSentUrl] = useState(null) // URL generada para mostrar el enlace de respaldo
 
-  // Valida los campos obligatorios y abre WhatsApp con el mensaje estructurado.
+  // Valida los campos obligatorios, verifica el formato del teléfono y abre WhatsApp con el mensaje.
   const handleSubmit = (event) => {
-    event.preventDefault()
+    event.preventDefault() // Evita que el navegador recargue la página
     const form = event.currentTarget
+
+    const trimmedPhone = phone.trim() // Teléfono sin espacios al inicio o al final
+    const phoneDigits = trimmedPhone.replace(/\D/g, '') // Extrae solo los dígitos para controlar la longitud mínima
 
     const nextErrors = {}
     if (!name.trim()) nextErrors.name = 'Ingresá tu nombre y apellido.'
-    if (!phone.trim()) nextErrors.phone = 'Ingresá un teléfono o WhatsApp de contacto.'
+
+    if (!trimmedPhone) {
+      nextErrors.phone = 'Ingresá un teléfono o WhatsApp de contacto.'
+    } else if (!phoneAllowedRegex.test(trimmedPhone) || phoneDigits.length < 8) {
+      nextErrors.phone = 'Ingresá un número de teléfono válido (sin letras).'
+    }
+
     if (!consulta.trim()) nextErrors.consulta = 'Contanos brevemente en qué podemos ayudarte.'
 
     setErrors(nextErrors)
 
+    // Si hay algún error, limpia el aviso de envío y enfoca el primer campo inválido
     const firstInvalid = Object.keys(nextErrors)[0]
     if (firstInvalid) {
       setSentUrl(null)
@@ -50,13 +62,15 @@ export function ContactFormSection() {
       return
     }
 
+    // Arma el mensaje estructurado para recepción
     const message = [
       `Hola ${clinic.name}, soy ${name.trim()}.`,
       `Sede preferida: ${sede}.`,
-      `Teléfono: ${phone.trim()}.`,
+      `Teléfono: ${trimmedPhone}.`,
       `Consulta: ${consulta.trim()}`,
     ].join('\n')
 
+    // Genera la URL de WhatsApp y la abre en una pestaña nueva
     const url = whatsappUrl(message)
     window.open(url, '_blank', 'noopener,noreferrer')
     setSentUrl(url)
@@ -70,6 +84,7 @@ export function ContactFormSection() {
     <section id="consulta" className="scroll-mt-24 bg-white py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-14">
+          {/* Columna izquierda: título y bajada */}
           <div>
             <SectionHeading
               title="Envianos tu consulta"
@@ -77,6 +92,7 @@ export function ContactFormSection() {
             />
           </div>
 
+          {/* Columna derecha: formulario */}
           <form
             noValidate
             onSubmit={handleSubmit}
@@ -123,6 +139,7 @@ export function ContactFormSection() {
                   id="consulta-telefono"
                   name="phone"
                   type="tel"
+                  inputMode="tel"
                   required
                   autoComplete="tel"
                   value={phone}
@@ -191,6 +208,7 @@ export function ContactFormSection() {
                 ) : null}
               </div>
 
+              {/* Botón de envío */}
               <LandingButton
                 type="submit"
                 className="landing-shadow-soft h-12 w-full rounded-full text-[15px] font-semibold"
@@ -199,6 +217,12 @@ export function ContactFormSection() {
                 Enviar consulta por WhatsApp
               </LandingButton>
 
+              {/* Aviso breve de uso de datos */}
+              <p className="text-center text-xs leading-relaxed text-slate-500">
+                Usamos tus datos únicamente para responder tu consulta y coordinar turnos con recepción.
+              </p>
+
+              {/* Aviso de respaldo si el navegador bloquea la pestaña nueva */}
               {sentUrl ? (
                 <p
                   role="status"

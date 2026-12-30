@@ -107,7 +107,7 @@ export const locations = [
     name: 'Sede Bazán y Bustos',
     address: 'Abel Bazán y Bustos 155, La Rioja',
     hours: ['Lun a Vie · 8:00 a 21:30'],
-    phone: '0380 466-5350',
+    phone: '(0380) 466-5350',
     phoneHref: 'tel:+543804665350',
     whatsappNumber: '5493804665350',
     photos: [
@@ -126,7 +126,7 @@ export const locations = [
     name: 'Sede Av. Ángel Vicente Peñaloza',
     address: 'Av. Ángel Vicente Peñaloza 463, La Rioja',
     hours: ['Lun a Vie · 9:00 a 13:00 y 16:00 a 21:00'],
-    phone: '0380 466-5350',
+    phone: '(0380) 466-5350',
     phoneHref: 'tel:+543804665350',
     whatsappNumber: '5493804665350',
     photos: [

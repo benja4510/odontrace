@@ -113,8 +113,8 @@ export function SiteHeader() {
 
       {/* Barra principal de navegación */}
       <div className="mx-auto grid h-20 w-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-6 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-8 xl:px-12">
-        {/* Izquierda: Logo un poco más a la derecha sin colapsar el centro */}
-        <div className="flex items-center justify-self-start lg:pl-8 xl:pl-14">
+        {/* Izquierda: Logo corrido un poco más a la derecha */}
+        <div className="flex items-center justify-self-start lg:pl-16 xl:pl-24">
           <Logo tagline={false} className="shrink-0" />
         </div>
 

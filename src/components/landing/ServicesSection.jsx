@@ -9,7 +9,7 @@ import {
   ToothbrushSparkles,
   Smile,
   Sparkles,
-  Stethoscope,
+  Syringe,
   Drill,
 } from 'lucide-react'
 import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
@@ -20,7 +20,7 @@ const SERVICE_ICONS = {
   implantologia: Drill,
   ortodoncia: Smile,
   estetica: Sparkles,
-  endodoncia: Stethoscope,
+  endodoncia: Syringe,
   odontopediatria: Baby,
   limpieza: ToothbrushSparkles,
 }

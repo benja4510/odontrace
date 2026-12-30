@@ -3,7 +3,7 @@
 // =========================================================
 
 import { useEffect, useRef, useState } from 'react' // Hooks de estado, referencia y ciclo de vida
-import { Bot, Send, X } from 'lucide-react' // Íconos del widget y botones de acción
+import { BotMessageSquare, Send, X } from 'lucide-react' // Íconos del widget y botones de acción
 
 // Mensaje inicial del asistente sin emojis, alineado al tono de Grupo Dental Alba
 const INITIAL_MESSAGE = {

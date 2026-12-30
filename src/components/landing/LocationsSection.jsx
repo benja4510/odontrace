@@ -2,7 +2,7 @@
 // BLOQUE 1: IMPORTS
 // =========================================================
 
-import { Building2, Clock, MapPin, MessageCircle, Phone } from 'lucide-react' // Íconos de sede, horario, mapa y teléfono
+import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react' // Íconos de sede, horario, mapa y teléfono
 import { LocationMap } from './LocationMap' // Mapa compacto con modal ampliable
 import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
 import { LandingButton } from './LandingButton' // Botones estilizados
@@ -58,9 +58,6 @@ function LocationBlock({ location, reversed, divided }) {
           {/* Datos de contacto, dirección, horarios y botones */}
           <div>
             <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#1E3A5F]">
-                <Building2 className="size-6" strokeWidth={1.75} aria-hidden="true" />
-              </span>
               <h3 className="font-landing-display text-3xl leading-tight font-semibold tracking-tight text-balance text-slate-900 sm:text-4xl">
                 {location.name}
               </h3>

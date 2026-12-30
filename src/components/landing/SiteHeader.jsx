@@ -112,9 +112,9 @@ export function SiteHeader() {
       </div>
 
       {/* Barra principal de navegación */}
-      <div className="mx-auto grid h-20 w-full max-w-[1440px] grid-cols-[1fr_auto] items-center gap-6 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-10 xl:px-12">
-        {/* Izquierda: Logo corrido hacia los links (mismo respiro que la derecha) */}
-        <div className="flex items-center justify-self-start lg:justify-self-end lg:pr-2">
+      <div className="mx-auto grid h-20 w-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-6 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-8 xl:px-12">
+        {/* Izquierda: Logo un poco más a la derecha sin colapsar el centro */}
+        <div className="flex items-center justify-self-start lg:pl-8 xl:pl-14">
           <Logo tagline={false} className="shrink-0" />
         </div>
 
@@ -138,7 +138,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Derecha: Botones de acción en escritorio (>= 1024px) y menú hamburguesa en móvil */}
-        <div className="flex shrink-0 items-center justify-self-end lg:justify-self-start lg:pl-2">
+        <div className="flex shrink-0 items-center justify-self-end">
           <div className="landing-header-desktop shrink-0 items-center gap-2 xl:gap-2.5">
             <LandingButton
               to="/login"

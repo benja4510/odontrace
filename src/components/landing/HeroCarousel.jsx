@@ -11,14 +11,14 @@ const slides = [
   {
     id: 'precision',
     title: 'Odontología de precisión',
-    accent: 'en cada detalle.',
+    accent: 'en cada detalle.', // Evita que "en" quede colgado al final de la primera línea
     image: '/fotobanner.jpeg',
     alt: 'Profesional odontológico examinando la dentadura de una paciente con espejo e instrumental de precisión',
   },
   {
     id: 'estetica',
     title: 'Estética dental y ortodoncia',
-    accent: 'personalizada.',
+    accent: 'a tu medida.', // Reemplaza "personalizada." para abarcar ambos servicios
     image: '/fotobanner2.jpeg',
     alt: 'Ortodoncista ajustando brackets en los dientes de una paciente',
     imageClassName: 'saturate-75',

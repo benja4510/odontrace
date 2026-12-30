@@ -25,6 +25,8 @@ export const navLinks = [
   { label: 'Contacto', href: '#consulta' },
 ] // Enlaces principales de navegación en el header y el footer
 
+
+//DATOS DE LOS SERVICIOS Y ESPECIALIDADES ODONTOLÓGICAS 
 export const SERVICIOS = [
   {
     id: 'implantologia',

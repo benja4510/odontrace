@@ -18,6 +18,14 @@ const slides = [
     imageClassName: 'object-[15%_center] md:object-center',
   },
   {
+    id: 'fachada',
+    title: 'Te esperamos',
+    accent: 'para cuidar tu sonrisa.',
+    image: '/fachada-alba.jpeg',
+    alt: 'Fachada de Grupo Dental Alba con cartel metálico, ingreso vidriado y macetas',
+    imageClassName: 'object-[65%_center] md:object-center',
+  },
+  {
     id: 'estetica',
     title: 'Estética dental y ortodoncia',
     accent: 'a tu medida.', // Reemplaza "personalizada." para abarcar ambos servicios

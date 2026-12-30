@@ -101,14 +101,14 @@ export function ContactFormSection() {
             </div>
           </div>
 
-          {/* Columna derecha: formulario */}
+          {/* Columna derecha: formulario estirado al mismo alto sin hueco blanco inferior */}
           <form
             noValidate
             onSubmit={handleSubmit}
             aria-label="Formulario de consulta"
-            className="landing-shadow-soft rounded-3xl border border-slate-200 bg-white p-6 md:p-8"
+            className="landing-shadow-soft rounded-3xl border border-slate-200 bg-white p-6 md:p-8 lg:flex lg:h-full lg:flex-col"
           >
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-1 flex-col gap-5">
               {/* Campo: Nombre y apellido */}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="consulta-nombre" className="text-sm font-medium text-slate-900">
@@ -191,7 +191,7 @@ export function ContactFormSection() {
               </div>
 
               {/* Campo: Consulta */}
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-1 flex-col gap-1.5">
                 <label htmlFor="consulta-mensaje" className="text-sm font-medium text-slate-900">
                   Consulta{' '}
                   <span className="text-[#1E3A5F]" aria-hidden="true">
@@ -208,7 +208,7 @@ export function ContactFormSection() {
                   onChange={(event) => setConsulta(event.target.value)}
                   aria-invalid={Boolean(errors.consulta)}
                   aria-describedby={errors.consulta ? 'consulta-mensaje-error' : undefined}
-                  className={cn(fieldClass, 'min-h-32 resize-y py-3 leading-relaxed')}
+                  className={cn(fieldClass, 'min-h-32 flex-1 resize-y py-3 leading-relaxed')}
                 />
                 {errors.consulta ? (
                   <p id="consulta-mensaje-error" role="alert" className="text-sm text-red-600">

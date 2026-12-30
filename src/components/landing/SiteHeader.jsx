@@ -112,9 +112,9 @@ export function SiteHeader() {
       </div>
 
       {/* Barra principal de navegación */}
-      <div className="mx-auto grid h-20 w-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-6 sm:px-8 lg:grid-cols-[1fr_auto_1fr] xl:px-14">
-        {/* Izquierda: Logo principal sin subtítulo */}
-        <div className="flex items-center justify-self-start">
+      <div className="mx-auto grid h-20 w-full max-w-[1440px] grid-cols-[1fr_auto] items-center gap-6 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-10 xl:px-12">
+        {/* Izquierda: Logo corrido hacia los links (mismo respiro que la derecha) */}
+        <div className="flex items-center justify-self-start lg:justify-self-end lg:pr-2">
           <Logo tagline={false} className="shrink-0" />
         </div>
 
@@ -128,7 +128,7 @@ export function SiteHeader() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="relative whitespace-nowrap text-sm font-medium text-slate-700 transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-[#1E3A5F] after:transition-all after:duration-300 hover:text-[#162C47] hover:after:w-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40"
+                  className="relative text-sm font-medium whitespace-nowrap text-slate-700 transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-[#1E3A5F] after:transition-all after:duration-300 hover:text-[#162C47] hover:after:w-full focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40 focus-visible:outline-none"
                 >
                   {link.label}
                 </a>
@@ -138,7 +138,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Derecha: Botones de acción en escritorio (>= 1024px) y menú hamburguesa en móvil */}
-        <div className="flex shrink-0 items-center justify-self-end">
+        <div className="flex shrink-0 items-center justify-self-end lg:justify-self-start lg:pl-2">
           <div className="landing-header-desktop shrink-0 items-center gap-2 xl:gap-2.5">
             <LandingButton
               to="/login"
@@ -164,7 +164,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="menu-movil"
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-            className="landing-shadow-soft flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 transition-colors hover:border-[#1E3A5F]/30 hover:text-[#1E3A5F] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40 lg:hidden"
+            className="landing-shadow-soft flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 transition-colors hover:border-[#1E3A5F]/30 hover:text-[#1E3A5F] focus-visible:ring-3 focus-visible:ring-[#1E3A5F]/40 focus-visible:outline-none lg:hidden"
           >
             {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
           </button>

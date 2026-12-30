@@ -138,17 +138,12 @@ export default function LoginPage() {
         {/* Panel izquierdo (contenido) */}
         <div className="relative z-10 flex flex-col justify-between bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:bg-none md:pr-20">
           {/* Encabezado de marca */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center">
             <img
-              src="/logoGDA.svg"
+              src="/logoGDA-full.svg"
               alt="Grupo Dental Alba"
-              width={32}
-              height={32}
-              className="h-8 w-8 object-contain brightness-0 invert"
+              className="h-9 w-auto object-contain brightness-0 invert sm:h-10"
             />
-            <span className="text-base font-semibold tracking-tight text-white">
-              Grupo Dental Alba
-            </span>
           </div>
 
           {/* Texto principal */}

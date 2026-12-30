@@ -6,23 +6,23 @@ import { useState } from 'react' // Hook para recordar qué tarjeta está activa
 import {
   ArrowUpRight,
   Baby,
-  Bone,
-  ShieldCheck,
+  Brush,
   Smile,
   Sparkles,
   Stethoscope,
-} from 'lucide-react' // Íconos limpios por especialidad (sin fotos)
+  Wrench,
+} from 'lucide-react'
 import { SectionHeading } from './SectionHeading' // Encabezado reutilizable
 import { SERVICIOS, cn, whatsappUrl } from './siteData' // Lista de servicios, helper de clases y link de WhatsApp
 
 // Mapeo exacto por id de SERVICIOS en siteData.js
 const SERVICE_ICONS = {
-  implantologia: Bone,
+  implantologia: Wrench,
   ortodoncia: Smile,
   estetica: Sparkles,
   endodoncia: Stethoscope,
   odontopediatria: Baby,
-  limpieza: ShieldCheck,
+  limpieza: Brush,
 }
 
 // =========================================================

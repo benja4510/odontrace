@@ -207,7 +207,7 @@ export default function ChatWidget() {
           <X className="size-6" />
         ) : (
           <>
-            <Bot className="size-6 shrink-0" />
+            <BotMessageSquare className="size-6 shrink-0" />
             <span className="text-sm font-medium whitespace-nowrap">
               Asistente virtual
             </span>

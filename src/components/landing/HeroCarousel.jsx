@@ -14,8 +14,8 @@ const slides = [
     accent: 'en cada detalle.', // Evita que "en" quede colgado al final de la primera línea
     image: '/sillonhero.jpeg', // Imagen panorámica del consultorio sin plásticos guardada en /public
     alt: 'Consultorio odontológico moderno de Grupo Dental Alba con sillón azul petróleo y equipamiento limpio',
-    // En móvil desplaza el encuadre para mostrar más el sillón hacia la derecha; en md+ conserva el centro.
-    imageClassName: 'object-[25%_center] md:object-center',
+    // En móvil desplaza el foco para mostrar más el sillón hacia la derecha; en md+ vuelve al centro.
+    imageClassName: 'object-[15%_center] md:object-center',
   },
   {
     id: 'estetica',
@@ -23,7 +23,7 @@ const slides = [
     accent: 'a tu medida.', // Reemplaza "personalizada." para abarcar ambos servicios
     image: '/fotobanner2.jpeg',
     alt: 'Ortodoncista ajustando brackets en los dientes de una paciente',
-    imageClassName: 'saturate-75',
+    imageClassName: 'object-center saturate-75',
   },
 ] // Diapositivas principales usando imágenes reales ubicadas en /public
 
@@ -148,13 +148,13 @@ export function HeroCarousel() {
               active ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
             )}
           >
-            {/* Imagen de fondo a pantalla completa; object-center queda como respaldo si slide.imageClassName no define X */}
+            {/* Imagen de fondo a pantalla completa */}
             <img
               src={slide.image}
               alt={slide.alt}
               loading={slideIndex === 0 ? 'eager' : 'lazy'}
               className={cn(
-                'absolute inset-0 h-full w-full object-cover object-center',
+                'absolute inset-0 h-full w-full object-cover',
                 slide.imageClassName,
               )}
             />

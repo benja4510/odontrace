@@ -112,16 +112,18 @@ export function SiteHeader() {
       </div>
 
       {/* Barra principal de navegación */}
-      <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-10 px-8 xl:px-14">
+      <div className="mx-auto grid h-20 w-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-6 sm:px-8 lg:grid-cols-[1fr_auto_1fr] xl:px-14">
         {/* Izquierda: Logo principal sin subtítulo */}
-        <Logo tagline={false} className="shrink-0 justify-self-start" />
+        <div className="flex items-center justify-self-start">
+          <Logo tagline={false} className="shrink-0" />
+        </div>
 
         {/* Centro: Navegación principal centrada (sin usar .hidden por conflicto con el CSS del odontograma) */}
         <nav
           aria-label="Navegación principal"
           className="landing-header-desktop justify-self-center"
         >
-          <ul className="flex items-center gap-8 xl:gap-12">
+          <ul className="flex items-center gap-7 xl:gap-10">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a

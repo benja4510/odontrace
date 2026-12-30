@@ -30,10 +30,11 @@ export function Logo({
         src="/logoGDA-full.svg"
         alt="Grupo Dental Alba"
         className={cn(
-          'h-8 w-auto shrink-0 object-contain sm:h-9',
+          'h-11 w-auto shrink-0 object-contain sm:h-12',
           light && 'brightness-0 invert',
         )}
       />
+      
       {label || tagline ? (
         <span className="flex flex-col">
           {label ? (

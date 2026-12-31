@@ -40,6 +40,18 @@ export default function LandingPage() {
         <section id="inicio" className="relative scroll-mt-24 bg-slate-950 pt-20">
           <HeroCarousel />
         </section>
+        
+        <div className="banner">
+          <div className="banner-pista">
+            {[0, 1].map((grupo) => (
+              <ul key={grupo} aria-hidden={grupo === 1}>
+                <li>Desde 2002</li>
+                <li>Dos sedes en La Rioja</li>
+                <li>OSDE · OSUNLaR · APOS · PAMI</li>
+              </ul>
+            ))}
+          </div>
+        </div>
 
         <Reveal>
           <ServicesSection />

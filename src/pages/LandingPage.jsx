@@ -49,20 +49,19 @@ export default function LandingPage() {
             {[0, 1].map((grupo) => (
               <ul key={grupo} aria-hidden={grupo === 1}>
                 <li>
-                  Acompañando la salud bucal de las familias riojanas desde 2002
+                  Cuidando la salud bucal en La Rioja desde 2002
                 </li>
                 <li>
-                  Dos sedes en La Rioja para que elijas la que te quede más
-                  cómoda
+                  Dos sedes para tu comodidad
                 </li>
                 <li>
-                  Atendemos OSDE, OSUNLaR, APOS, PAMI y pacientes particulares
+                  OSDE, OSUNLaR, APOS, PAMI y particulares
                 </li>
                 <li>Profesionales matriculados en cada especialidad</li>
                 <li>
-                  Implantología, ortodoncia, estética dental y odontopediatría
+                  Todas las especialidades odontológicas 
                 </li>
-                <li>Pedí tu turno por WhatsApp y coordinamos día y horario</li>
+                <li>Turnos rápidos por WhatsApp</li>
               </ul>
             ))}
           </div>

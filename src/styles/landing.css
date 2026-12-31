@@ -89,9 +89,34 @@
 
 /* banner deslizante abajo del hero */
 .banner { overflow: hidden; background: #1f3a5f; color: #fff; }
-.banner-pista { display: flex; width: max-content; animation: deslizar 30s linear infinite; }
-.banner ul { display: flex; justify-content: space-around; min-width: 100vw; margin: 0; padding: 14px 0; list-style: none; }
-.banner li { padding: 0 32px; white-space: nowrap; }
+.banner-pista { 
+  display: flex; 
+  width: max-content; 
+  /* Subí de 30s a 45s o 55s para que sea más lento */
+  animation: deslizar 48s linear infinite; 
+}
+
+.banner ul { 
+  display: flex; 
+  align-items: center; /* Alinea verticalmente el texto con los puntos */
+  min-width: 100vw; 
+  margin: 0; 
+  padding: 14px 0; 
+  list-style: none; 
+}
+
+.banner li { 
+  display: flex;
+  align-items: center;
+  white-space: nowrap; 
+}
+
+/* Agrega el punto separador después de cada ítem */
+.banner li::after {
+  content: "•"; /* También podés usar "·" o "✦" */
+  margin: 0 28px; /* Controla el espacio a los lados del punto */
+  opacity: 0.6; /* Hace el punto un poco más sutil que el texto */
+}
 .banner:hover .banner-pista { animation-play-state: paused; }
 
 @keyframes deslizar { to { transform: translateX(-50%); } }

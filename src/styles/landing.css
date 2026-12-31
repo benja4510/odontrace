@@ -86,3 +86,16 @@
     display: flex;
   }
 }
+
+/* banner deslizante abajo del hero */
+.banner { overflow: hidden; background: #1f3a5f; color: #fff; }
+.banner-pista { display: flex; width: max-content; animation: deslizar 30s linear infinite; }
+.banner ul { display: flex; justify-content: space-around; min-width: 100vw; margin: 0; padding: 14px 0; list-style: none; }
+.banner li { padding: 0 32px; white-space: nowrap; }
+.banner:hover .banner-pista { animation-play-state: paused; }
+
+@keyframes deslizar { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-pista { animation: none; }
+}

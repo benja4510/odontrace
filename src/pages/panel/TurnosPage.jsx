@@ -388,7 +388,7 @@ export default function TurnosPage() {
 
   return (
     <div className="space-y-6">
-      {/* Encabezado con título, subtítulo, contador y botones principales */}
+      {/* Encabezado con título, subtítulo, chip de sede activa, contador y botones principales */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -400,6 +400,12 @@ export default function TurnosPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+            {sucursalFilter
+              ? `Filtro de sede activo · Sede activa en header: ${sede}`
+              : `Mostrando ambas sedes · Sede activa en header: ${sede}`}
+          </div>
+
           <div className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {loading
               ? 'Cargando...'

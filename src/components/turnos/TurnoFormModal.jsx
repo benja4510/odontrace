@@ -9,7 +9,8 @@ import { formatARS, formatDuration, formatSupabaseError } from '../catalogos/uti
 import { getFieldInputClass } from '../../utils/validaciones' // Helper para aplicar borde rojo cuando hay error
 import {
   SELECT_TURNOS, // Consulta relacional usada en INSERT y UPDATE
-  TURNOS_ESTADOS, // Lista de estados permitidos del turno
+  TURNOS_ESTADOS, // Lista de estados permitidos del turno ({ value, label })
+  normalizeEstadoTurno, // Normaliza estados a minúsculas para comparar y guardar
   toDateTimeLocalValue, // Convierte timestamptz ISO/UTC a hora local para datetime-local
 } from './constants'
 
@@ -55,7 +56,7 @@ function buildInitialForm(turno, defaultSucursalId) {
       odontologo_id: '',
       tratamiento_id: '',
       fecha_hora: '',
-      estado: 'Pendiente',
+      estado: 'pendiente',
       observaciones: '',
     }
   }
@@ -66,7 +67,7 @@ function buildInitialForm(turno, defaultSucursalId) {
     odontologo_id: turno.odontologo_id != null ? String(turno.odontologo_id) : '',
     tratamiento_id: turno.tratamiento_id != null ? String(turno.tratamiento_id) : '',
     fecha_hora: toDateTimeLocalValue(turno.fecha_hora),
-    estado: turno.estado || 'Pendiente',
+    estado: normalizeEstadoTurno(turno.estado),
     observaciones: turno.observaciones ?? '',
   }
 }
@@ -183,7 +184,7 @@ function TurnoFormContent({
       odontologo_id: Number(form.odontologo_id),
       tratamiento_id: Number(form.tratamiento_id),
       fecha_hora: fechaHoraISO,
-      estado: form.estado || 'Pendiente',
+      estado: normalizeEstadoTurno(form.estado),
       observaciones: form.observaciones.trim() || null,
     }
 
@@ -430,13 +431,13 @@ function TurnoFormContent({
           </label>
           <select
             id="turno-estado"
-            value={form.estado}
+            value={normalizeEstadoTurno(form.estado)}
             onChange={(e) => handleFieldChange('estado', e.target.value)}
             className={`${INPUT_CLASS} cursor-pointer`}
           >
             {TURNOS_ESTADOS.map((estado) => (
-              <option key={estado} value={estado}>
-                {estado}
+              <option key={estado.value} value={estado.value}>
+                {estado.label}
               </option>
             ))}
           </select>

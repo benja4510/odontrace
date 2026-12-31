@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react"; // Hooks para carga inicial, filtros y estado de UI
 import {
+  Ban, // Ícono del botón Anular pago
   Clock, // Ícono de la tarjeta Pendiente de cobro
   Loader2, // Indicador giratorio mientras se consultan datos
   Pencil, // Ícono del botón Editar
@@ -11,7 +12,6 @@ import {
   Receipt, // Ícono de estado vacío y movimientos
   RefreshCw, // Ícono del botón Actualizar
   Search, // Ícono del buscador
-  Trash2, // Ícono del botón Eliminar
   Wallet, // Ícono de la tarjeta Total cobrado
 } from "lucide-react";
 import { supabase } from "../../supabaseClient"; // Cliente de Supabase conectado al proyecto
@@ -20,7 +20,7 @@ import PagoFormModal, {
   ESTADOS_PAGO,
   METODOS_PAGO,
 } from "../../components/facturacion/PagoFormModal"; // Modal y catálogos de estados/métodos de pago
-import CatalogoConfirmModal from "../../components/catalogos/CatalogoConfirmModal"; // Modal de confirmación de borrado
+import CatalogoConfirmModal from "../../components/catalogos/CatalogoConfirmModal"; // Modal de confirmación de anulación
 import ErrorAlert from "../../components/catalogos/ErrorAlert"; // Banner de errores de Supabase
 import {
   formatARS,
@@ -125,15 +125,14 @@ export default function FacturacionPage() {
   const [editingPago, setEditingPago] = useState(null); // Pago seleccionado para editar (null si es nuevo)
   const [modalKey, setModalKey] = useState(0); // Fuerza reinicio limpio del formulario al abrir el modal
 
-  const [deletingPago, setDeletingPago] = useState(null); // Pago seleccionado para confirmar eliminación
-  const [deleting, setDeleting] = useState(false); // Bloquea botones mientras se elimina en Supabase
-  const [deleteError, setDeleteError] = useState(""); // Error específico dentro del modal de confirmación
+  const [anulandoPago, setAnulandoPago] = useState(null); // Pago seleccionado para confirmar anulación
+  const [anulando, setAnulando] = useState(false); // Bloquea botones mientras se anula en Supabase
+  const [anularError, setAnularError] = useState(""); // Error específico dentro del modal de confirmación
 
   // Carga pagos, pacientes, turnos y sucursales al montar o al presionar Actualizar.
   useEffect(() => {
     let active = true;
 
-    // Consulta en paralelo todas las tablas necesarias para el módulo de Facturación.
     async function loadData() {
       setLoading(true);
       setError("");
@@ -269,38 +268,33 @@ export default function FacturacionPage() {
   const hayFiltrosActivos =
     Boolean(search.trim()) ||
     filtroEstado !== "Todos" ||
-    filtroMetodo !== "Todos"; // Permite mostrar botón de limpiar filtros
+    filtroMetodo !== "Todos";
 
   // =========================================================
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
   // =========================================================
 
-  // Fuerza una nueva consulta de pagos y catálogos en Supabase.
   function handleRefresh() {
     setReloadTick((prev) => prev + 1);
   }
 
-  // Abre el modal vacío para registrar un nuevo pago preseleccionando la sede activa.
   function handleOpenCreate() {
     setEditingPago(null);
     setModalKey((prev) => prev + 1);
     setModalOpen(true);
   }
 
-  // Abre el modal precargado para editar un pago existente.
   function handleOpenEdit(pago) {
     setEditingPago(pago);
     setModalKey((prev) => prev + 1);
     setModalOpen(true);
   }
 
-  // Cierra el modal de alta/edición.
   function handleCloseModal() {
     setModalOpen(false);
     setEditingPago(null);
   }
 
-  // Actualiza la lista local inmediatamente después de insertar o editar un pago.
   function handleSaved(savedPago, wasEditing) {
     setPagos((prev) => {
       const next = wasEditing
@@ -319,44 +313,45 @@ export default function FacturacionPage() {
     setEditingPago(null);
   }
 
-  // Abre la confirmación de borrado para el pago elegido.
-  function handleAskDelete(pago) {
-    setDeleteError("");
-    setDeletingPago(pago);
+  function handleAskAnular(pago) {
+    setAnularError("");
+    setAnulandoPago(pago);
   }
 
-  // Elimina el pago en Supabase encadenando .select('id') para confirmar el permiso RLS.
-  async function handleConfirmDelete() {
-    if (!deletingPago) return;
+  // Anulación lógica: marca el pago como 'anulado' en Supabase conservando el registro.
+  async function handleConfirmAnular() {
+    if (!anulandoPago) return;
 
-    setDeleting(true);
-    setDeleteError("");
+    setAnulando(true);
+    setAnularError("");
 
     const { data, error: supabaseError } = await supabase
       .from("pagos")
-      .delete()
-      .eq("id", deletingPago.id)
-      .select("id");
+      .update({ estado: "anulado" })
+      .eq("id", anulandoPago.id)
+      .select(PAGOS_SELECT);
 
-    setDeleting(false);
+    setAnulando(false);
 
     if (supabaseError) {
-      setDeleteError(formatSupabaseError(supabaseError));
+      setAnularError(formatSupabaseError(supabaseError));
       return;
     }
 
     if (!data || data.length === 0) {
-      setDeleteError(
-        "No se pudo eliminar el pago. Verificá los permisos de Supabase (RLS).",
+      setAnularError(
+        "No se pudo anular el pago. Verificá los permisos de Supabase (RLS).",
       );
       return;
     }
 
-    setPagos((prev) => prev.filter((item) => item.id !== deletingPago.id));
-    setDeletingPago(null);
+    const updated = data[0];
+    setPagos((prev) =>
+      prev.map((item) => (item.id === updated.id ? updated : item)),
+    );
+    setAnulandoPago(null);
   }
 
-  // Restablece los filtros de búsqueda, estado y método de pago.
   function handleClearFilters() {
     setSearch("");
     setFiltroEstado("Todos");
@@ -565,6 +560,7 @@ export default function FacturacionPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {pagosVisibles.map((pago) => {
                   const estadoNorm = normalizeText(pago.estado);
+                  const esAnulado = estadoNorm === "anulado";
                   const badgeClass =
                     ESTADO_BADGE_CLASS[estadoNorm] ||
                     "bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300";
@@ -619,15 +615,17 @@ export default function FacturacionPage() {
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleAskDelete(pago)}
-                            title="Eliminar pago"
-                            aria-label={`Eliminar pago de ${getPacienteNombre(pago)}`}
-                            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          {!esAnulado && (
+                            <button
+                              type="button"
+                              onClick={() => handleAskAnular(pago)}
+                              title="Anular pago"
+                              aria-label={`Anular pago de ${getPacienteNombre(pago)}`}
+                              className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-400"
+                            >
+                              <Ban className="h-4 w-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -654,25 +652,25 @@ export default function FacturacionPage() {
         />
       )}
 
-      {/* Modal de confirmación para eliminar un pago */}
+      {/* Modal de confirmación para anular un pago */}
       <CatalogoConfirmModal
-        open={Boolean(deletingPago)}
-        title="Eliminar pago"
+        open={Boolean(anulandoPago)}
+        title="Anular pago"
         description={
-          deletingPago
-            ? `¿Seguro que querés eliminar el pago de ${formatARS(deletingPago.monto)} de ${getPacienteNombre(deletingPago)}? Esta acción no se puede deshacer.`
+          anulandoPago
+            ? `¿Seguro que querés anular el pago de ${formatARS(anulandoPago.monto)} de ${getPacienteNombre(anulandoPago)}? El movimiento quedará registrado como anulado en caja.`
             : ""
         }
-        confirmLabel="Eliminar"
-        loading={deleting}
-        error={deleteError}
+        confirmLabel="Anular pago"
+        loading={anulando}
+        error={anularError}
         onClose={() => {
-          if (!deleting) {
-            setDeletingPago(null);
-            setDeleteError("");
+          if (!anulando) {
+            setAnulandoPago(null);
+            setAnularError("");
           }
         }}
-        onConfirm={handleConfirmDelete}
+        onConfirm={handleConfirmAnular}
       />
     </div>
   );

@@ -3,11 +3,10 @@
 // =========================================================
 
 import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y optimización
-import { Loader2, Pencil, Power, Stethoscope, Trash2 } from 'lucide-react' // Íconos de la interfaz
+import { Loader2, Pencil, Power, Stethoscope } from 'lucide-react' // Íconos de la interfaz
 import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
 import CatalogoToolbar from './CatalogoToolbar' // Molde: barra con buscador, Actualizar y "+ Nuevo"
 import CatalogoModal from './CatalogoModal' // Molde: ventana emergente con formulario
-import CatalogoConfirmModal from './CatalogoConfirmModal' // Molde: cartel rojo para confirmar eliminación
 import EstadoBadge from './EstadoBadge' // Molde: etiqueta visual Activo / Inactivo
 import ErrorAlert from './ErrorAlert' // Molde: banner rojo de error
 import { formatSupabaseError } from './utils' // Traduce errores técnicos de Supabase a mensajes claros
@@ -102,11 +101,6 @@ export default function OdontologosTab() {
 
   // Guarda el id del odontólogo cuyo estado activo/inactivo se está actualizando
   const [togglingId, setTogglingId] = useState(null)
-
-  // Estados del modal de confirmación de borrado
-  const [deleteTarget, setDeleteTarget] = useState(null) // Odontólogo seleccionado para eliminar
-  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
-  const [deleteError, setDeleteError] = useState(null) // Error mostrado dentro del modal de borrado
 
   // Trae las sucursales desde Supabase (al abrir el modal o pulsar Actualizar)
   const fetchSucursales = useCallback(async () => {
@@ -348,44 +342,6 @@ export default function OdontologosTab() {
     setTogglingId(null)
   }
 
-  // Guarda el odontólogo elegido y abre el modal rojo de confirmación
-  function openDeleteModal(item) {
-    setDeleteTarget(item)
-    setDeleteError(null)
-  }
-
-  // Eliminación física: borra definitivamente el registro en Supabase
-  async function handleConfirmDelete() {
-    if (!deleteTarget) return
-    setDeleting(true)
-    setDeleteError(null)
-
-    const { data, error: delError } = await supabase
-      .from('odontologos')
-      .delete()
-      .eq('id', deleteTarget.id)
-      .select('id')
-
-    if (delError) {
-      setDeleteError(formatSupabaseError(delError))
-      setDeleting(false)
-      return
-    }
-
-    if (!data || data.length === 0) {
-      setDeleteError(
-        'No se eliminó ningún registro. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
-      )
-      setDeleting(false)
-      return
-    }
-
-    // Quita el odontólogo borrado de la lista en pantalla
-    setItems((prev) => prev.filter((row) => row.id !== deleteTarget.id))
-    setDeleting(false)
-    setDeleteTarget(null)
-  }
-
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
   // =========================================================
@@ -509,16 +465,6 @@ export default function OdontologosTab() {
                           aria-label="Editar odontólogo"
                         >
                           <Pencil className="h-4 w-4" />
-                        </button>
-                        {/* Botón Eliminar (baja física) */}
-                        <button
-                          type="button"
-                          onClick={() => openDeleteModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                          title="Eliminar odontólogo"
-                          aria-label="Eliminar odontólogo"
-                        >
-                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </td>
@@ -736,19 +682,6 @@ export default function OdontologosTab() {
           <span>Odontólogo activo</span>
         </label>
       </CatalogoModal>
-
-      {/* Modal rojo de confirmación antes de eliminar */}
-      <CatalogoConfirmModal
-        open={Boolean(deleteTarget)}
-        title="Eliminar odontólogo"
-        description={`¿Querés eliminar a "${
-          deleteTarget ? `${deleteTarget.apellido}, ${deleteTarget.nombre}` : ''
-        }"? Esta acción no se puede deshacer.`}
-        loading={deleting}
-        error={deleteError}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   )
 }

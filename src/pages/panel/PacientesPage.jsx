@@ -11,12 +11,13 @@ import {
   Plus, // Ícono del botón Añadir paciente
   RefreshCw, // Ícono del botón Actualizar
   Search, // Lupa del buscador
-  Trash2, // Ícono del botón Eliminar
+  UserCheck, // Ícono para reactivar paciente
+  UserX, // Ícono para dar de baja paciente
   Users, // Ícono para el estado vacío
   X, // Cruz para limpiar la búsqueda
 } from 'lucide-react'
 import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
-import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación de borrado reutilizado
+import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación de baja/reactivación
 import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de error reutilizado
 import { formatSupabaseError } from '../../components/catalogos/utils' // Formatea errores exactos de Supabase
 import PacienteFormModal from '../../components/pacientes/PacienteFormModal' // Modal de alta y edición de pacientes
@@ -27,7 +28,7 @@ import PacienteDetalleModal from '../../components/pacientes/PacienteDetalleModa
 // =========================================================
 
 const SELECT_PACIENTES =
-  'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, created_at, obras_sociales(id, nombre, plan)' // Columnas y relación de obra social que pide a Supabase
+  'id, dni, nombre, apellido, fecha_nacimiento, telefono, email, obra_social_id, numero_afiliado, alergias, activo, created_at, obras_sociales(id, nombre, plan)' // Columnas y relación de obra social que pide a Supabase
 
 const SIN_OBRA_SOCIAL_VALUE = 'sin-obra-social' // Valor especial del filtro para pacientes particulares
 
@@ -48,7 +49,7 @@ function sortObrasSociales(list) {
   })
 }
 
-// Página principal del módulo de Pacientes con listado, búsqueda, filtros y CRUD completo.
+// Página principal del módulo de Pacientes con listado, búsqueda, filtros y baja lógica.
 export default function PacientesPage() {
   // =========================================================
   // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
@@ -61,15 +62,16 @@ export default function PacientesPage() {
 
   const [search, setSearch] = useState('') // Texto de búsqueda por nombre, apellido o DNI
   const [obraSocialFilter, setObraSocialFilter] = useState('') // Filtro desplegable por obra social
+  const [mostrarInactivos, setMostrarInactivos] = useState(false) // Incluye o no pacientes dados de baja
 
   const [formOpen, setFormOpen] = useState(false) // Indica si el modal de alta/edición está abierto
   const [editingPaciente, setEditingPaciente] = useState(null) // Paciente en edición (null si es alta nueva)
 
   const [detallePaciente, setDetallePaciente] = useState(null) // Paciente abierto en la vista rápida de ficha
 
-  const [deleteTarget, setDeleteTarget] = useState(null) // Paciente elegido para eliminar
-  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
-  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla la eliminación
+  const [estadoTarget, setEstadoTarget] = useState(null) // Paciente elegido para dar de baja o reactivar
+  const [updatingEstado, setUpdatingEstado] = useState(false) // Indica si se está actualizando activo en Supabase
+  const [estadoError, setEstadoError] = useState(null) // Error mostrado si falla el cambio de estado
 
   // Actualiza el listado de obras sociales desde Supabase cuando se abre el modal o se recarga.
   const fetchObrasSociales = useCallback(async () => {
@@ -142,11 +144,14 @@ export default function PacientesPage() {
     }
   }, [])
 
-  // Filtra los pacientes en memoria combinando el filtro de obra social y el texto buscado.
+  // Filtra los pacientes en memoria combinando estado activo, obra social y texto buscado.
   const filteredPacientes = useMemo(() => {
     const query = search.trim().toLowerCase()
 
     return pacientes.filter((item) => {
+      const estaActivo = item.activo !== false
+      if (!mostrarInactivos && !estaActivo) return false
+
       if (obraSocialFilter === SIN_OBRA_SOCIAL_VALUE) {
         if (item.obra_social_id != null) return false
       } else if (obraSocialFilter) {
@@ -165,20 +170,23 @@ export default function PacientesPage() {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query))
     })
-  }, [pacientes, search, obraSocialFilter])
+  }, [pacientes, search, obraSocialFilter, mostrarInactivos])
+
+  const activosCount = useMemo(
+    () => pacientes.filter((item) => item.activo !== false).length,
+    [pacientes],
+  )
 
   // =========================================================
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
   // =========================================================
 
-  // Abre el modal vacío para registrar un nuevo paciente refrescando antes las obras sociales.
   function handleOpenCreate() {
     setEditingPaciente(null)
     fetchObrasSociales()
     setFormOpen(true)
   }
 
-  // Abre el modal de edición precargado con el paciente seleccionado (cerrando la ficha si estaba abierta).
   function handleOpenEdit(paciente) {
     setDetallePaciente(null)
     setEditingPaciente(paciente)
@@ -186,7 +194,6 @@ export default function PacientesPage() {
     setFormOpen(true)
   }
 
-  // Actualiza el estado local cuando el modal termina de crear o editar un paciente con éxito.
   function handleSaved(savedPaciente, isEditing) {
     setPacientes((prev) =>
       sortPacientes(
@@ -199,44 +206,50 @@ export default function PacientesPage() {
     setEditingPaciente(null)
   }
 
-  // Guarda el paciente elegido y abre el modal de confirmación de borrado.
-  function handleOpenDelete(paciente) {
-    setDeleteTarget(paciente)
-    setDeleteError(null)
+  function handleOpenToggleEstado(paciente) {
+    setEstadoTarget(paciente)
+    setEstadoError(null)
   }
 
-  // Elimina el paciente confirmado en Supabase y lo quita de la tabla local.
-  async function handleConfirmDelete() {
-    if (!deleteTarget) return
-    setDeleting(true)
-    setDeleteError(null)
+  // Baja lógica: alterna pacientes.activo sin borrar fichas, turnos ni historial.
+  async function handleConfirmToggleEstado() {
+    if (!estadoTarget) return
+    setUpdatingEstado(true)
+    setEstadoError(null)
 
-    const { data, error: delError } = await supabase
+    const siguienteActivo = estadoTarget.activo === false
+
+    const { data, error: updError } = await supabase
       .from('pacientes')
-      .delete()
-      .eq('id', deleteTarget.id)
-      .select('id')
+      .update({ activo: siguienteActivo })
+      .eq('id', estadoTarget.id)
+      .select(SELECT_PACIENTES)
 
-    if (delError) {
-      setDeleteError(formatSupabaseError(delError))
-      setDeleting(false)
+    if (updError) {
+      setEstadoError(formatSupabaseError(updError))
+      setUpdatingEstado(false)
       return
     }
 
     if (!data || data.length === 0) {
-      setDeleteError(
-        'No se eliminó ningún registro. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
+      setEstadoError(
+        'No se pudo actualizar el estado del paciente. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
       )
-      setDeleting(false)
+      setUpdatingEstado(false)
       return
     }
 
-    setPacientes((prev) => prev.filter((row) => row.id !== deleteTarget.id))
-    setDeleting(false)
-    setDeleteTarget(null)
+    const updated = data[0]
+    setPacientes((prev) =>
+      sortPacientes(prev.map((row) => (row.id === updated.id ? updated : row))),
+    )
+    setUpdatingEstado(false)
+    setEstadoTarget(null)
   }
 
-  const hayFiltrosActivos = Boolean(search.trim() || obraSocialFilter) // Permite adaptar el mensaje cuando la tabla queda vacía
+  const hayFiltrosActivos = Boolean(
+    search.trim() || obraSocialFilter || mostrarInactivos,
+  )
 
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
@@ -258,15 +271,15 @@ export default function PacientesPage() {
         <div className="inline-flex items-center self-start rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 sm:self-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
           {loading
             ? 'Cargando...'
-            : `${pacientes.length} ${
-                pacientes.length === 1 ? 'paciente registrado' : 'pacientes registrados'
+            : `${activosCount} ${
+                activosCount === 1 ? 'paciente activo' : 'pacientes activos'
               }`}
         </div>
       </div>
 
-      {/* Barra de búsqueda, filtro por obra social y botones de acción */}
+      {/* Barra de búsqueda, filtro por obra social, toggle inactivos y acciones */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="relative w-full sm:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -306,6 +319,16 @@ export default function PacientesPage() {
               </option>
             ))}
           </select>
+
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <input
+              type="checkbox"
+              checked={mostrarInactivos}
+              onChange={(e) => setMostrarInactivos(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 accent-[#1E3A5F] dark:border-slate-600 dark:accent-sky-400"
+            />
+            <span>Ver inactivos</span>
+          </label>
         </div>
 
         <div className="flex items-center gap-2">
@@ -352,7 +375,6 @@ export default function PacientesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
-              {/* Estado de carga, estado vacío o listado de pacientes */}
               {loading ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
@@ -373,20 +395,23 @@ export default function PacientesPage() {
                     </p>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {hayFiltrosActivos
-                        ? 'Probá con otro término de búsqueda o cambiá la obra social.'
+                        ? 'Probá con otro término de búsqueda, obra social o activá "Ver inactivos".'
                         : 'Hacé clic en "Añadir paciente" para cargar el primero.'}
                     </p>
                   </td>
                 </tr>
               ) : (
                 filteredPacientes.map((item) => {
+                  const estaActivo = item.activo !== false
                   const tieneAlergias = Boolean(
                     item.alergias && item.alergias.trim(),
                   )
                   return (
                     <tr
                       key={item.id}
-                      className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60"
+                      className={`transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60 ${
+                        !estaActivo ? 'opacity-70' : ''
+                      }`}
                     >
                       <td className="whitespace-nowrap px-5 py-3.5">
                         <div className="flex items-center gap-2">
@@ -397,6 +422,11 @@ export default function PacientesPage() {
                           >
                             {item.apellido}, {item.nombre}
                           </button>
+                          {!estaActivo && (
+                            <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300">
+                              Inactivo
+                            </span>
+                          )}
                           {tieneAlergias && (
                             <span
                               className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30"
@@ -455,12 +485,20 @@ export default function PacientesPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleOpenDelete(item)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                            title="Eliminar paciente"
-                            aria-label="Eliminar paciente"
+                            onClick={() => handleOpenToggleEstado(item)}
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                              estaActivo
+                                ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-400'
+                                : 'text-slate-500 hover:bg-[#eef3f8] hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-[#1E3A5F]/30 dark:hover:text-sky-300'
+                            }`}
+                            title={estaActivo ? 'Dar de baja paciente' : 'Reactivar paciente'}
+                            aria-label={estaActivo ? 'Dar de baja paciente' : 'Reactivar paciente'}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            {estaActivo ? (
+                              <UserX className="h-4 w-4" />
+                            ) : (
+                              <UserCheck className="h-4 w-4" />
+                            )}
                           </button>
                         </div>
                       </td>
@@ -501,17 +539,33 @@ export default function PacientesPage() {
         onEdit={handleOpenEdit}
       />
 
-      {/* Confirmación de eliminación */}
+      {/* Confirmación de baja / reactivación lógica */}
       <CatalogoConfirmModal
-        open={Boolean(deleteTarget)}
-        title="Eliminar paciente"
-        description={`¿Querés eliminar a "${
-          deleteTarget ? `${deleteTarget.apellido}, ${deleteTarget.nombre}` : ''
-        }" (DNI ${deleteTarget?.dni ?? ''})? Esta acción no se puede deshacer.`}
-        loading={deleting}
-        error={deleteError}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
+        open={Boolean(estadoTarget)}
+        title={
+          estadoTarget?.activo === false
+            ? 'Reactivar paciente'
+            : 'Dar de baja paciente'
+        }
+        description={
+          estadoTarget?.activo === false
+            ? `¿Querés reactivar a "${estadoTarget.apellido}, ${estadoTarget.nombre}" (DNI ${estadoTarget.dni})?`
+            : `¿Querés dar de baja a "${
+                estadoTarget ? `${estadoTarget.apellido}, ${estadoTarget.nombre}` : ''
+              }" (DNI ${estadoTarget?.dni ?? ''})? Se conservarán sus turnos, historias clínicas y odontograma.`
+        }
+        confirmLabel={
+          estadoTarget?.activo === false ? 'Reactivar' : 'Dar de baja'
+        }
+        loading={updatingEstado}
+        error={estadoError}
+        onClose={() => {
+          if (!updatingEstado) {
+            setEstadoTarget(null)
+            setEstadoError(null)
+          }
+        }}
+        onConfirm={handleConfirmToggleEstado}
       />
     </div>
   )

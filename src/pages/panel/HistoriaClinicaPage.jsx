@@ -15,12 +15,10 @@ import {
   Search, // Lupa del buscador de pacientes
   ShieldCheck, // Ícono de obra social
   Stethoscope, // Ícono de odontólogo y pestaña odontograma
-  Trash2, // Ícono del botón Eliminar
   UserSearch, // Ícono para el estado inicial sin paciente seleccionado
-  X, // Cruz para limpiar el buscador
+  X, // Cruz para limpiar la búsqueda
 } from 'lucide-react'
 import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
-import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación de borrado reutilizado
 import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de error reutilizado
 import { formatSupabaseError } from '../../components/catalogos/utils' // Formatea errores exactos de Supabase
 import OdontogramaPanel from '../../components/historia/OdontogramaPanel' // Panel interactivo de react-advanced-odontogram
@@ -106,10 +104,6 @@ export default function HistoriaClinicaPage() {
 
   const [formOpen, setFormOpen] = useState(false) // Controla si el modal de evolución está abierto
   const [editingEvolucion, setEditingEvolucion] = useState(null) // Evolución en edición (null si es alta nueva)
-
-  const [deleteTarget, setDeleteTarget] = useState(null) // Evolución seleccionada para eliminar
-  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
-  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla el borrado
 
   // Busca el objeto completo del paciente seleccionado a partir de su id.
   const selectedPaciente = useMemo(
@@ -325,43 +319,6 @@ export default function HistoriaClinicaPage() {
     setActiveTab('evoluciones')
   }
 
-  // Abre el modal de confirmación de borrado para la evolución seleccionada.
-  function handleOpenDeleteEvolucion(evolucion) {
-    setDeleteTarget(evolucion)
-    setDeleteError(null)
-  }
-
-  // Elimina la evolución confirmada en Supabase verificando que RLS haya permitido el borrado.
-  async function handleConfirmDelete() {
-    if (!deleteTarget) return
-    setDeleting(true)
-    setDeleteError(null)
-
-    const { data, error: delError } = await supabase
-      .from('historias_clinicas')
-      .delete()
-      .eq('id', deleteTarget.id)
-      .select('id')
-
-    if (delError) {
-      setDeleteError(formatSupabaseError(delError))
-      setDeleting(false)
-      return
-    }
-
-    if (!data || data.length === 0) {
-      setDeleteError(
-        'No se eliminó ninguna evolución. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
-      )
-      setDeleting(false)
-      return
-    }
-
-    setEvoluciones((prev) => prev.filter((row) => row.id !== deleteTarget.id))
-    setDeleting(false)
-    setDeleteTarget(null)
-  }
-
   // Refresca tanto las listas base como el detalle del paciente seleccionado.
   function handleRefreshAll() {
     fetchBaseData()
@@ -372,11 +329,11 @@ export default function HistoriaClinicaPage() {
 
   const edadPaciente = selectedPaciente
     ? calcularEdad(selectedPaciente.fecha_nacimiento)
-    : null // Edad calculada del paciente activo
+    : null
 
   const tieneAlergias = Boolean(
     selectedPaciente?.alergias && selectedPaciente.alergias.trim(),
-  ) // Indica si hay que destacar la alerta de alergias
+  )
 
   const obraSocialTexto = selectedPaciente?.obras_sociales?.nombre
     ? `${selectedPaciente.obras_sociales.nombre}${
@@ -384,7 +341,7 @@ export default function HistoriaClinicaPage() {
           ? ` — ${selectedPaciente.obras_sociales.plan}`
           : ''
       }`
-    : 'Particular / Sin obra social' // Texto legible de cobertura médica
+    : 'Particular / Sin obra social'
 
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
@@ -476,7 +433,7 @@ export default function HistoriaClinicaPage() {
         </div>
       </div>
 
-      {/* Alerta de error general si falla una consulta o borrado */}
+      {/* Alerta de error general si falla una consulta */}
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
       {/* Estado inicial sin paciente seleccionado */}
@@ -638,7 +595,7 @@ export default function HistoriaClinicaPage() {
                     key={evo.id}
                     className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                   >
-                    {/* Cabecera de la evolución: fecha, profesional y acciones */}
+                    {/* Cabecera de la evolución: fecha, profesional y edición */}
                     <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -679,15 +636,6 @@ export default function HistoriaClinicaPage() {
                           aria-label="Editar evolución"
                         >
                           <Pencil className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDeleteEvolucion(evo)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                          title="Eliminar evolución"
-                          aria-label="Eliminar evolución"
-                        >
-                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </div>
@@ -750,21 +698,6 @@ export default function HistoriaClinicaPage() {
           setEditingEvolucion(null)
         }}
         onSaved={handleEvolucionSaved}
-      />
-
-      {/* Modal de confirmación para eliminar una evolución */}
-      <CatalogoConfirmModal
-        open={Boolean(deleteTarget)}
-        title="Eliminar evolución clínica"
-        description={`¿Querés eliminar el registro clínico del ${
-          deleteTarget
-            ? `${formatFechaGrupo(getLocalDateKey(deleteTarget.fecha))} a las ${formatHora(deleteTarget.fecha)}`
-            : ''
-        }? Esta acción no se puede deshacer.`}
-        loading={deleting}
-        error={deleteError}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
       />
     </div>
   )

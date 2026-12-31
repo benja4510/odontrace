@@ -3,11 +3,10 @@
 // =========================================================
 
 import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y filtrado memorizado
-import { Loader2, Pencil, Power, ShieldCheck, Trash2 } from 'lucide-react' // Íconos de carga, editar, estado, obra social y eliminar
+import { Loader2, Pencil, Power, ShieldCheck } from 'lucide-react' // Íconos de carga, editar, estado y obra social
 import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
 import CatalogoToolbar from './CatalogoToolbar' // Barra superior con buscador, actualizar y botón Nuevo
 import CatalogoModal from './CatalogoModal' // Modal reutilizable de alta/edición
-import CatalogoConfirmModal from './CatalogoConfirmModal' // Modal reutilizable de confirmación de borrado
 import EstadoBadge from './EstadoBadge' // Etiqueta visual Activa / Inactiva
 import ErrorAlert from './ErrorAlert' // Banner para mostrar errores de Supabase
 import { formatSupabaseError } from './utils' // Formatea errores exactos devueltos por Supabase
@@ -47,10 +46,6 @@ export default function ObrasSocialesTab() {
   const [modalError, setModalError] = useState(null) // Error de Supabase mostrado dentro del modal
 
   const [togglingId, setTogglingId] = useState(null) // Id de la obra social cuyo estado se está cambiando
-
-  const [deleteTarget, setDeleteTarget] = useState(null) // Obra social seleccionada para eliminar
-  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
-  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla la eliminación
 
   // Vuelve a pedir la lista de obras sociales a Supabase cuando el usuario pulsa Actualizar.
   const fetchObrasSociales = useCallback(async () => {
@@ -224,43 +219,6 @@ export default function ObrasSocialesTab() {
     setTogglingId(null)
   }
 
-  // Guarda la obra social seleccionada y abre el modal de confirmación para borrarla.
-  function openDeleteModal(item) {
-    setDeleteTarget(item)
-    setDeleteError(null)
-  }
-
-  // Elimina la obra social confirmada en Supabase y actualiza la tabla local.
-  async function handleConfirmDelete() {
-    if (!deleteTarget) return
-    setDeleting(true)
-    setDeleteError(null)
-
-    const { data, error: delError } = await supabase
-      .from('obras_sociales')
-      .delete()
-      .eq('id', deleteTarget.id)
-      .select('id')
-
-    if (delError) {
-      setDeleteError(formatSupabaseError(delError))
-      setDeleting(false)
-      return
-    }
-
-    if (!data || data.length === 0) {
-      setDeleteError(
-        'No se eliminó ningún registro. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
-      )
-      setDeleting(false)
-      return
-    }
-
-    setItems((prev) => prev.filter((row) => row.id !== deleteTarget.id))
-    setDeleting(false)
-    setDeleteTarget(null)
-  }
-
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
   // =========================================================
@@ -371,15 +329,6 @@ export default function ObrasSocialesTab() {
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => openDeleteModal(item)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                          title="Eliminar obra social"
-                          aria-label="Eliminar obra social"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
                       </div>
                     </td>
                   </tr>
@@ -464,17 +413,6 @@ export default function ObrasSocialesTab() {
           <span>Obra social activa</span>
         </label>
       </CatalogoModal>
-
-      {/* Modal de confirmación antes de eliminar una obra social */}
-      <CatalogoConfirmModal
-        open={Boolean(deleteTarget)}
-        title="Eliminar obra social"
-        description={`¿Querés eliminar "${deleteTarget?.nombre ?? ''}"? Esta acción no se puede deshacer.`}
-        loading={deleting}
-        error={deleteError}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   )
 }

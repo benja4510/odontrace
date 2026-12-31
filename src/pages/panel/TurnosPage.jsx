@@ -28,11 +28,12 @@ import TurnoEstadoBadge from '../../components/turnos/TurnoEstadoBadge' // Badge
 import {
   ESTADO_SELECT_CLASSES, // Clases de color del selector rápido de estado por fila
   SELECT_TURNOS, // Consulta relacional de turnos
-  TURNOS_ESTADOS, // Lista de estados posibles
+  TURNOS_ESTADOS, // Lista de estados posibles ({ value, label })
   formatFechaGrupo, // Formatea la fecha de encabezado para cada día
   formatHora, // Formatea la hora local en formato HH:mm
   getLocalDateKey, // Convierte fecha_hora a clave local YYYY-MM-DD
   getTodayDateKey, // Devuelve la fecha local de hoy YYYY-MM-DD
+  normalizeEstadoTurno, // Normaliza estados a minúsculas para comparar y seleccionar
   normalizeText, // Normaliza textos para comparar nombres de sucursales
   sortTurnos, // Ordena turnos cronológicamente por fecha_hora ascendente
 } from '../../components/turnos/constants'
@@ -43,6 +44,9 @@ import {
 
 const FILTER_SELECT_CLASS =
   'h-10 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-sky-400 dark:focus:ring-sky-400/20' // Estilo compartido de los filtros desplegables
+
+const DEFAULT_ESTADO_SELECT_CLASS =
+  'border-slate-200 bg-slate-50 text-slate-700 focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-sky-400 dark:focus:ring-sky-400/20'
 
 // Carga todas las tablas maestras usadas por los filtros y por el modal de turnos.
 async function fetchCatalogosTurnos() {
@@ -226,7 +230,7 @@ export default function TurnosPage() {
       if (odontologoFilter && String(turno.odontologo_id) !== odontologoFilter) {
         return false
       }
-      if (estadoFilter && turno.estado !== estadoFilter) {
+      if (estadoFilter && normalizeEstadoTurno(turno.estado) !== estadoFilter) {
         return false
       }
 
@@ -300,13 +304,15 @@ export default function TurnosPage() {
 
   // Actualiza rápidamente el estado de un turno desde su fila y verifica respuesta contra RLS.
   async function handleEstadoChange(turno, nuevoEstado) {
-    if (nuevoEstado === turno.estado) return
+    const normalizedCurrent = normalizeEstadoTurno(turno.estado)
+    const normalizedNext = normalizeEstadoTurno(nuevoEstado)
+    if (normalizedNext === normalizedCurrent) return
     setUpdatingEstadoId(turno.id)
     setError(null)
 
     const { data, error: updateError } = await supabase
       .from('turnos')
-      .update({ estado: nuevoEstado })
+      .update({ estado: normalizedNext })
       .eq('id', turno.id)
       .select(SELECT_TURNOS)
 
@@ -527,8 +533,8 @@ export default function TurnosPage() {
           >
             <option value="">Todos los estados</option>
             {TURNOS_ESTADOS.map((estado) => (
-              <option key={estado} value={estado}>
-                {estado}
+              <option key={estado.value} value={estado.value}>
+                {estado.label}
               </option>
             ))}
           </select>
@@ -677,9 +683,9 @@ function DiaTurnosGroup({
 
       {/* Filas de cada turno del día */}
       {items.map((turno) => {
+        const estadoKey = normalizeEstadoTurno(turno.estado)
         const estadoSelectClass =
-          ESTADO_SELECT_CLASSES[turno.estado] ??
-          'border-slate-200 bg-slate-50 text-slate-700 focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-sky-400 dark:focus:ring-sky-400/20'
+          ESTADO_SELECT_CLASSES[estadoKey] ?? DEFAULT_ESTADO_SELECT_CLASS
 
         return (
           <tr
@@ -757,18 +763,18 @@ function DiaTurnosGroup({
                   </div>
                 ) : (
                   <select
-                    value={turno.estado || 'Pendiente'}
+                    value={estadoKey}
                     onChange={(e) => onEstadoChange(turno, e.target.value)}
                     aria-label={`Cambiar estado del turno de ${turno.pacientes?.apellido ?? 'paciente'}`}
                     className={`h-8 cursor-pointer rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus:ring-2 ${estadoSelectClass}`}
                   >
                     {TURNOS_ESTADOS.map((estado) => (
                       <option
-                        key={estado}
-                        value={estado}
+                        key={estado.value}
+                        value={estado.value}
                         className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
                       >
-                        {estado}
+                        {estado.label}
                       </option>
                     ))}
                   </select>

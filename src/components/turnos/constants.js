@@ -6,25 +6,33 @@ export const SELECT_TURNOS =
   'id, paciente_id, odontologo_id, sucursal_id, tratamiento_id, fecha_hora, estado, observaciones, created_at, pacientes(id, nombre, apellido, dni), odontologos(id, nombre, apellido), sucursales(id, nombre), tratamientos(id, nombre, duracion_minutos, precio)' // Consulta relacional que trae los datos completos de cada turno
 
 export const TURNOS_ESTADOS = [
-  'Pendiente',
-  'Confirmado',
-  'En sala',
-  'Atendido',
-  'Cancelado',
-] // Estados permitidos para un turno en la agenda
+  { value: 'pendiente', label: 'Pendiente' },
+  { value: 'confirmado', label: 'Confirmado' },
+  { value: 'en sala', label: 'En sala' },
+  { value: 'atendido', label: 'Atendido' },
+  { value: 'ausente', label: 'Ausente' },
+  { value: 'cancelado', label: 'Cancelado' },
+]
 
 export const ESTADO_SELECT_CLASSES = {
-  Pendiente:
+  pendiente:
     'border-amber-200 bg-amber-50 text-amber-800 focus:border-amber-400 focus:ring-amber-400/20 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
-  Confirmado:
+  confirmado:
     'border-sky-200 bg-sky-50 text-sky-800 focus:border-sky-400 focus:ring-sky-400/20 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
-  'En sala':
+  'en sala':
     'border-indigo-200 bg-indigo-50 text-indigo-800 focus:border-indigo-400 focus:ring-indigo-400/20 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300',
-  Atendido:
+  atendido:
     'border-emerald-200 bg-emerald-50 text-emerald-800 focus:border-emerald-500 focus:ring-emerald-500/20 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
-  Cancelado:
+  ausente:
+    'border-slate-300 bg-slate-100 text-slate-700 focus:border-slate-400 focus:ring-slate-400/20 dark:border-slate-600 dark:bg-slate-700/60 dark:text-slate-200',
+  cancelado:
     'border-red-200 bg-red-50 text-red-700 focus:border-red-400 focus:ring-red-400/20 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
-} // Clases visuales del selector compacto de estado según el valor actual
+}
+
+export function normalizeEstadoTurno(estado) {
+  const clean = String(estado ?? '').trim().toLowerCase()
+  return clean || 'pendiente'
+}
 
 // =========================================================
 // BLOQUE 2: FUNCIONES AUXILIARES DE FECHA Y HORA

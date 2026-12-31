@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 
+const REMEMBER_EMAIL_KEY = 'odontrace_login_email'
+
 export default function LoginPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [remember, setRemember] = useState(true)
+  const [remember, setRemember] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
@@ -45,6 +47,14 @@ export default function LoginPage() {
 
   function handleSubmit(event) {
     event.preventDefault()
+
+    const cleanEmail = email.trim()
+    if (remember && cleanEmail) {
+      localStorage.setItem(REMEMBER_EMAIL_KEY, cleanEmail)
+    } else {
+      localStorage.removeItem(REMEMBER_EMAIL_KEY)
+    }
+
     // Ingreso temporal: en el Paso 8 se reemplaza por supabase.auth.signInWithPassword
     navigate('/panel')
   }
@@ -102,27 +112,23 @@ export default function LoginPage() {
             </clipPath>
           </defs>
 
-          {/* Base principal azul petróleo */}
           <path
             d="M0,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L0,600 Z"
             fill="url(#gda-panel-base)"
           />
 
-          {/* Capa curva intermedia en otro tono de azul */}
           <path
             d="M355,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L300,600 C305,530 330,455 370,375 C425,260 440,120 355,0 Z"
             fill="url(#gda-band-mid)"
             clipPath="url(#gda-curve-clip)"
           />
 
-          {/* Franja curva del borde (tono azul más claro) */}
           <path
             d="M425,0 L485,0 C555,140 500,320 435,445 C400,515 395,565 405,600 L362,600 C360,545 375,480 410,415 C468,295 492,135 425,0 Z"
             fill="url(#gda-band-edge)"
             clipPath="url(#gda-curve-clip)"
           />
 
-          {/* Logo grande translúcido, más abajo y recortado por la curva y el borde inferior */}
           <image
             href="/logoGDA.svg"
             x="175"
@@ -137,7 +143,6 @@ export default function LoginPage() {
 
         {/* Panel izquierdo (contenido) */}
         <div className="relative z-10 flex flex-col justify-between bg-gradient-to-br from-[#234672] via-[#1E3A5F] to-[#0f233b] p-8 text-white sm:p-10 md:bg-none md:pr-20">
-          {/* Encabezado de marca */}
           <div className="flex items-center">
             <img
               src="/logoGDA-full.svg"
@@ -146,7 +151,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Texto principal */}
           <div className="mt-10 md:mt-16 md:mb-auto">
             <h1 className="text-2xl font-extrabold tracking-tight text-white uppercase sm:text-[1.65rem] md:whitespace-nowrap">
               Bienvenido de nuevo
@@ -162,7 +166,7 @@ export default function LoginPage() {
         <div className="relative z-10 flex flex-col justify-center bg-white p-8 sm:p-10 md:bg-transparent md:pl-6 dark:bg-slate-900">
           <div className="mx-auto w-full max-w-xs">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Acceso Staff
+              Acceso del personal
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Ingresá con tu correo para entrar a Odontrace.

@@ -22,6 +22,30 @@ const INPUT_BASE_CLASS =
 
 const INPUT_CLASS = getFieldInputClass(INPUT_BASE_CLASS, false) // Clases de input en estado normal (sin error)
 
+// Franjas horarias permitidas (inicio inclusivo, fin exclusivo en minutos desde las 00:00)
+const FRANJAS_ATENCION = [
+  { label: '09:00 a 13:00', inicio: 9 * 60, fin: 13 * 60 },
+  { label: '16:00 a 21:00', inicio: 16 * 60, fin: 21 * 60 },
+]
+
+function validarHorarioAtencion(fechaHoraValue) {
+  const parsedDate = new Date(fechaHoraValue)
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Ingresá una fecha y hora válidas.'
+  }
+
+  const minutos = parsedDate.getHours() * 60 + parsedDate.getMinutes()
+  const dentroDeFranja = FRANJAS_ATENCION.some(
+    (franja) => minutos >= franja.inicio && minutos < franja.fin,
+  )
+
+  if (!dentroDeFranja) {
+    return 'Horario fuera de atención: solo se permiten turnos de 09:00 a 13:00 y de 16:00 a 21:00.'
+  }
+
+  return ''
+}
+
 // Genera los valores iniciales del formulario al crear un turno nuevo o al editar uno existente.
 function buildInitialForm(turno, defaultSucursalId) {
   if (!turno) {
@@ -69,9 +93,9 @@ function validateTurnoForm(form) {
   if (!form.fecha_hora) {
     errors.fecha_hora = 'Indicá la fecha y hora del turno.'
   } else {
-    const parsedDate = new Date(form.fecha_hora)
-    if (Number.isNaN(parsedDate.getTime())) {
-      errors.fecha_hora = 'Ingresá una fecha y hora válidas.'
+    const errorHorario = validarHorarioAtencion(form.fecha_hora)
+    if (errorHorario) {
+      errors.fecha_hora = errorHorario
     }
   }
 

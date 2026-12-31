@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y filtros memorizados
 import {
+  Ban, // Ícono para cancelar un turno conservando el historial
   CalendarDays, // Ícono de agenda y encabezados de fecha
   Clock, // Ícono de hora y duración
   Loader2, // Spinner animado de carga
@@ -11,12 +12,11 @@ import {
   Plus, // Ícono del botón Nuevo turno
   RefreshCw, // Ícono del botón Actualizar
   Search, // Lupa del buscador rápido
-  Trash2, // Ícono del botón Eliminar
   X, // Cruz para limpiar la búsqueda
 } from 'lucide-react'
 import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
 import { useSede } from '../../context/SedeContext' // Contexto global para leer la sede activa del header
-import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación de eliminación reutilizado
+import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación reutilizado
 import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de error reutilizado
 import {
   formatARS, // Formatea precios en pesos argentinos
@@ -107,9 +107,9 @@ export default function TurnosPage() {
 
   const [updatingEstadoId, setUpdatingEstadoId] = useState(null) // Id del turno cuyo estado se está actualizando
 
-  const [deleteTarget, setDeleteTarget] = useState(null) // Turno seleccionado para eliminar
-  const [deleting, setDeleting] = useState(false) // Indica si se está ejecutando el DELETE
-  const [deleteError, setDeleteError] = useState(null) // Error mostrado si falla la eliminación
+  const [cancelTarget, setCancelTarget] = useState(null) // Turno seleccionado para cancelación lógica
+  const [canceling, setCanceling] = useState(false) // Indica si se está ejecutando el UPDATE a cancelado
+  const [cancelError, setCancelError] = useState(null) // Error mostrado si falla la cancelación
 
   // Busca el id de la sucursal que coincide con la sede activa del contexto global.
   const activeSucursalId = useMemo(() => {
@@ -332,41 +332,44 @@ export default function TurnosPage() {
     setUpdatingEstadoId(null)
   }
 
-  // Guarda el turno elegido y abre el modal de confirmación para eliminarlo.
-  function handleOpenDelete(turno) {
-    setDeleteTarget(turno)
-    setDeleteError(null)
+  // Guarda el turno elegido y abre el modal de confirmación para cancelarlo.
+  function handleOpenCancel(turno) {
+    setCancelTarget(turno)
+    setCancelError(null)
   }
 
-  // Elimina el turno confirmado en Supabase y lo quita de la lista local.
-  async function handleConfirmDelete() {
-    if (!deleteTarget) return
-    setDeleting(true)
-    setDeleteError(null)
+  // Cancela lógicamente el turno en Supabase (estado = 'cancelado') conservando el registro.
+  async function handleConfirmCancel() {
+    if (!cancelTarget) return
+    setCanceling(true)
+    setCancelError(null)
 
-    const { data, error: delError } = await supabase
+    const { data, error: updateError } = await supabase
       .from('turnos')
-      .delete()
-      .eq('id', deleteTarget.id)
-      .select('id')
+      .update({ estado: 'cancelado' })
+      .eq('id', cancelTarget.id)
+      .select(SELECT_TURNOS)
 
-    if (delError) {
-      setDeleteError(formatSupabaseError(delError))
-      setDeleting(false)
+    if (updateError) {
+      setCancelError(formatSupabaseError(updateError))
+      setCanceling(false)
       return
     }
 
     if (!data || data.length === 0) {
-      setDeleteError(
-        'No se eliminó ningún turno. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
+      setCancelError(
+        'No se pudo cancelar el turno. Verificá los permisos (RLS) en Supabase o actualizá la lista.',
       )
-      setDeleting(false)
+      setCanceling(false)
       return
     }
 
-    setTurnos((prev) => prev.filter((row) => row.id !== deleteTarget.id))
-    setDeleting(false)
-    setDeleteTarget(null)
+    const updated = data[0]
+    setTurnos((prev) =>
+      sortTurnos(prev.map((row) => (row.id === updated.id ? updated : row))),
+    )
+    setCanceling(false)
+    setCancelTarget(null)
   }
 
   // Limpia todos los filtros de búsqueda, fecha, sucursal, odontólogo y estado.
@@ -614,7 +617,7 @@ export default function TurnosPage() {
                     updatingEstadoId={updatingEstadoId}
                     onEstadoChange={handleEstadoChange}
                     onEdit={handleOpenEdit}
-                    onDelete={handleOpenDelete}
+                    onCancel={handleOpenCancel}
                   />
                 ))
               )}
@@ -639,19 +642,24 @@ export default function TurnosPage() {
         onSaved={handleSaved}
       />
 
-      {/* Confirmación de eliminación */}
+      {/* Confirmación de cancelación lógica */}
       <CatalogoConfirmModal
-        open={Boolean(deleteTarget)}
-        title="Eliminar turno"
-        description={`¿Querés eliminar el turno de "${
-          deleteTarget?.pacientes
-            ? `${deleteTarget.pacientes.apellido}, ${deleteTarget.pacientes.nombre}`
+        open={Boolean(cancelTarget)}
+        title="Cancelar turno"
+        description={`¿Querés marcar como cancelado el turno de "${
+          cancelTarget?.pacientes
+            ? `${cancelTarget.pacientes.apellido}, ${cancelTarget.pacientes.nombre}`
             : 'este paciente'
-        }" del ${deleteTarget ? `${formatFechaGrupo(getLocalDateKey(deleteTarget.fecha_hora))} a las ${formatHora(deleteTarget.fecha_hora)}` : ''}? Esta acción no se puede deshacer.`}
-        loading={deleting}
-        error={deleteError}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
+        }" del ${
+          cancelTarget
+            ? `${formatFechaGrupo(getLocalDateKey(cancelTarget.fecha_hora))} a las ${formatHora(cancelTarget.fecha_hora)}`
+            : ''
+        }? El registro se conservará en el historial con estado Cancelado.`}
+        confirmLabel="Confirmar cancelación"
+        loading={canceling}
+        error={cancelError}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={handleConfirmCancel}
       />
     </div>
   )
@@ -665,7 +673,7 @@ function DiaTurnosGroup({
   updatingEstadoId,
   onEstadoChange,
   onEdit,
-  onDelete,
+  onCancel,
 }) {
   return (
     <>
@@ -692,6 +700,7 @@ function DiaTurnosGroup({
         const estadoKey = normalizeEstadoTurno(turno.estado)
         const estadoSelectClass =
           ESTADO_SELECT_CLASSES[estadoKey] ?? DEFAULT_ESTADO_SELECT_CLASS
+        const yaCancelado = estadoKey === 'cancelado'
 
         return (
           <tr
@@ -788,7 +797,7 @@ function DiaTurnosGroup({
               </div>
             </td>
 
-            {/* Acciones de edición y eliminación */}
+            {/* Acciones de edición y cancelación lógica */}
             <td className="whitespace-nowrap px-5 py-3.5 text-right">
               <div className="inline-flex items-center justify-end gap-1">
                 <button
@@ -802,12 +811,13 @@ function DiaTurnosGroup({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDelete(turno)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                  title="Eliminar turno"
-                  aria-label="Eliminar turno"
+                  onClick={() => onCancel(turno)}
+                  disabled={yaCancelado}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                  title={yaCancelado ? 'Turno ya cancelado' : 'Cancelar turno'}
+                  aria-label={yaCancelado ? 'Turno ya cancelado' : 'Cancelar turno'}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Ban className="h-4 w-4" />
                 </button>
               </div>
             </td>

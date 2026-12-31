@@ -313,6 +313,11 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
           />
         </div>
       </div>
+
+      <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
+        Visualización odontográfica basada en react-advanced-odontogram (v2.9.0,
+        licencia MIT, Zoltán Dul); créditos completos en el README.
+      </p>
     </div>
   )
 }

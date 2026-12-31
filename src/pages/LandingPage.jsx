@@ -2,19 +2,19 @@
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
-import '../styles/landing.css' // Tipografías y variables aisladas bajo .odontrace-landing
-import { SiteHeader } from '../components/landing/SiteHeader' // Cabecera fija con acceso al sistema /panel
-import { HeroCarousel } from '../components/landing/HeroCarousel' // Carrusel principal con los dos banners
-import { ServicesSection } from '../components/landing/ServicesSection' // Grilla de especialidades
-import { DiagnosticSection } from '../components/landing/DiagnosticSection' // Sector de diagnóstico por imagen
-import { LocationsSection } from '../components/landing/LocationsSection' // Bloques alternados de ambas sedes + mapa
-import { InsurersSection } from '../components/landing/InsurersSection' // Obras sociales y coberturas
-import { WhyUsSection } from '../components/landing/WhyUsSection' // Diferenciales del equipo y Odontrace
-import { FaqSection } from '../components/landing/FaqSection' // Acordeón de preguntas frecuentes
-import { ContactFormSection } from '../components/landing/ContactFormSection' // Formulario conectado a WhatsApp
-import { SiteFooter } from '../components/landing/SiteFooter' // Pie de página con redes y sedes
-import ChatWidget from '../components/landing/ChatWidget' // Botón flotante de Chat con IA (solo en landing pública)
-import { Reveal } from '../components/landing/Reveal' // Animación suave fade-up al hacer scroll
+import "../styles/landing.css"; // Tipografías y variables aisladas bajo .odontrace-landing
+import { SiteHeader } from "../components/landing/SiteHeader"; // Cabecera fija con acceso al sistema /panel
+import { HeroCarousel } from "../components/landing/HeroCarousel"; // Carrusel principal con los dos banners
+import { ServicesSection } from "../components/landing/ServicesSection"; // Grilla de especialidades
+import { DiagnosticSection } from "../components/landing/DiagnosticSection"; // Sector de diagnóstico por imagen
+import { LocationsSection } from "../components/landing/LocationsSection"; // Bloques alternados de ambas sedes + mapa
+import { InsurersSection } from "../components/landing/InsurersSection"; // Obras sociales y coberturas
+import { WhyUsSection } from "../components/landing/WhyUsSection"; // Diferenciales del equipo y Odontrace
+import { FaqSection } from "../components/landing/FaqSection"; // Acordeón de preguntas frecuentes
+import { ContactFormSection } from "../components/landing/ContactFormSection"; // Formulario conectado a WhatsApp
+import { SiteFooter } from "../components/landing/SiteFooter"; // Pie de página con redes y sedes
+import ChatWidget from "../components/landing/ChatWidget"; // Botón flotante de Chat con IA (solo en landing pública)
+import { Reveal } from "../components/landing/Reveal"; // Animación suave fade-up al hacer scroll
 
 // =========================================================
 // BLOQUE 2: COMPONENTE PRINCIPAL DE LA LANDING PÚBLICA
@@ -37,17 +37,32 @@ export default function LandingPage() {
 
       {/* Secciones públicas de la clínica */}
       <main id="contenido">
-        <section id="inicio" className="relative scroll-mt-24 bg-slate-950 pt-20">
+        <section
+          id="inicio"
+          className="relative scroll-mt-24 bg-slate-950 pt-20"
+        >
           <HeroCarousel />
         </section>
-        
+
         <div className="banner">
           <div className="banner-pista">
             {[0, 1].map((grupo) => (
               <ul key={grupo} aria-hidden={grupo === 1}>
-                <li>Desde 2002</li>
-                <li>Dos sedes en La Rioja</li>
-                <li>OSDE · OSUNLaR · APOS · PAMI</li>
+                <li>
+                  Acompañando la salud bucal de las familias riojanas desde 2002
+                </li>
+                <li>
+                  Dos sedes en La Rioja para que elijas la que te quede más
+                  cómoda
+                </li>
+                <li>
+                  Atendemos OSDE, OSUNLaR, APOS, PAMI y pacientes particulares
+                </li>
+                <li>Profesionales matriculados en cada especialidad</li>
+                <li>
+                  Implantología, ortodoncia, estética dental y odontopediatría
+                </li>
+                <li>Pedí tu turno por WhatsApp y coordinamos día y horario</li>
               </ul>
             ))}
           </div>
@@ -86,5 +101,5 @@ export default function LandingPage() {
       <SiteFooter />
       <ChatWidget />
     </div>
-  )
+  );
 }

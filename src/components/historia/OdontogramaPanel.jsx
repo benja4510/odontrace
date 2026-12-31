@@ -88,6 +88,7 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
   const lastSavedRef = useRef('') // Recuerda el último JSON cargado o guardado para detectar cambios reales
   const hydratingRef = useRef(false) // Evita marcar "sin guardar" mientras se hidrata el paciente
   const savedTimerRef = useRef(null) // Referencia del temporizador que oculta el cartel de guardado
+  
 
   // Limpia cualquier temporizador activo al desmontar el componente o cambiar de paciente.
   useEffect(() => {
@@ -136,6 +137,28 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
       unsubscribe()
     }
   }, [paciente?.id, paciente?.odontograma])
+
+  // Traduce la etiqueta "Odontogram" del selector interno de la librería a "Odontograma" en la UI.
+  useEffect(() => {
+    const scopeEl = document.querySelector('.odontrace-odontogram-scope')
+    if (!scopeEl) return
+
+    const translateTabLabel = () => {
+      const candidates = scopeEl.querySelectorAll('button, [role="tab"], span')
+      for (const el of candidates) {
+        if (el.childElementCount === 0 && el.textContent?.trim() === 'Odontogram') {
+          el.textContent = 'Odontograma'
+        }
+      }
+    }
+
+    translateTabLabel()
+
+    const observer = new MutationObserver(translateTabLabel)
+    observer.observe(scopeEl, { childList: true, subtree: true, characterData: true })
+
+    return () => observer.disconnect()
+  }, [paciente?.id, isDark])
 
   // =========================================================
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)

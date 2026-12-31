@@ -38,15 +38,17 @@ html:not(.dark) body {
   display: none !important;
 }
 
-/* Evita desbordes horizontales dentro del contenedor del odontograma */
+/* Evita desbordes horizontales y doble scroll en el contenedor del odontograma */
 .odontrace-odontogram-scope {
   min-width: 0;
   max-width: 100%;
+  overflow-x: clip;
 }
 
 .odontrace-odontogram-scope .odontogram-root {
   min-width: 0;
   max-width: 100%;
+  overflow-x: clip;
 }
 
 .odontrace-odontogram-scope .topbar {
@@ -61,6 +63,33 @@ html:not(.dark) body {
 
 .odontrace-odontogram-scope .layout > * {
   min-width: 0;
+  max-width: 100%;
+}
+
+/* Contención del panel lateral: evita que los selects se salgan o generen scroll horizontal */
+.odontrace-odontogram-scope .layout aside,
+.odontrace-odontogram-scope [class*="panel"],
+.odontrace-odontogram-scope [class*="inspector"],
+.odontrace-odontogram-scope [class*="details"] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.odontrace-odontogram-scope .layout aside :is(select, input, textarea),
+.odontrace-odontogram-scope [class*="panel"] :is(select, input, textarea),
+.odontrace-odontogram-scope [class*="inspector"] :is(select, input, textarea),
+.odontrace-odontogram-scope [class*="details"] :is(select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Si una fila interna usa flex/grid con label + select, permite que ambos se ajusten */
+.odontrace-odontogram-scope .layout aside :is(.field, .row, [class*="row"], [class*="field"]) {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 /* Apila el panel derecho debajo del gráfico en pantallas angostas para evitar recortes */

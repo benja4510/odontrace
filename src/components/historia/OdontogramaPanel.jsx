@@ -301,8 +301,8 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
         </div>
       </div>
 
-      {/* Contenedor con scope CSS (oculta botones sobrantes) y scroll horizontal seguro */}
-      <div className="odontrace-odontogram-scope min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      {/* Contenedor con scope CSS (oculta botones sobrantes y evita doble scroll horizontal) */}
+      <div className="odontrace-odontogram-scope min-w-0 max-w-full overflow-x-clip rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="min-w-0">
           <OdontogramShell
             language="es"

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
+    "@tabler/icons-react": "^3.64.0",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

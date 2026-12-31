@@ -2,6 +2,7 @@
 // BLOQUE 1: IMPORTS Y MAPEO DE ÍCONOS
 // =========================================================
 
+import { IconDental, IconDentalBroken } from "@tabler/icons-react";
 import { useState } from 'react' // Hook para recordar qué tarjeta está activa al tocar en móvil
 import {
   ArrowUpRight,
@@ -17,10 +18,10 @@ import { SERVICIOS, cn, whatsappUrl } from './siteData' // Lista de servicios, h
 
 // Mapeo exacto por id de SERVICIOS en siteData.js
 const SERVICE_ICONS = {
-  implantologia: Drill,
+  implantologia: IconDental,
   ortodoncia: Smile,
   estetica: Sparkles,
-  endodoncia: Syringe,
+  endodoncia: IconDentalBroken,
   odontopediatria: Baby,
   limpieza: ToothbrushSparkles,
 }

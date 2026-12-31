@@ -17,9 +17,12 @@ export const METODOS_PAGO = [
   { value: 'debito', label: 'Débito' },
   { value: 'credito', label: 'Crédito' },
   { value: 'obra_social', label: 'Obra Social' },
-] // Valores en minúscula sin tildes exigidos por la restricción CHECK con etiqueta legible
+  { value: 'sin_definir', label: 'Sin definir' },
+] // Valores en minúscula sin tildes + opción sin definir para estados no cobrados
 
-const METODOS_PAGO_VALUES = METODOS_PAGO.map((item) => item.value) // Lista de códigos válidos para validar método
+const METODOS_PAGO_COBRO_VALUES = METODOS_PAGO
+  .filter((item) => item.value !== 'sin_definir')
+  .map((item) => item.value) // Métodos reales exigidos cuando estado === 'pagado'
 
 export const ESTADOS_PAGO = [
   { value: 'pagado', label: 'Pagado' },
@@ -31,24 +34,26 @@ const ESTADOS_PAGO_VALUES = ESTADOS_PAGO.map((item) => item.value) // Lista de c
 
 // Normaliza un método de pago (minúsculas, sin tildes y guion bajo) para compatibilidad con datos previos.
 function normalizeMetodoValue(value) {
-  return String(value || '')
+  if (value === null || value === undefined) return ''
+  const normalized = String(value)
     .trim()
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, '_')
+
+  return normalized === 'sin_definir' ? '' : normalized
 }
 
 const INPUT_BASE_CLASS =
-  'h-10 min-w-0 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500' // Clase base compartida para inputs y selects
+  'h-10 min-w-0 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500'
 
 const INPUT_OK_CLASS =
-  'border-slate-200 focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/20' // Estilo normal sin error de validación
+  'border-slate-200 focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/20'
 
 const INPUT_ERROR_CLASS =
-  'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500' // Estilo visual cuando el campo tiene un error
+  'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500'
 
-// Devuelve la fecha local de hoy en formato YYYY-MM-DD para el input date.
 function getTodayInputDate() {
   const now = new Date()
   const year = now.getFullYear()
@@ -57,7 +62,6 @@ function getTodayInputDate() {
   return `${year}-${month}-${day}`
 }
 
-// Convierte un valor fecha_pago (date o timestamptz) al formato YYYY-MM-DD sin desfase horario.
 function toDateInputValue(value) {
   if (!value) return getTodayInputDate()
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
@@ -71,7 +75,6 @@ function toDateInputValue(value) {
   return `${year}-${month}-${day}`
 }
 
-// Formatea la etiqueta de un turno para mostrarla en el selector opcional.
 function formatTurnoOption(turno) {
   const fecha = turno.fecha_hora ? new Date(turno.fecha_hora) : null
   const fechaTexto =
@@ -89,9 +92,9 @@ function formatTurnoOption(turno) {
   return `${fechaTexto}${tratamiento}${estado}`
 }
 
-// Arma el estado inicial del formulario según si se está creando o editando un pago.
 function buildInitialForm(pago, defaultSucursalId) {
   if (pago) {
+    const metodoNorm = normalizeMetodoValue(pago.metodo_pago)
     return {
       paciente_id: pago.paciente_id ? String(pago.paciente_id) : '',
       turno_id: pago.turno_id ? String(pago.turno_id) : '',
@@ -101,7 +104,7 @@ function buildInitialForm(pago, defaultSucursalId) {
           ? String(defaultSucursalId)
           : '',
       monto: pago.monto !== null && pago.monto !== undefined ? String(pago.monto) : '',
-      metodo_pago: normalizeMetodoValue(pago.metodo_pago) || 'efectivo',
+      metodo_pago: metodoNorm || 'sin_definir',
       estado: String(pago.estado || 'pagado').trim().toLowerCase(),
       fecha_pago: toDateInputValue(pago.fecha_pago),
       notas: pago.notas || '',
@@ -120,9 +123,8 @@ function buildInitialForm(pago, defaultSucursalId) {
   }
 }
 
-// Valida todos los campos obligatorios del formulario de pago y devuelve errores por campo.
 function validateForm(values) {
-  const errors = {} // Diccionario con mensajes de error en español por nombre de campo
+  const errors = {}
 
   if (!values.paciente_id) {
     errors.paciente_id = 'Seleccioná un paciente.'
@@ -139,12 +141,17 @@ function validateForm(values) {
     errors.monto = 'El monto debe ser un número mayor a 0.'
   }
 
-  if (!METODOS_PAGO_VALUES.includes(values.metodo_pago)) {
-    errors.metodo_pago = 'Seleccioná un método de pago válido.'
-  }
-
   if (!ESTADOS_PAGO_VALUES.includes(values.estado)) {
     errors.estado = 'Seleccioná un estado válido.'
+  }
+
+  const metodoNorm = normalizeMetodoValue(values.metodo_pago)
+  if (values.estado === 'pagado') {
+    if (!METODOS_PAGO_COBRO_VALUES.includes(metodoNorm)) {
+      errors.metodo_pago = 'Seleccioná un método de pago para un pago cobrado.'
+    }
+  } else if (metodoNorm && !METODOS_PAGO_COBRO_VALUES.includes(metodoNorm)) {
+    errors.metodo_pago = 'Seleccioná un método de pago válido.'
   }
 
   if (!values.fecha_pago) {
@@ -154,7 +161,6 @@ function validateForm(values) {
   return errors
 }
 
-// Modal reutilizable para registrar o editar un pago en la tabla `pagos`.
 export default function PagoFormModal({
   open,
   pago,
@@ -165,46 +171,49 @@ export default function PagoFormModal({
   onClose,
   onSaved,
 }) {
-  // =========================================================
-  // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
-  // =========================================================
+  const isEditing = Boolean(pago?.id)
+  const [form, setForm] = useState(() => buildInitialForm(pago, defaultSucursalId))
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  const isEditing = Boolean(pago?.id) // Indica si estamos editando un registro existente
-  const [form, setForm] = useState(() => buildInitialForm(pago, defaultSucursalId)) // Valores actuales del formulario
-  const [fieldErrors, setFieldErrors] = useState({}) // Errores de validación mostrados bajo cada campo
-  const [saving, setSaving] = useState(false) // Bloquea botones mientras se guarda en Supabase
-  const [error, setError] = useState('') // Error general devuelto por Supabase o RLS
-
-  // Filtra los turnos disponibles mostrando únicamente los del paciente elegido.
   const turnosDelPaciente = useMemo(() => {
     if (!form.paciente_id) return []
     const pacienteId = Number(form.paciente_id)
     return turnos.filter((turno) => Number(turno.paciente_id) === pacienteId)
   }, [turnos, form.paciente_id])
 
-  // =========================================================
-  // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
-  // =========================================================
-
-  // Actualiza un campo, limpia su error en vivo y resetea turno_id si cambia el paciente.
   function handleChange(field, value) {
-    setForm((prev) => ({
-      ...prev,
-      [field]: value,
-      ...(field === 'paciente_id' ? { turno_id: '' } : {}),
-    }))
+    setForm((prev) => {
+      const next = {
+        ...prev,
+        [field]: value,
+        ...(field === 'paciente_id' ? { turno_id: '' } : {}),
+      }
+
+      if (field === 'estado') {
+        if (value === 'pendiente' || value === 'anulado') {
+          if (!prev.metodo_pago || prev.metodo_pago === 'efectivo') {
+            next.metodo_pago = 'sin_definir'
+          }
+        } else if (value === 'pagado' && (!prev.metodo_pago || prev.metodo_pago === 'sin_definir')) {
+          next.metodo_pago = 'efectivo'
+        }
+      }
+
+      return next
+    })
 
     setFieldErrors((prev) => {
-      if (!prev[field]) return prev
       const next = { ...prev }
       delete next[field]
+      if (field === 'estado') delete next.metodo_pago
       return next
     })
 
     if (error) setError('')
   }
 
-  // Valida en vivo el monto apenas cambia para ofrecer retroalimentación inmediata.
   function handleMontoChange(value) {
     setForm((prev) => ({ ...prev, monto: value }))
     if (error) setError('')
@@ -223,7 +232,6 @@ export default function PagoFormModal({
     })
   }
 
-  // Valida y guarda el pago en Supabase (INSERT o UPDATE) encadenando .select() para detectar bloqueos RLS.
   async function handleSubmit(e) {
     e.preventDefault()
 
@@ -231,13 +239,16 @@ export default function PagoFormModal({
     setFieldErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
+    const estadoNorm = String(form.estado).trim().toLowerCase()
+    const metodoNorm = normalizeMetodoValue(form.metodo_pago)
+
     const payload = {
       paciente_id: Number(form.paciente_id),
       turno_id: form.turno_id ? Number(form.turno_id) : null,
       sucursal_id: Number(form.sucursal_id),
       monto: Number(form.monto),
-      metodo_pago: normalizeMetodoValue(form.metodo_pago),
-      estado: String(form.estado).trim().toLowerCase(),
+      metodo_pago: estadoNorm === 'pagado' ? metodoNorm : metodoNorm || null,
+      estado: estadoNorm,
       fecha_pago: form.fecha_pago,
       notas: form.notas.trim() || null,
     }
@@ -281,10 +292,6 @@ export default function PagoFormModal({
 
     onSaved(data[0], isEditing)
   }
-
-  // =========================================================
-  // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
-  // =========================================================
 
   return (
     <CatalogoModal
@@ -333,7 +340,7 @@ export default function PagoFormModal({
         )}
       </div>
 
-      {/* Turno asociado (opcional, filtrado por el paciente elegido) */}
+      {/* Turno asociado */}
       <div>
         <label
           htmlFor="pago-turno"
@@ -455,7 +462,12 @@ export default function PagoFormModal({
             htmlFor="pago-metodo"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
-            Método <span className="text-red-500">*</span>
+            Método{' '}
+            {form.estado === 'pagado' ? (
+              <span className="text-red-500">*</span>
+            ) : (
+              <span className="text-xs font-normal text-slate-400">(opcional)</span>
+            )}
           </label>
           <select
             id="pago-metodo"

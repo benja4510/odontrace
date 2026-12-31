@@ -2,7 +2,7 @@
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
-import { useEffect, useMemo, useState } from 'react' // Hooks para carga inicial, filtros y estado de UI
+import { useEffect, useMemo, useState } from "react"; // Hooks para carga inicial, filtros y estado de UI
 import {
   Clock, // Ícono de la tarjeta Pendiente de cobro
   Loader2, // Indicador giratorio mientras se consultan datos
@@ -13,16 +13,19 @@ import {
   Search, // Ícono del buscador
   Trash2, // Ícono del botón Eliminar
   Wallet, // Ícono de la tarjeta Total cobrado
-} from 'lucide-react'
-import { supabase } from '../../supabaseClient' // Cliente de Supabase conectado al proyecto
-import { useSede } from '../../context/SedeContext' // Contexto global para leer la sede activa
+} from "lucide-react";
+import { supabase } from "../../supabaseClient"; // Cliente de Supabase conectado al proyecto
+import { useSede } from "../../context/SedeContext"; // Contexto global para leer la sede activa
 import PagoFormModal, {
   ESTADOS_PAGO,
   METODOS_PAGO,
-} from '../../components/facturacion/PagoFormModal' // Modal y catálogos de estados/métodos de pago
-import CatalogoConfirmModal from '../../components/catalogos/CatalogoConfirmModal' // Modal de confirmación de borrado
-import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de errores de Supabase
-import { formatARS, formatSupabaseError } from '../../components/catalogos/utils' // Helpers compartidos de formato
+} from "../../components/facturacion/PagoFormModal"; // Modal y catálogos de estados/métodos de pago
+import CatalogoConfirmModal from "../../components/catalogos/CatalogoConfirmModal"; // Modal de confirmación de borrado
+import ErrorAlert from "../../components/catalogos/ErrorAlert"; // Banner de errores de Supabase
+import {
+  formatARS,
+  formatSupabaseError,
+} from "../../components/catalogos/utils"; // Helpers compartidos de formato
 
 // =========================================================
 // BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
@@ -41,58 +44,62 @@ const PAGOS_SELECT = `
   pacientes(id, nombre, apellido, dni),
   sucursales(id, nombre),
   turnos(id, fecha_hora, estado, tratamientos(nombre))
-` // Campos y relaciones traídas desde Supabase para cada pago
+`; // Campos y relaciones traídas desde Supabase para cada pago
 
 const ESTADO_BADGE_CLASS = {
   pagado:
-    'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
+    "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30",
   pendiente:
-    'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
+    "bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
   anulado:
-    'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',
-} // Clases visuales por estado normalizado en modo claro y oscuro
+    "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30",
+}; // Clases visuales por estado normalizado en modo claro y oscuro
 
-const ESTADO_LABELS = Object.fromEntries(ESTADOS_PAGO.map((item) => [item.value, item.label])) // Etiquetas legibles de estado
-const METODO_LABELS = Object.fromEntries(METODOS_PAGO.map((item) => [item.value, item.label])) // Etiquetas legibles de método de pago
+const ESTADO_LABELS = Object.fromEntries(
+  ESTADOS_PAGO.map((item) => [item.value, item.label]),
+); // Etiquetas legibles de estado
+const METODO_LABELS = Object.fromEntries(
+  METODOS_PAGO.map((item) => [item.value, item.label]),
+); // Etiquetas legibles de método de pago
 
 // Normaliza un método de pago (minúsculas, sin tildes y guion bajo) para comparar filtros y mostrar etiquetas.
 function normalizeMetodo(value) {
-  return String(value || '')
+  return String(value || "")
     .trim()
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, '_')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "_");
 }
 
 // Formatea fecha_pago (date o timestamptz) en DD/MM/YYYY evitando desfases horarios.
 function formatFechaPago(value) {
-  if (!value) return '—'
+  if (!value) return "—";
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [year, month, day] = value.split('-')
-    return `${day}/${month}/${year}`
+    const [year, month, day] = value.split("-");
+    return `${day}/${month}/${year}`;
   }
 
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) return '—'
-  return parsed.toLocaleDateString('es-AR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "—";
+  return parsed.toLocaleDateString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 }
 
 // Normaliza texto para comparar nombres de sede y realizar búsquedas sin distinguir mayúsculas.
 function normalizeText(value) {
-  return String(value || '')
+  return String(value || "")
     .trim()
-    .toLowerCase()
+    .toLowerCase();
 }
 
 // Devuelve el nombre completo del paciente vinculado a un pago.
 function getPacienteNombre(pago) {
-  if (!pago?.pacientes) return 'Paciente sin identificar'
-  return `${pago.pacientes.apellido}, ${pago.pacientes.nombre}`
+  if (!pago?.pacientes) return "Paciente sin identificar";
+  return `${pago.pacientes.apellido}, ${pago.pacientes.nombre}`;
 }
 
 // Pantalla principal del módulo de Facturación y Caja conectada a Supabase.
@@ -101,147 +108,168 @@ export default function FacturacionPage() {
   // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
   // =========================================================
 
-  const { sede } = useSede() // Nombre de la sede seleccionada en la barra superior
-  const [pagos, setPagos] = useState([]) // Listado completo de pagos traídos desde Supabase
-  const [pacientes, setPacientes] = useState([]) // Catálogo de pacientes para el selector del modal
-  const [turnos, setTurnos] = useState([]) // Catálogo de turnos para vincular opcionalmente
-  const [sucursales, setSucursales] = useState([]) // Catálogo de sucursales para filtrar por sede activa
-  const [loading, setLoading] = useState(true) // Indica si se están cargando los datos iniciales
-  const [error, setError] = useState('') // Mensaje exacto de error si falla una consulta
-  const [reloadTick, setReloadTick] = useState(0) // Contador para disparar recargas manuales
+  const { sede } = useSede(); // Nombre de la sede seleccionada en la barra superior
+  const [pagos, setPagos] = useState([]); // Listado completo de pagos traídos desde Supabase
+  const [pacientes, setPacientes] = useState([]); // Catálogo de pacientes para el selector del modal
+  const [turnos, setTurnos] = useState([]); // Catálogo de turnos para vincular opcionalmente
+  const [sucursales, setSucursales] = useState([]); // Catálogo de sucursales para filtrar por sede activa
+  const [loading, setLoading] = useState(true); // Indica si se están cargando los datos iniciales
+  const [error, setError] = useState(""); // Mensaje exacto de error si falla una consulta
+  const [reloadTick, setReloadTick] = useState(0); // Contador para disparar recargas manuales
 
-  const [search, setSearch] = useState('') // Texto de búsqueda por paciente o notas
-  const [filtroEstado, setFiltroEstado] = useState('Todos') // Filtro rápido por estado del pago
-  const [filtroMetodo, setFiltroMetodo] = useState('Todos') // Filtro rápido por método de pago
+  const [search, setSearch] = useState(""); // Texto de búsqueda por paciente o notas
+  const [filtroEstado, setFiltroEstado] = useState("Todos"); // Filtro rápido por estado del pago
+  const [filtroMetodo, setFiltroMetodo] = useState("Todos"); // Filtro rápido por método de pago
 
-  const [modalOpen, setModalOpen] = useState(false) // Controla la apertura de PagoFormModal
-  const [editingPago, setEditingPago] = useState(null) // Pago seleccionado para editar (null si es nuevo)
-  const [modalKey, setModalKey] = useState(0) // Fuerza reinicio limpio del formulario al abrir el modal
+  const [modalOpen, setModalOpen] = useState(false); // Controla la apertura de PagoFormModal
+  const [editingPago, setEditingPago] = useState(null); // Pago seleccionado para editar (null si es nuevo)
+  const [modalKey, setModalKey] = useState(0); // Fuerza reinicio limpio del formulario al abrir el modal
 
-  const [deletingPago, setDeletingPago] = useState(null) // Pago seleccionado para confirmar eliminación
-  const [deleting, setDeleting] = useState(false) // Bloquea botones mientras se elimina en Supabase
-  const [deleteError, setDeleteError] = useState('') // Error específico dentro del modal de confirmación
+  const [deletingPago, setDeletingPago] = useState(null); // Pago seleccionado para confirmar eliminación
+  const [deleting, setDeleting] = useState(false); // Bloquea botones mientras se elimina en Supabase
+  const [deleteError, setDeleteError] = useState(""); // Error específico dentro del modal de confirmación
 
   // Carga pagos, pacientes, turnos y sucursales al montar o al presionar Actualizar.
   useEffect(() => {
-    let active = true
+    let active = true;
 
     // Consulta en paralelo todas las tablas necesarias para el módulo de Facturación.
     async function loadData() {
-      setLoading(true)
-      setError('')
+      setLoading(true);
+      setError("");
 
-      const [pagosRes, pacientesRes, turnosRes, sucursalesRes] = await Promise.all([
-        supabase
-          .from('pagos')
-          .select(PAGOS_SELECT)
-          .order('fecha_pago', { ascending: false })
-          .order('id', { ascending: false }),
-        supabase
-          .from('pacientes')
-          .select('id, nombre, apellido, dni')
-          .order('apellido', { ascending: true })
-          .order('nombre', { ascending: true }),
-        supabase
-          .from('turnos')
-          .select('id, paciente_id, fecha_hora, estado, tratamientos(nombre)')
-          .order('fecha_hora', { ascending: false }),
-        supabase
-          .from('sucursales')
-          .select('id, nombre, activa')
-          .order('nombre', { ascending: true }),
-      ])
+      const [pagosRes, pacientesRes, turnosRes, sucursalesRes] =
+        await Promise.all([
+          supabase
+            .from("pagos")
+            .select(PAGOS_SELECT)
+            .order("fecha_pago", { ascending: false })
+            .order("id", { ascending: false }),
+          supabase
+            .from("pacientes")
+            .select("id, nombre, apellido, dni")
+            .order("apellido", { ascending: true })
+            .order("nombre", { ascending: true }),
+          supabase
+            .from("turnos")
+            .select("id, paciente_id, fecha_hora, estado, tratamientos(nombre)")
+            .order("fecha_hora", { ascending: false }),
+          supabase
+            .from("sucursales")
+            .select("id, nombre, activa")
+            .order("nombre", { ascending: true }),
+        ]);
 
-      if (!active) return
+      if (!active) return;
 
       const firstError =
-        pagosRes.error || pacientesRes.error || turnosRes.error || sucursalesRes.error
+        pagosRes.error ||
+        pacientesRes.error ||
+        turnosRes.error ||
+        sucursalesRes.error;
 
       if (firstError) {
-        setError(formatSupabaseError(firstError))
+        setError(formatSupabaseError(firstError));
       }
 
-      if (!pagosRes.error) setPagos(pagosRes.data || [])
-      if (!pacientesRes.error) setPacientes(pacientesRes.data || [])
-      if (!turnosRes.error) setTurnos(turnosRes.data || [])
-      if (!sucursalesRes.error) setSucursales(sucursalesRes.data || [])
+      if (!pagosRes.error) setPagos(pagosRes.data || []);
+      if (!pacientesRes.error) setPacientes(pacientesRes.data || []);
+      if (!turnosRes.error) setTurnos(turnosRes.data || []);
+      if (!sucursalesRes.error) setSucursales(sucursalesRes.data || []);
 
-      setLoading(false)
+      setLoading(false);
     }
 
-    loadData()
+    loadData();
     return () => {
-      active = false
-    }
-  }, [reloadTick])
+      active = false;
+    };
+  }, [reloadTick]);
 
   // Identifica el registro de sucursal en Supabase correspondiente a la sede activa del contexto.
   const sucursalActiva = useMemo(() => {
-    const sedeNorm = normalizeText(sede)
-    if (!sedeNorm || sucursales.length === 0) return null
+    const sedeNorm = normalizeText(sede);
+    if (!sedeNorm || sucursales.length === 0) return null;
 
-    const exacta = sucursales.find((item) => normalizeText(item.nombre) === sedeNorm)
-    if (exacta) return exacta
+    const exacta = sucursales.find(
+      (item) => normalizeText(item.nombre) === sedeNorm,
+    );
+    if (exacta) return exacta;
 
     return (
       sucursales.find((item) => {
-        const nombreNorm = normalizeText(item.nombre)
-        return nombreNorm.includes(sedeNorm) || sedeNorm.includes(nombreNorm)
+        const nombreNorm = normalizeText(item.nombre);
+        return nombreNorm.includes(sedeNorm) || sedeNorm.includes(nombreNorm);
       }) || null
-    )
-  }, [sucursales, sede])
+    );
+  }, [sucursales, sede]);
 
   // Filtra pagos por sede activa, texto de búsqueda, estado y método de pago.
   const pagosVisibles = useMemo(() => {
-    const term = normalizeText(search)
+    const term = normalizeText(search);
 
     return pagos.filter((pago) => {
-      if (sucursalActiva && Number(pago.sucursal_id) !== Number(sucursalActiva.id)) {
-        return false
+      if (
+        sucursalActiva &&
+        Number(pago.sucursal_id) !== Number(sucursalActiva.id)
+      ) {
+        return false;
       }
 
-      if (filtroEstado !== 'Todos' && normalizeText(pago.estado) !== filtroEstado) {
-        return false
+      if (
+        filtroEstado !== "Todos" &&
+        normalizeText(pago.estado) !== filtroEstado
+      ) {
+        return false;
       }
 
-      if (filtroMetodo !== 'Todos' && normalizeMetodo(pago.metodo_pago) !== filtroMetodo) {
-        return false
+      if (
+        filtroMetodo !== "Todos" &&
+        normalizeMetodo(pago.metodo_pago) !== filtroMetodo
+      ) {
+        return false;
       }
 
       if (term) {
-        const pacienteNombre = normalizeText(getPacienteNombre(pago))
-        const pacienteDni = normalizeText(pago.pacientes?.dni)
-        const notas = normalizeText(pago.notas)
-        if (!pacienteNombre.includes(term) && !pacienteDni.includes(term) && !notas.includes(term)) {
-          return false
+        const pacienteNombre = normalizeText(getPacienteNombre(pago));
+        const pacienteDni = normalizeText(pago.pacientes?.dni);
+        const notas = normalizeText(pago.notas);
+        if (
+          !pacienteNombre.includes(term) &&
+          !pacienteDni.includes(term) &&
+          !notas.includes(term)
+        ) {
+          return false;
         }
       }
 
-      return true
-    })
-  }, [pagos, sucursalActiva, filtroEstado, filtroMetodo, search])
+      return true;
+    });
+  }, [pagos, sucursalActiva, filtroEstado, filtroMetodo, search]);
 
   // Calcula los totales de las 3 tarjetas resumen sobre los registros visibles.
   const resumen = useMemo(() => {
-    let totalCobrado = 0
-    let pendienteCobro = 0
+    let totalCobrado = 0;
+    let pendienteCobro = 0;
 
     for (const pago of pagosVisibles) {
-      const monto = Number(pago.monto) || 0
-      const estadoNorm = normalizeText(pago.estado)
-      if (estadoNorm === 'pagado') totalCobrado += monto
-      else if (estadoNorm === 'pendiente') pendienteCobro += monto
+      const monto = Number(pago.monto) || 0;
+      const estadoNorm = normalizeText(pago.estado);
+      if (estadoNorm === "pagado") totalCobrado += monto;
+      else if (estadoNorm === "pendiente") pendienteCobro += monto;
     }
 
     return {
       totalCobrado,
       pendienteCobro,
       cantidad: pagosVisibles.length,
-    }
-  }, [pagosVisibles])
+    };
+  }, [pagosVisibles]);
 
   const hayFiltrosActivos =
-    Boolean(search.trim()) || filtroEstado !== 'Todos' || filtroMetodo !== 'Todos' // Permite mostrar botón de limpiar filtros
+    Boolean(search.trim()) ||
+    filtroEstado !== "Todos" ||
+    filtroMetodo !== "Todos"; // Permite mostrar botón de limpiar filtros
 
   // =========================================================
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
@@ -249,27 +277,27 @@ export default function FacturacionPage() {
 
   // Fuerza una nueva consulta de pagos y catálogos en Supabase.
   function handleRefresh() {
-    setReloadTick((prev) => prev + 1)
+    setReloadTick((prev) => prev + 1);
   }
 
   // Abre el modal vacío para registrar un nuevo pago preseleccionando la sede activa.
   function handleOpenCreate() {
-    setEditingPago(null)
-    setModalKey((prev) => prev + 1)
-    setModalOpen(true)
+    setEditingPago(null);
+    setModalKey((prev) => prev + 1);
+    setModalOpen(true);
   }
 
   // Abre el modal precargado para editar un pago existente.
   function handleOpenEdit(pago) {
-    setEditingPago(pago)
-    setModalKey((prev) => prev + 1)
-    setModalOpen(true)
+    setEditingPago(pago);
+    setModalKey((prev) => prev + 1);
+    setModalOpen(true);
   }
 
   // Cierra el modal de alta/edición.
   function handleCloseModal() {
-    setModalOpen(false)
-    setEditingPago(null)
+    setModalOpen(false);
+    setEditingPago(null);
   }
 
   // Actualiza la lista local inmediatamente después de insertar o editar un pago.
@@ -277,60 +305,62 @@ export default function FacturacionPage() {
     setPagos((prev) => {
       const next = wasEditing
         ? prev.map((item) => (item.id === savedPago.id ? savedPago : item))
-        : [savedPago, ...prev]
+        : [savedPago, ...prev];
 
       return [...next].sort((a, b) => {
-        const fechaCmp = String(b.fecha_pago || '').localeCompare(String(a.fecha_pago || ''))
-        if (fechaCmp !== 0) return fechaCmp
-        return Number(b.id) - Number(a.id)
-      })
-    })
-    setModalOpen(false)
-    setEditingPago(null)
+        const fechaCmp = String(b.fecha_pago || "").localeCompare(
+          String(a.fecha_pago || ""),
+        );
+        if (fechaCmp !== 0) return fechaCmp;
+        return Number(b.id) - Number(a.id);
+      });
+    });
+    setModalOpen(false);
+    setEditingPago(null);
   }
 
   // Abre la confirmación de borrado para el pago elegido.
   function handleAskDelete(pago) {
-    setDeleteError('')
-    setDeletingPago(pago)
+    setDeleteError("");
+    setDeletingPago(pago);
   }
 
   // Elimina el pago en Supabase encadenando .select('id') para confirmar el permiso RLS.
   async function handleConfirmDelete() {
-    if (!deletingPago) return
+    if (!deletingPago) return;
 
-    setDeleting(true)
-    setDeleteError('')
+    setDeleting(true);
+    setDeleteError("");
 
     const { data, error: supabaseError } = await supabase
-      .from('pagos')
+      .from("pagos")
       .delete()
-      .eq('id', deletingPago.id)
-      .select('id')
+      .eq("id", deletingPago.id)
+      .select("id");
 
-    setDeleting(false)
+    setDeleting(false);
 
     if (supabaseError) {
-      setDeleteError(formatSupabaseError(supabaseError))
-      return
+      setDeleteError(formatSupabaseError(supabaseError));
+      return;
     }
 
     if (!data || data.length === 0) {
       setDeleteError(
-        'No se pudo eliminar el pago. Verificá los permisos de Supabase (RLS).',
-      )
-      return
+        "No se pudo eliminar el pago. Verificá los permisos de Supabase (RLS).",
+      );
+      return;
     }
 
-    setPagos((prev) => prev.filter((item) => item.id !== deletingPago.id))
-    setDeletingPago(null)
+    setPagos((prev) => prev.filter((item) => item.id !== deletingPago.id));
+    setDeletingPago(null);
   }
 
   // Restablece los filtros de búsqueda, estado y método de pago.
   function handleClearFilters() {
-    setSearch('')
-    setFiltroEstado('Todos')
-    setFiltroMetodo('Todos')
+    setSearch("");
+    setFiltroEstado("Todos");
+    setFiltroMetodo("Todos");
   }
 
   // =========================================================
@@ -346,8 +376,11 @@ export default function FacturacionPage() {
             Facturación y Caja
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Mostrando movimientos de{' '}
-            <span className="font-medium text-slate-700 dark:text-slate-200">{sede}</span>.
+            Mostrando movimientos de{" "}
+            <span className="font-medium text-slate-700 dark:text-slate-200">
+              {sede}
+            </span>
+            .
           </p>
         </div>
 
@@ -358,7 +391,7 @@ export default function FacturacionPage() {
             disabled={loading}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             <span>Actualizar</span>
           </button>
           <button
@@ -373,12 +406,13 @@ export default function FacturacionPage() {
       </div>
 
       {/* Alerta de error general si falla Supabase */}
-      {error && <ErrorAlert message={error} onClose={() => setError('')} />}
+      {error && <ErrorAlert message={error} onClose={() => setError("")} />}
 
       {/* Aviso discreto si la sede activa no coincide con un registro de sucursales */}
       {!loading && sucursales.length > 0 && !sucursalActiva && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200">
-          No se encontró una sucursal con el nombre &ldquo;{sede}&rdquo; en Catálogos; se muestran los movimientos disponibles.
+          No se encontró una sucursal con el nombre &ldquo;{sede}&rdquo; en
+          Catálogos; se muestran los movimientos disponibles.
         </div>
       )}
 
@@ -496,12 +530,12 @@ export default function FacturacionPage() {
             <div>
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                 {hayFiltrosActivos
-                  ? 'No hay pagos que coincidan con los filtros.'
-                  : 'Todavía no hay pagos registrados en esta sede.'}
+                  ? "No hay pagos que coincidan con los filtros."
+                  : "Todavía no hay pagos registrados en esta sede."}
               </p>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {hayFiltrosActivos
-                  ? 'Probá cambiar la búsqueda o limpiar los filtros aplicados.'
+                  ? "Probá cambiar la búsqueda o limpiar los filtros aplicados."
                   : 'Usá el botón "+ Registrar pago" para cargar el primer movimiento.'}
               </p>
             </div>
@@ -530,11 +564,11 @@ export default function FacturacionPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {pagosVisibles.map((pago) => {
-                  const estadoNorm = normalizeText(pago.estado)
+                  const estadoNorm = normalizeText(pago.estado);
                   const badgeClass =
                     ESTADO_BADGE_CLASS[estadoNorm] ||
-                    'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300'
-                  const estadoLabel = ESTADO_LABELS[estadoNorm] || pago.estado
+                    "bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300";
+                  const estadoLabel = ESTADO_LABELS[estadoNorm] || pago.estado;
 
                   return (
                     <tr
@@ -547,7 +581,9 @@ export default function FacturacionPage() {
                         </p>
                         {(pago.notas || pago.pacientes?.dni) && (
                           <p className="mt-0.5 max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">
-                            {pago.notas ? pago.notas : `DNI ${pago.pacientes.dni}`}
+                            {pago.notas
+                              ? pago.notas
+                              : `DNI ${pago.pacientes.dni}`}
                           </p>
                         )}
                       </td>
@@ -555,7 +591,12 @@ export default function FacturacionPage() {
                         {formatFechaPago(pago.fecha_pago)}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-slate-600 dark:text-slate-300">
-                        {METODO_LABELS[normalizeMetodo(pago.metodo_pago)] || pago.metodo_pago}
+                        {(() => {
+                          const metodoNorm = normalizeMetodo(pago.metodo_pago);
+                          if (!metodoNorm || metodoNorm === "sin_definir")
+                            return "Sin definir";
+                          return METODO_LABELS[metodoNorm] || pago.metodo_pago;
+                        })()}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
                         {formatARS(pago.monto)}
@@ -590,7 +631,7 @@ export default function FacturacionPage() {
                         </div>
                       </td>
                     </tr>
-                  )
+                  );
                 })}
               </tbody>
             </table>
@@ -604,7 +645,7 @@ export default function FacturacionPage() {
           key={modalKey}
           open={modalOpen}
           pago={editingPago}
-          defaultSucursalId={sucursalActiva?.id || ''}
+          defaultSucursalId={sucursalActiva?.id || ""}
           pacientes={pacientes}
           turnos={turnos}
           sucursales={sucursales}
@@ -620,19 +661,19 @@ export default function FacturacionPage() {
         description={
           deletingPago
             ? `¿Seguro que querés eliminar el pago de ${formatARS(deletingPago.monto)} de ${getPacienteNombre(deletingPago)}? Esta acción no se puede deshacer.`
-            : ''
+            : ""
         }
         confirmLabel="Eliminar"
         loading={deleting}
         error={deleteError}
         onClose={() => {
           if (!deleting) {
-            setDeletingPago(null)
-            setDeleteError('')
+            setDeletingPago(null);
+            setDeleteError("");
           }
         }}
         onConfirm={handleConfirmDelete}
       />
     </div>
-  )
+  );
 }

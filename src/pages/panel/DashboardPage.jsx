@@ -397,19 +397,19 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* KPI 2: Pacientes activos */}
+        {/* KPI 2: Pacientes registrados */}
         <div className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                Pacientes activos
+               Pacientes registrados
               </p>
               {loading ? (
-                <div className="mt-2.5 h-8 w-16 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+               <div className="mt-2.5 h-8 w-16 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
               ) : (
-                <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-                  {pacientesCount}
-                </p>
+              <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+               {pacientesCount}
+              </p>
               )}
             </div>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -622,7 +622,7 @@ export default function DashboardPage() {
               Últimos movimientos de caja
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Últimos 5 pagos registrados en {sede}
+              Movimientos recientes de caja en {sede}
             </p>
           </div>
           <Link

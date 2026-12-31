@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { supabase } from '../supabaseClient'
 
 const REMEMBER_EMAIL_KEY = 'odontrace_login_email'
 
@@ -10,6 +11,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [sendingReset, setSendingReset] = useState(false)
+  const [resetMessage, setResetMessage] = useState('')
+  const [resetError, setResetError] = useState('')
 
   useEffect(() => {
     const prevHtmlBg = document.documentElement.style.backgroundColor
@@ -57,6 +61,34 @@ export default function LoginPage() {
 
     // Ingreso temporal: en el Paso 8 se reemplaza por supabase.auth.signInWithPassword
     navigate('/panel')
+  }
+
+  async function handleForgotPassword() {
+    const cleanEmail = email.trim()
+    setResetMessage('')
+    setResetError('')
+
+    if (!cleanEmail) {
+      setResetError('Ingresá tu correo arriba para enviarte el enlace de recuperación.')
+      return
+    }
+
+    setSendingReset(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: `${window.location.origin}/login`,
+    })
+    setSendingReset(false)
+
+    if (error) {
+      setResetError(
+        'No pudimos enviar el correo en este momento. Verificá la dirección e intentá de nuevo.',
+      )
+      return
+    }
+
+    setResetMessage(
+      'Si el correo está registrado, te enviamos un enlace para restablecer la contraseña.',
+    )
   }
 
   return (
@@ -191,7 +223,11 @@ export default function LoginPage() {
                     type="email"
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      if (resetError) setResetError('')
+                      if (resetMessage) setResetMessage('')
+                    }}
                     placeholder="usuario@grupodentalalba.com"
                     className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
                   />
@@ -237,7 +273,7 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Recordarme */}
+              {/* Recordarme y recuperación */}
               <div className="flex items-center justify-between pt-1 text-xs">
                 <label className="flex cursor-pointer items-center gap-2 text-slate-600 dark:text-slate-300">
                   <input
@@ -248,10 +284,32 @@ export default function LoginPage() {
                   />
                   Recordarme
                 </label>
-                <span className="font-medium text-[#1E3A5F] dark:text-sky-300">
-                  Acceso interno
-                </span>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={sendingReset}
+                  className="cursor-pointer font-medium text-[#1E3A5F] transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60 dark:text-sky-300"
+                >
+                  {sendingReset ? 'Enviando...' : '¿Olvidaste tu contraseña?'}
+                </button>
               </div>
+
+              {resetError && (
+                <p
+                  role="alert"
+                  className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300"
+                >
+                  {resetError}
+                </p>
+              )}
+              {resetMessage && (
+                <p
+                  role="status"
+                  className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                >
+                  {resetMessage}
+                </p>
+              )}
 
               {/* Botón principal */}
               <button

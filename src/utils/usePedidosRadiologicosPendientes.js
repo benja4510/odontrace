@@ -2,7 +2,7 @@
 // BLOQUE 1: IMPORTS
 // =========================================================
 
-import { useCallback, useEffect, useState } from 'react' // Hooks de React para sincronizar consultas y suscripciones
+import { useCallback, useEffect, useId, useState } from 'react' // Hooks de React para sincronizar consultas, IDs y suscripciones
 import { supabase } from '../supabaseClient' // Cliente de conexión con Supabase
 
 // =========================================================
@@ -11,6 +11,7 @@ import { supabase } from '../supabaseClient' // Cliente de conexión con Supabas
 
 // Consulta y escucha en tiempo real los estudios radiológicos pendientes destinados a la sede activa.
 export function usePedidosRadiologicosPendientes(sedeActiva) {
+  const hookInstanceId = useId().replace(/:/g, '') // Evita colisiones de canal Realtime en StrictMode o re-montajes
   const [pedidos, setPedidos] = useState([]) // Lista de pedidos pendientes para la sede actual
   const [loading, setLoading] = useState(false) // Indica si hay una consulta en curso
 
@@ -22,47 +23,78 @@ export function usePedidosRadiologicosPendientes(sedeActiva) {
 
     setLoading(true)
 
-    const { data, error } = await supabase
-      .from('estudios_radiologicos')
-      .select(
-        'id, paciente_id, sede_origen, sede_destino, tipo_estudio, nombre_archivo, notas, created_at, pacientes(id, nombre, apellido)',
-      )
-      .eq('sede_destino', sedeActiva)
-      .eq('estado_pedido', 'pendiente')
-      .order('created_at', { ascending: false })
-      .limit(20)
+    try {
+      const { data, error } = await supabase
+        .from('estudios_radiologicos')
+        .select(
+          'id, paciente_id, sede_origen, sede_destino, tipo_estudio, nombre_archivo, notas, created_at, pacientes(id, nombre, apellido)',
+        )
+        .eq('sede_destino', sedeActiva)
+        .eq('estado_pedido', 'pendiente')
+        .order('created_at', { ascending: false })
+        .limit(20)
 
-    if (!error) {
-      setPedidos(data || [])
+      if (!error) {
+        setPedidos(data || [])
+      }
+    } catch {
+      // Evita que un fallo de red o RLS tumbe el renderizado del layout
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }, [sedeActiva])
 
   useEffect(() => {
+    let cancelled = false
     refrescar()
-    if (!sedeActiva) return
 
-    const channel = supabase
-      .channel(`pedidos-sede-${sedeActiva}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'estudios_radiologicos',
-          filter: `sede_destino=eq.${sedeActiva}`,
-        },
-        () => {
+    if (!sedeActiva || typeof supabase?.channel !== 'function') return undefined
+
+    let channel = null
+
+    try {
+      const channelName = `pedidos-sede-${hookInstanceId}-${Date.now()}`
+      channel = supabase
+        .channel(channelName)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'estudios_radiologicos',
+          },
+          (payload) => {
+            if (cancelled) return
+            const row = payload?.new || payload?.old
+            if (!row || row.sede_destino === sedeActiva) {
+              refrescar()
+            }
+          },
+        )
+
+      channel.subscribe((status) => {
+        if (cancelled) return
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          // Si Realtime falla en el entorno, el polling manual / refrescar() sigue operativ
           refrescar()
-        },
-      )
-      .subscribe()
+        }
+      })
+    } catch {
+      // Respaldo silencioso si el cliente Realtime no soporta el canal en este entorno
+    }
 
     return () => {
-      supabase.removeChannel(channel)
+      cancelled = true
+      if (channel) {
+        try {
+          channel.unsubscribe()
+          supabase.removeChannel(channel)
+        } catch {
+          // Ignora errores al limpiar el canal
+        }
+      }
     }
-  }, [sedeActiva, refrescar])
+  }, [sedeActiva, hookInstanceId, refrescar])
 
   return {
     pedidos,

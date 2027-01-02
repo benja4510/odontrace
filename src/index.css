@@ -210,6 +210,8 @@ html {
   transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
+
+/* barra lateral deslizante en pantallas grandes */
 .odontrace-sidebar {
   display: none;
 }
@@ -220,13 +222,3 @@ html {
   }
 }
 
-/* Oculta el botón de guía/tour interno de react-advanced-odontogram */
-.odontrace-odontogram-scope button[aria-label*="tour" i],
-.odontrace-odontogram-scope button[aria-label*="guide" i],
-.odontrace-odontogram-scope button[title*="tour" i],
-.odontrace-odontogram-scope button[title*="guide" i],
-.odontrace-odontogram-scope [data-tour-trigger],
-.odontrace-odontogram-scope [class*="tour-btn"],
-.odontrace-odontogram-scope [class*="guide-btn"] {
-  display: none !important;
-}

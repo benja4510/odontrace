@@ -1,4 +1,3 @@
-// =========================================================
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
@@ -71,6 +70,39 @@ function serializeChart(chart) {
   } catch {
     return '{}'
   }
+}
+
+// Detecta si un botón corresponde al disparador del tour (atributos explícitos o ícono play junto a ajustes).
+function esBotonTourLibreria(btn) {
+  if (!btn || btn.closest('[role="dialog"]')) return false
+
+  const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}`.toLowerCase()
+  if (
+    label.includes('tour') ||
+    label.includes('guide') ||
+    btn.hasAttribute('data-tour-trigger')
+  ) {
+    return true
+  }
+
+  const svg = btn.querySelector('svg')
+  if (!svg) return false
+
+  const primitives = svg.querySelectorAll('polygon, path, circle, line, rect')
+  const hasPlayGeometry = Boolean(
+    svg.querySelector('polygon') ||
+      Array.from(svg.querySelectorAll('path')).some((p) => {
+        const d = (p.getAttribute('d') || '').replace(/\s+/g, '')
+        return d.includes('l') && d.includes('z') && primitives.length <= 4
+      }),
+  )
+
+  if (!hasPlayGeometry) return false
+
+  const parent = btn.parentElement
+  if (!parent) return false
+  const siblingButtons = Array.from(parent.querySelectorAll(':scope > button'))
+  return siblingButtons.includes(btn) && siblingButtons.length >= 2
 }
 
 // Envoltorio interactivo de react-advanced-odontogram conectado al campo pacientes.odontograma (jsonb).
@@ -152,19 +184,9 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
 
       const buttons = scopeEl.querySelectorAll('button')
       for (const btn of buttons) {
-        const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}`.toLowerCase()
-        const isTourAttr =
-          label.includes('tour') ||
-          label.includes('guide') ||
-          btn.hasAttribute('data-tour-trigger')
-
-        const svg = btn.querySelector('svg')
-        const hasPlayShape = Boolean(
-          svg && svg.querySelector('polygon') && !btn.closest('[role="dialog"]'),
-        )
-
-        if (isTourAttr || hasPlayShape) {
+        if (esBotonTourLibreria(btn)) {
           btn.style.setProperty('display', 'none', 'important')
+          btn.setAttribute('aria-hidden', 'true')
         }
       }
     }

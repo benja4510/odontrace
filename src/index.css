@@ -220,10 +220,13 @@ html {
   }
 }
 
-/* Oculta la guía/tour interno de 18 pasos si queda desfasado del layout actual */
-[data-tour-popover],
-.odontrace-odontogram-scope [class*="tour"],
-.odontrace-odontogram-scope [class*="joyride"],
-.odontrace-odontogram-scope [class*="driver-"] {
+/* Oculta el botón de guía/tour interno de react-advanced-odontogram */
+.odontrace-odontogram-scope button[aria-label*="tour" i],
+.odontrace-odontogram-scope button[aria-label*="guide" i],
+.odontrace-odontogram-scope button[title*="tour" i],
+.odontrace-odontogram-scope button[title*="guide" i],
+.odontrace-odontogram-scope [data-tour-trigger],
+.odontrace-odontogram-scope [class*="tour-btn"],
+.odontrace-odontogram-scope [class*="guide-btn"] {
   display: none !important;
 }

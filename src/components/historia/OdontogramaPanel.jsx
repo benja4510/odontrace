@@ -227,38 +227,7 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
   const showSavedNotice =
     savedNoticePatientId !== null && savedNoticePatientId === paciente?.id // Solo visible para el paciente recién guardado
 
-   // Oculta el tour interno de 18 pasos de la librería si queda desfasado del layout actual.
-  useEffect(() => {
-    const scopeEl = document.querySelector('.odontrace-odontogram-scope')
-    if (!scopeEl) return
 
-    const hideStaleTour = () => {
-      const nodes = document.querySelectorAll('div, section, aside')
-      for (const el of nodes) {
-        if (scopeEl.contains(el)) continue
-        const text = el.textContent?.trim() || ''
-        const hasCounter = /\b\d+\s*\/\s*18\b/.test(text)
-        const hasTourButtons = /Siguiente/.test(text) && /Omitir/.test(text)
-        if (hasCounter && hasTourButtons && el.childElementCount <= 8) {
-          el.style.setProperty('display', 'none', 'important')
-        }
-      }
-    }
-
-    hideStaleTour()
-
-    const observer = new MutationObserver(() => {
-      window.requestAnimationFrame(hideStaleTour)
-    })
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    })
-
-    return () => observer.disconnect()
-  }, [paciente?.id, isDark])
 
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)

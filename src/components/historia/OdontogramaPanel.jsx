@@ -88,7 +88,6 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
   const lastSavedRef = useRef('') // Recuerda el último JSON cargado o guardado para detectar cambios reales
   const hydratingRef = useRef(false) // Evita marcar "sin guardar" mientras se hidrata el paciente
   const savedTimerRef = useRef(null) // Referencia del temporizador que oculta el cartel de guardado
-  
 
   // Limpia cualquier temporizador activo al desmontar el componente o cambiar de paciente.
   useEffect(() => {
@@ -138,23 +137,43 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
     }
   }, [paciente?.id, paciente?.odontograma])
 
-  // Traduce la etiqueta "Odontogram" del selector interno de la librería a "Odontograma" en la UI.
+  // Traduce la etiqueta "Odontogram" y oculta el botón de guía/tour interno desfasado.
   useEffect(() => {
     const scopeEl = document.querySelector('.odontrace-odontogram-scope')
     if (!scopeEl) return
 
-    const translateTabLabel = () => {
+    const syncLibreriaUI = () => {
       const candidates = scopeEl.querySelectorAll('button, [role="tab"], span')
       for (const el of candidates) {
         if (el.childElementCount === 0 && el.textContent?.trim() === 'Odontogram') {
           el.textContent = 'Odontograma'
         }
       }
+
+      const buttons = scopeEl.querySelectorAll('button')
+      for (const btn of buttons) {
+        const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}`.toLowerCase()
+        const isTourAttr =
+          label.includes('tour') ||
+          label.includes('guide') ||
+          btn.hasAttribute('data-tour-trigger')
+
+        const svg = btn.querySelector('svg')
+        const hasPlayShape = Boolean(
+          svg && svg.querySelector('polygon') && !btn.closest('[role="dialog"]'),
+        )
+
+        if (isTourAttr || hasPlayShape) {
+          btn.style.setProperty('display', 'none', 'important')
+        }
+      }
     }
 
-    translateTabLabel()
+    syncLibreriaUI()
 
-    const observer = new MutationObserver(translateTabLabel)
+    const observer = new MutationObserver(() => {
+      window.requestAnimationFrame(syncLibreriaUI)
+    })
     observer.observe(scopeEl, { childList: true, subtree: true, characterData: true })
 
     return () => observer.disconnect()
@@ -226,8 +245,6 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
 
   const showSavedNotice =
     savedNoticePatientId !== null && savedNoticePatientId === paciente?.id // Solo visible para el paciente recién guardado
-
-
 
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)

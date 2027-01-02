@@ -1,3 +1,4 @@
+// =========================================================
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
@@ -72,14 +73,17 @@ function serializeChart(chart) {
   }
 }
 
-// Detecta si un botón corresponde al disparador del tour (atributos explícitos o ícono play junto a ajustes).
-function esBotonTourLibreria(btn) {
+// Detecta si un botón corresponde al tour o al menú de ajustes internos de la librería.
+function esBotonOcultoLibreria(btn) {
   if (!btn || btn.closest('[role="dialog"]')) return false
 
   const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}`.toLowerCase()
   if (
     label.includes('tour') ||
     label.includes('guide') ||
+    label.includes('settings') ||
+    label.includes('config') ||
+    label.includes('ajustes') ||
     btn.hasAttribute('data-tour-trigger')
   ) {
     return true
@@ -97,12 +101,14 @@ function esBotonTourLibreria(btn) {
       }),
   )
 
-  if (!hasPlayGeometry) return false
-
   const parent = btn.parentElement
   if (!parent) return false
   const siblingButtons = Array.from(parent.querySelectorAll(':scope > button'))
-  return siblingButtons.includes(btn) && siblingButtons.length >= 2
+  const isInToolbar = siblingButtons.includes(btn) && siblingButtons.length >= 1
+
+  // Oculta play y engranaje en la barra superior de controles de la librería
+  const isGearLike = primitives.length >= 4 && Boolean(svg.querySelector('circle, path'))
+  return isInToolbar && (hasPlayGeometry || isGearLike)
 }
 
 // Envoltorio interactivo de react-advanced-odontogram conectado al campo pacientes.odontograma (jsonb).
@@ -169,7 +175,7 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
     }
   }, [paciente?.id, paciente?.odontograma])
 
-  // Traduce la etiqueta "Odontogram" y oculta el botón de guía/tour interno desfasado.
+  // Traduce la etiqueta "Odontogram" y oculta los botones sobrantes (guía y ajustes) de la librería.
   useEffect(() => {
     const scopeEl = document.querySelector('.odontrace-odontogram-scope')
     if (!scopeEl) return
@@ -184,7 +190,7 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
 
       const buttons = scopeEl.querySelectorAll('button')
       for (const btn of buttons) {
-        if (esBotonTourLibreria(btn)) {
+        if (esBotonOcultoLibreria(btn)) {
           btn.style.setProperty('display', 'none', 'important')
           btn.setAttribute('aria-hidden', 'true')
         }

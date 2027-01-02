@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom' // Lectura de state 
 import {
   AlertTriangle, // Ícono de alerta para alergias del paciente
   Calendar, // Ícono de fecha en evoluciones y turnos asociados
+  ClipboardList, // Ícono de la pestaña Anamnesis
   FileText, // Ícono de evoluciones clínicas
   Loader2, // Spinner animado durante la carga
   Pencil, // Ícono del botón Editar
@@ -24,6 +25,7 @@ import { supabase } from '../../supabaseClient' // Cliente de conexión con Supa
 import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de error reutilizado
 import { formatSupabaseError } from '../../components/catalogos/utils' // Formatea errores exactos de Supabase
 import OdontogramaPanel from '../../components/historia/OdontogramaPanel' // Panel interactivo de react-advanced-odontogram
+import AnamnesisTab from '../../components/historia/AnamnesisTab' // Ficha editable de anamnesis del paciente
 import EstudiosClinicosTab from '../../components/historia/EstudiosClinicosTab' // Pestaña de radiografías y pedidos inter-sede
 import EvolucionFormModal, {
   SELECT_HISTORIAS, // Consulta relacional compartida para historias_clinicas
@@ -46,6 +48,8 @@ const SELECT_ODONTOLOGOS_HC =
 
 const SELECT_TURNOS_PACIENTE =
   'id, paciente_id, odontologo_id, tratamiento_id, fecha_hora, estado, tratamientos(nombre)' // Turnos del paciente seleccionado para vincular opcionalmente
+
+const VALID_TABS = new Set(['odontograma', 'evoluciones', 'anamnesis', 'estudios'])
 
 // Convierte una fecha "YYYY-MM-DD" en Date local evitando desfases de zona horaria.
 function parseLocalDate(dateString) {
@@ -84,7 +88,7 @@ function sortEvolucionesDesc(list) {
   })
 }
 
-// Página principal del módulo de Historia Clínica con odontograma interactivo, evoluciones y estudios por paciente.
+// Página principal del módulo de Historia Clínica con odontograma, evoluciones, anamnesis y estudios.
 export default function HistoriaClinicaPage() {
   // =========================================================
   // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
@@ -107,11 +111,8 @@ export default function HistoriaClinicaPage() {
 
   const [activeTab, setActiveTab] = useState(() => {
     const requested = location.state?.tab
-    if (requested === 'odontograma' || requested === 'evoluciones' || requested === 'estudios') {
-      return requested
-    }
-    return 'odontograma'
-  }) // Pestaña activa: "odontograma", "evoluciones" o "estudios"
+    return VALID_TABS.has(requested) ? requested : 'odontograma'
+  }) // Pestaña activa: "odontograma", "evoluciones", "anamnesis" o "estudios"
 
   const [evoluciones, setEvoluciones] = useState([]) // Evoluciones clínicas del paciente seleccionado
   const [turnosPaciente, setTurnosPaciente] = useState([]) // Turnos del paciente seleccionado para vincular
@@ -134,11 +135,7 @@ export default function HistoriaClinicaPage() {
       setLoadingPacienteData(true)
     }
 
-    if (
-      state.tab === 'odontograma' ||
-      state.tab === 'evoluciones' ||
-      state.tab === 'estudios'
-    ) {
+    if (VALID_TABS.has(state.tab)) {
       setActiveTab(state.tab)
     }
 
@@ -341,6 +338,15 @@ export default function HistoriaClinicaPage() {
     )
   }
 
+  // Refleja en la cabecera del legajo las alergias actualizadas desde Anamnesis.
+  function handleAnamnesisSaved(pacienteId, nuevasAlergias) {
+    setPacientes((prev) =>
+      prev.map((pac) =>
+        pac.id === pacienteId ? { ...pac, alergias: nuevasAlergias || null } : pac,
+      ),
+    )
+  }
+
   // Abre el modal vacío para cargar una nueva evolución clínica del paciente actual.
   function handleOpenCreateEvolucion() {
     setEditingEvolucion(null)
@@ -404,7 +410,7 @@ export default function HistoriaClinicaPage() {
             Historia Clínica
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Odontograma interactivo y registro de evoluciones por paciente.
+            Odontograma interactivo, evoluciones, anamnesis y estudios por paciente.
           </p>
         </div>
 
@@ -493,7 +499,7 @@ export default function HistoriaClinicaPage() {
           </p>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Vas a poder consultar y editar su odontograma interactivo, registrar
-            evoluciones clínicas y vincular estudios radiológicos.
+            evoluciones clínicas, completar anamnesis y vincular estudios radiológicos.
           </p>
         </div>
       ) : (
@@ -560,7 +566,7 @@ export default function HistoriaClinicaPage() {
             )}
           </div>
 
-          {/* Pestañas: Odontograma, Evoluciones clínicas y Estudios */}
+          {/* Pestañas: Odontograma, Evoluciones clínicas, Anamnesis y Estudios */}
           <div className="min-w-0 overflow-x-auto border-b border-slate-200 dark:border-slate-800">
             <nav
               className="-mb-px flex gap-2"
@@ -613,6 +619,23 @@ export default function HistoriaClinicaPage() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={activeTab === 'anamnesis'}
+                onClick={() => setActiveTab('anamnesis')}
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
+                  activeTab === 'anamnesis'
+                    ? 'border-[#1E3A5F] text-[#1E3A5F] dark:border-sky-400 dark:text-sky-300'
+                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
+                }`}
+              >
+                <ClipboardList
+                  className={`h-4 w-4 ${activeTab === 'anamnesis' ? 'text-[#1E3A5F] dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'}`}
+                />
+                <span>Anamnesis</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
                 aria-selected={activeTab === 'estudios'}
                 onClick={() => setActiveTab('estudios')}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
@@ -634,6 +657,11 @@ export default function HistoriaClinicaPage() {
             <OdontogramaPanel
               paciente={selectedPaciente}
               onOdontogramaSaved={handleOdontogramaSaved}
+            />
+          ) : activeTab === 'anamnesis' ? (
+            <AnamnesisTab
+              paciente={selectedPaciente}
+              onSaved={handleAnamnesisSaved}
             />
           ) : activeTab === 'estudios' ? (
             <EstudiosClinicosTab paciente={selectedPaciente} />

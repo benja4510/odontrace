@@ -2,7 +2,7 @@
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
-import { useMemo, useState } from 'react' // Hooks de React para manejar el formulario y agrupar odontólogos
+import { useEffect, useMemo, useState } from 'react' // Hooks de React para cargar consultorios, manejar el formulario y agrupar listas
 import { supabase } from '../../supabaseClient' // Cliente de conexión con Supabase
 import CatalogoModal from '../catalogos/CatalogoModal' // Modal reutilizable de alta/edición
 import { formatARS, formatDuration, formatSupabaseError } from '../catalogos/utils' // Formateadores de moneda, duración y errores
@@ -53,6 +53,7 @@ function buildInitialForm(turno, defaultSucursalId) {
     return {
       paciente_id: '',
       sucursal_id: defaultSucursalId ? String(defaultSucursalId) : '',
+      consultorio_id: '',
       odontologo_id: '',
       tratamiento_id: '',
       fecha_hora: '',
@@ -64,6 +65,7 @@ function buildInitialForm(turno, defaultSucursalId) {
   return {
     paciente_id: turno.paciente_id != null ? String(turno.paciente_id) : '',
     sucursal_id: turno.sucursal_id != null ? String(turno.sucursal_id) : '',
+    consultorio_id: turno.consultorio_id != null ? String(turno.consultorio_id) : '',
     odontologo_id: turno.odontologo_id != null ? String(turno.odontologo_id) : '',
     tratamiento_id: turno.tratamiento_id != null ? String(turno.tratamiento_id) : '',
     fecha_hora: toDateTimeLocalValue(turno.fecha_hora),
@@ -120,9 +122,43 @@ function TurnoFormContent({
 
   const isEditing = Boolean(turno) // true cuando se está modificando un turno existente
   const [form, setForm] = useState(() => buildInitialForm(turno, defaultSucursalId)) // Valores actuales del formulario
+  const [consultorios, setConsultorios] = useState([]) // Lista de consultorios cargada desde Supabase
+  const [loadingConsultorios, setLoadingConsultorios] = useState(true) // Estado de carga del catálogo de consultorios
   const [fieldErrors, setFieldErrors] = useState({}) // Errores de validación mostrados debajo de cada campo
   const [saving, setSaving] = useState(false) // Indica si se está guardando en Supabase
   const [modalError, setModalError] = useState(null) // Error exacto devuelto por Supabase dentro del modal
+
+  // Carga los consultorios activos (más el asignado si se edita uno inactivo) al montar el modal.
+  useEffect(() => {
+    let active = true
+
+    supabase
+      .from('consultorios')
+      .select('id, sucursal_id, nombre, numero, piso_sector, activo')
+      .order('numero', { ascending: true })
+      .then(({ data, error: consError }) => {
+        if (!active) return
+        if (!consError) {
+          setConsultorios(data ?? [])
+        }
+        setLoadingConsultorios(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Filtra los consultorios disponibles para la sucursal elegida.
+  const consultoriosSucursal = useMemo(() => {
+    if (!form.sucursal_id) return []
+    return consultorios.filter((cons) => {
+      const mismaSede = String(cons.sucursal_id) === String(form.sucursal_id)
+      const esElActual =
+        form.consultorio_id && String(cons.id) === String(form.consultorio_id)
+      return mismaSede && (Boolean(cons.activo) || esElActual)
+    })
+  }, [consultorios, form.sucursal_id, form.consultorio_id])
 
   // Agrupa los odontólogos priorizando activos y separando los de la sucursal elegida.
   const { odontologosEnSucursal, odontologosOtrasSucursales } = useMemo(() => {
@@ -155,10 +191,18 @@ function TurnoFormContent({
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
   // =========================================================
 
-  // Actualiza un campo del formulario y limpia su error si ya fue completado.
+  // Actualiza un campo del formulario; si cambia la sucursal, limpia el consultorio previo.
   function handleFieldChange(field, value) {
-    setForm((prev) => ({ ...prev, [field]: value }))
-    setFieldErrors((prev) => ({ ...prev, [field]: null }))
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+      ...(field === 'sucursal_id' ? { consultorio_id: '' } : null),
+    }))
+    setFieldErrors((prev) => ({
+      ...prev,
+      [field]: null,
+      ...(field === 'sucursal_id' ? { consultorio_id: null } : null),
+    }))
   }
 
   // Valida el formulario, convierte fecha_hora a ISO/UTC y ejecuta INSERT o UPDATE en Supabase.
@@ -181,6 +225,7 @@ function TurnoFormContent({
     const payload = {
       paciente_id: Number(form.paciente_id),
       sucursal_id: Number(form.sucursal_id),
+      consultorio_id: form.consultorio_id ? Number(form.consultorio_id) : null,
       odontologo_id: Number(form.odontologo_id),
       tratamiento_id: Number(form.tratamiento_id),
       fecha_hora: fechaHoraISO,
@@ -265,7 +310,7 @@ function TurnoFormContent({
         )}
       </div>
 
-      {/* Fila: Sucursal y Odontólogo */}
+      {/* Fila: Sucursal y Consultorio */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -299,63 +344,97 @@ function TurnoFormContent({
 
         <div>
           <label
-            htmlFor="turno-odontologo"
+            htmlFor="turno-consultorio"
             className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
-            Odontólogo *
+            Consultorio
           </label>
           <select
-            id="turno-odontologo"
-            value={form.odontologo_id}
-            onChange={(e) => handleFieldChange('odontologo_id', e.target.value)}
-            aria-invalid={Boolean(fieldErrors.odontologo_id)}
-            aria-describedby={
-              fieldErrors.odontologo_id ? 'turno-odontologo-error' : undefined
-            }
-            className={`${getFieldInputClass(INPUT_BASE_CLASS, Boolean(fieldErrors.odontologo_id))} cursor-pointer`}
+            id="turno-consultorio"
+            value={form.consultorio_id}
+            onChange={(e) => handleFieldChange('consultorio_id', e.target.value)}
+            disabled={!form.sucursal_id || loadingConsultorios}
+            className={`${INPUT_CLASS} cursor-pointer disabled:cursor-not-allowed disabled:opacity-60`}
           >
-            <option value="">Seleccioná un profesional</option>
-            {form.sucursal_id ? (
-              <>
-                {odontologosEnSucursal.length > 0 && (
-                  <optgroup label="En la sucursal seleccionada">
-                    {odontologosEnSucursal.map((odo) => (
-                      <option key={odo.id} value={String(odo.id)}>
-                        {odo.apellido}, {odo.nombre}
-                        {odo.especialidad ? ` (${odo.especialidad})` : ''}
-                        {!odo.activo ? ' — Inactivo' : ''}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {odontologosOtrasSucursales.length > 0 && (
-                  <optgroup label="Otras sucursales">
-                    {odontologosOtrasSucursales.map((odo) => (
-                      <option key={odo.id} value={String(odo.id)}>
-                        {odo.apellido}, {odo.nombre}
-                        {odo.especialidad ? ` (${odo.especialidad})` : ''}
-                        {!odo.activo ? ' — Inactivo' : ''}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </>
-            ) : (
-              odontologosEnSucursal.map((odo) => (
-                <option key={odo.id} value={String(odo.id)}>
-                  {odo.apellido}, {odo.nombre}
-                  {odo.especialidad ? ` (${odo.especialidad})` : ''}
-                  {!odo.activo ? ' — Inactivo' : ''}
-                </option>
-              ))
-            )}
+            <option value="">
+              {!form.sucursal_id
+                ? 'Elegí una sucursal primero'
+                : loadingConsultorios
+                  ? 'Cargando consultorios...'
+                  : consultoriosSucursal.length === 0
+                    ? 'Sin consultorios activos en esta sede'
+                    : 'Sin asignar (opcional)'}
+            </option>
+            {consultoriosSucursal.map((cons) => (
+              <option key={cons.id} value={String(cons.id)}>
+                {cons.nombre} (N.º {cons.numero})
+                {cons.piso_sector ? ` · ${cons.piso_sector}` : ''}
+                {!cons.activo ? ' — Inactivo' : ''}
+              </option>
+            ))}
           </select>
-          {fieldErrors.odontologo_id && (
-            <p id="turno-odontologo-error" className="mt-1 text-xs text-red-600">
-              {fieldErrors.odontologo_id}
-            </p>
-          )}
         </div>
+      </div>
+
+      {/* Selector de Odontólogo */}
+      <div>
+        <label
+          htmlFor="turno-odontologo"
+          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+        >
+          Odontólogo *
+        </label>
+        <select
+          id="turno-odontologo"
+          value={form.odontologo_id}
+          onChange={(e) => handleFieldChange('odontologo_id', e.target.value)}
+          aria-invalid={Boolean(fieldErrors.odontologo_id)}
+          aria-describedby={
+            fieldErrors.odontologo_id ? 'turno-odontologo-error' : undefined
+          }
+          className={`${getFieldInputClass(INPUT_BASE_CLASS, Boolean(fieldErrors.odontologo_id))} cursor-pointer`}
+        >
+          <option value="">Seleccioná un profesional</option>
+          {form.sucursal_id ? (
+            <>
+              {odontologosEnSucursal.length > 0 && (
+                <optgroup label="En la sucursal seleccionada">
+                  {odontologosEnSucursal.map((odo) => (
+                    <option key={odo.id} value={String(odo.id)}>
+                      {odo.apellido}, {odo.nombre}
+                      {odo.especialidad ? ` (${odo.especialidad})` : ''}
+                      {!odo.activo ? ' — Inactivo' : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {odontologosOtrasSucursales.length > 0 && (
+                <optgroup label="Otras sucursales">
+                  {odontologosOtrasSucursales.map((odo) => (
+                    <option key={odo.id} value={String(odo.id)}>
+                      {odo.apellido}, {odo.nombre}
+                      {odo.especialidad ? ` (${odo.especialidad})` : ''}
+                      {!odo.activo ? ' — Inactivo' : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </>
+          ) : (
+            odontologosEnSucursal.map((odo) => (
+              <option key={odo.id} value={String(odo.id)}>
+                {odo.apellido}, {odo.nombre}
+                {odo.especialidad ? ` (${odo.especialidad})` : ''}
+                {!odo.activo ? ' — Inactivo' : ''}
+              </option>
+            ))
+          )}
+        </select>
+        {fieldErrors.odontologo_id && (
+          <p id="turno-odontologo-error" className="mt-1 text-xs text-red-600">
+            {fieldErrors.odontologo_id}
+          </p>
+        )}
       </div>
 
       {/* Selector de tratamiento mostrando duración y precio */}

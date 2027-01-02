@@ -227,6 +227,44 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
   const showSavedNotice =
     savedNoticePatientId !== null && savedNoticePatientId === paciente?.id // Solo visible para el paciente recién guardado
 
+    // Mantiene visible y con margen el tour interno de react-advanced-odontogram al cambiar de paso.
+  useEffect(() => {
+    const scopeEl = document.querySelector('.odontrace-odontogram-scope')
+    if (!scopeEl) return
+
+    const syncTourViewport = () => {
+      const tourCard = Array.from(document.querySelectorAll('div, section')).find((el) => {
+        if (scopeEl.contains(el)) return false
+        const text = el.textContent || ''
+        return /\b\d+\s*\/\s*18\b/.test(text) && /Siguiente|Omitir|Atrás/.test(text)
+      })
+
+      if (!tourCard) return
+
+      const rect = tourCard.getBoundingClientRect()
+      const safeBottom = window.innerHeight - 96 // Evita chocar con el dock / barra inferior
+
+      if (rect.bottom > safeBottom) {
+        window.scrollBy({
+          top: rect.bottom - safeBottom + 16,
+          behavior: 'smooth',
+        })
+      }
+    }
+
+    const observer = new MutationObserver(() => {
+      window.requestAnimationFrame(syncTourViewport)
+    })
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    })
+
+    return () => observer.disconnect()
+  }, [paciente?.id, isDark])
+
   // =========================================================
   // BLOQUE 5: RETURN / JSX (todo lo que se dibuja en pantalla)
   // =========================================================

@@ -3,20 +3,23 @@
 // =========================================================
 
 import { useEffect, useMemo, useState } from 'react' // Hooks para carga paralela y métricas memorizadas
-import { Link } from 'react-router-dom' // Navegación interna hacia Turnos y Facturación
+import { Link, useNavigate } from 'react-router-dom' // Navegación interna hacia Turnos, Facturación e Historia Clínica
 import {
   ArrowRight, // Flecha discreta para enlaces a otros módulos
+  ArrowUpRight, // Flecha para abrir el legajo desde un pedido pendiente
   CalendarCheck2, // Ícono del acceso rápido a Turnos
   CalendarClock, // Ícono de la tarjeta Turnos de hoy
   Clock, // Ícono de la tarjeta Por cobrar
   CreditCard, // Ícono de la sección Ingresos por método
   Receipt, // Ícono de acceso rápido y movimientos de caja
   RefreshCw, // Ícono del botón Actualizar
+  ScanLine, // Ícono de pedidos radiológicos pendientes
   Users, // Ícono de la tarjeta Pacientes activos
   Wallet, // Ícono de la tarjeta Ingresos del mes
 } from 'lucide-react'
 import { supabase } from '../../supabaseClient' // Cliente de Supabase conectado al proyecto
 import { useSede } from '../../context/SedeContext' // Contexto global con la sede activa del header
+import { usePedidosRadiologicosPendientes } from '../../utils/usePedidosRadiologicosPendientes' // Hook de pedidos pendientes por sede
 import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner accesible para mostrar errores amigables
 import { formatARS, formatSupabaseError } from '../../components/catalogos/utils' // Helpers de moneda ARS y errores
 
@@ -87,6 +90,20 @@ function normalizeMetodo(value) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, '_')
+}
+
+// Traduce la clave del tipo de estudio radiológico a una etiqueta legible.
+function formatTipoEstudio(tipo) {
+  switch (tipo) {
+    case 'panoramica':
+      return 'Panorámica'
+    case 'periapical_rvg':
+      return 'Periapical RVG'
+    case 'cbct':
+      return 'CBCT / Tomografía'
+    default:
+      return 'Otro adjunto'
+  }
 }
 
 // Obtiene fecha actual, etiqueta es-AR y límites locales del día y del mes.
@@ -162,7 +179,14 @@ export default function DashboardPage() {
   // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
   // =========================================================
 
+  const navigate = useNavigate()
   const { sede } = useSede() // Nombre de la sede activa seleccionada en el header
+  const {
+    pedidos: pedidosPendientes,
+    count: pendientesCount,
+    refrescar: refrescarPedidos,
+  } = usePedidosRadiologicosPendientes(sede)
+
   const [todayMeta] = useState(() => buildTodayMeta()) // Fecha y límites temporales del día actual
   const [sucursales, setSucursales] = useState([]) // Lista de sucursales para mapear sede -> sucursal_id
   const [turnosHoy, setTurnosHoy] = useState([]) // Turnos agendados para el día de hoy
@@ -313,6 +337,7 @@ export default function DashboardPage() {
   // Vuelve a consultar los datos del dashboard al presionar Actualizar.
   function handleRefresh() {
     setReloadTick((prev) => prev + 1)
+    refrescarPedidos()
   }
 
   // =========================================================
@@ -402,14 +427,14 @@ export default function DashboardPage() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-               Pacientes registrados
+                Pacientes registrados
               </p>
               {loading ? (
-               <div className="mt-2.5 h-8 w-16 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+                <div className="mt-2.5 h-8 w-16 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
               ) : (
-              <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-               {pacientesCount}
-              </p>
+                <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                  {pacientesCount}
+                </p>
               )}
             </div>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -706,6 +731,61 @@ export default function DashboardPage() {
             </table>
           </div>
         )}
+      </section>
+
+      {/* Interoperabilidad: Pedidos radiológicos pendientes para la sede activa */}
+      <section className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eef3f8] text-[#1E3A5F] dark:bg-[#1E3A5F]/35 dark:text-sky-300">
+              <ScanLine className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Pedidos radiológicos pendientes
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Solicitudes recibidas en {sede} desde otras sedes
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300">
+            {pendientesCount}
+          </span>
+        </div>
+
+        <div className="p-5">
+          {pedidosPendientes.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No hay pedidos radiológicos pendientes para esta sede.
+            </p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {pedidosPendientes.slice(0, 6).map((pedido) => (
+                <button
+                  key={pedido.id}
+                  type="button"
+                  onClick={() =>
+                    navigate('/panel/historia-clinica', {
+                      state: { pacienteId: pedido.paciente_id, tab: 'estudios' },
+                    })
+                  }
+                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/70"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                      {formatFullName(pedido.pacientes, 'Paciente sin identificar')}
+                    </p>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                      {formatTipoEstudio(pedido.tipo_estudio)} · Origen: {pedido.sede_origen}
+                    </p>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   )

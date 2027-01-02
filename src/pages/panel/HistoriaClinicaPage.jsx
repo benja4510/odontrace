@@ -2,7 +2,8 @@
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
-import { useCallback, useEffect, useMemo, useState } from 'react' // Hooks de React para estado, efectos y filtros memorizados
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react' // Hooks de React para estado, efectos, refs y filtros memorizados
+import { useLocation, useNavigate } from 'react-router-dom' // Lectura de state desde notificaciones o Inicio
 import {
   AlertTriangle, // Ícono de alerta para alergias del paciente
   Calendar, // Ícono de fecha en evoluciones y turnos asociados
@@ -12,6 +13,7 @@ import {
   Phone, // Ícono de teléfono en el resumen del paciente
   Plus, // Ícono del botón Nueva evolución
   RefreshCw, // Ícono del botón Actualizar
+  ScanLine, // Ícono de la pestaña Estudios
   Search, // Lupa del buscador de pacientes
   ShieldCheck, // Ícono de obra social
   Stethoscope, // Ícono de odontólogo y pestaña odontograma
@@ -22,6 +24,7 @@ import { supabase } from '../../supabaseClient' // Cliente de conexión con Supa
 import ErrorAlert from '../../components/catalogos/ErrorAlert' // Banner de error reutilizado
 import { formatSupabaseError } from '../../components/catalogos/utils' // Formatea errores exactos de Supabase
 import OdontogramaPanel from '../../components/historia/OdontogramaPanel' // Panel interactivo de react-advanced-odontogram
+import EstudiosClinicosTab from '../../components/historia/EstudiosClinicosTab' // Pestaña de radiografías y pedidos inter-sede
 import EvolucionFormModal, {
   SELECT_HISTORIAS, // Consulta relacional compartida para historias_clinicas
 } from '../../components/historia/EvolucionFormModal'
@@ -81,20 +84,34 @@ function sortEvolucionesDesc(list) {
   })
 }
 
-// Página principal del módulo de Historia Clínica con odontograma interactivo y evoluciones por paciente.
+// Página principal del módulo de Historia Clínica con odontograma interactivo, evoluciones y estudios por paciente.
 export default function HistoriaClinicaPage() {
   // =========================================================
   // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
   // =========================================================
+
+  const location = useLocation()
+  const navigate = useNavigate()
+  const pendingPacienteIdRef = useRef(
+    location.state?.pacienteId ? String(location.state.pacienteId) : '',
+  )
 
   const [pacientes, setPacientes] = useState([]) // Lista completa de pacientes cargada desde Supabase
   const [odontologos, setOdontologos] = useState([]) // Lista de odontólogos para el formulario de evolución
   const [loadingBase, setLoadingBase] = useState(true) // Estado de carga inicial de pacientes y odontólogos
 
   const [searchPaciente, setSearchPaciente] = useState('') // Texto de búsqueda para filtrar pacientes
-  const [selectedPacienteId, setSelectedPacienteId] = useState('') // Id del paciente actualmente seleccionado
+  const [selectedPacienteId, setSelectedPacienteId] = useState(() =>
+    location.state?.pacienteId ? String(location.state.pacienteId) : '',
+  ) // Id del paciente actualmente seleccionado
 
-  const [activeTab, setActiveTab] = useState('odontograma') // Pestaña activa: "odontograma" o "evoluciones"
+  const [activeTab, setActiveTab] = useState(() => {
+    const requested = location.state?.tab
+    if (requested === 'odontograma' || requested === 'evoluciones' || requested === 'estudios') {
+      return requested
+    }
+    return 'odontograma'
+  }) // Pestaña activa: "odontograma", "evoluciones" o "estudios"
 
   const [evoluciones, setEvoluciones] = useState([]) // Evoluciones clínicas del paciente seleccionado
   const [turnosPaciente, setTurnosPaciente] = useState([]) // Turnos del paciente seleccionado para vincular
@@ -104,6 +121,29 @@ export default function HistoriaClinicaPage() {
 
   const [formOpen, setFormOpen] = useState(false) // Controla si el modal de evolución está abierto
   const [editingEvolucion, setEditingEvolucion] = useState(null) // Evolución en edición (null si es alta nueva)
+
+  // Consume location.state una sola vez cuando se entra desde la campanita o la tarjeta de Inicio.
+  useEffect(() => {
+    const state = location.state
+    if (!state?.pacienteId && !state?.tab) return
+
+    if (state.pacienteId) {
+      const idStr = String(state.pacienteId)
+      pendingPacienteIdRef.current = idStr
+      setSelectedPacienteId(idStr)
+      setLoadingPacienteData(true)
+    }
+
+    if (
+      state.tab === 'odontograma' ||
+      state.tab === 'evoluciones' ||
+      state.tab === 'estudios'
+    ) {
+      setActiveTab(state.tab)
+    }
+
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, location.state, navigate])
 
   // Busca el objeto completo del paciente seleccionado a partir de su id.
   const selectedPaciente = useMemo(
@@ -216,7 +256,15 @@ export default function HistoriaClinicaPage() {
       if (pacientesRes.error) {
         setError(formatSupabaseError(pacientesRes.error))
       } else {
-        setPacientes(pacientesRes.data ?? [])
+        const lista = pacientesRes.data ?? []
+        setPacientes(lista)
+        if (pendingPacienteIdRef.current) {
+          const idToSelect = pendingPacienteIdRef.current
+          pendingPacienteIdRef.current = ''
+          if (lista.some((p) => String(p.id) === idToSelect)) {
+            setSelectedPacienteId(idToSelect)
+          }
+        }
       }
       if (odontologosRes.error) {
         setError((prev) => prev ?? formatSupabaseError(odontologosRes.error))
@@ -444,8 +492,8 @@ export default function HistoriaClinicaPage() {
             Seleccioná un paciente para ver su Historia Clínica
           </p>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Vas a poder consultar y editar su odontograma interactivo y registrar
-            evoluciones clínicas.
+            Vas a poder consultar y editar su odontograma interactivo, registrar
+            evoluciones clínicas y vincular estudios radiológicos.
           </p>
         </div>
       ) : (
@@ -512,7 +560,7 @@ export default function HistoriaClinicaPage() {
             )}
           </div>
 
-          {/* Pestañas: Odontograma y Evoluciones clínicas */}
+          {/* Pestañas: Odontograma, Evoluciones clínicas y Estudios */}
           <div className="min-w-0 overflow-x-auto border-b border-slate-200 dark:border-slate-800">
             <nav
               className="-mb-px flex gap-2"
@@ -561,6 +609,23 @@ export default function HistoriaClinicaPage() {
                   {evoluciones.length}
                 </span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'estudios'}
+                onClick={() => setActiveTab('estudios')}
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
+                  activeTab === 'estudios'
+                    ? 'border-[#1E3A5F] text-[#1E3A5F] dark:border-sky-400 dark:text-sky-300'
+                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
+                }`}
+              >
+                <ScanLine
+                  className={`h-4 w-4 ${activeTab === 'estudios' ? 'text-[#1E3A5F] dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'}`}
+                />
+                <span>Estudios</span>
+              </button>
             </nav>
           </div>
 
@@ -570,6 +635,8 @@ export default function HistoriaClinicaPage() {
               paciente={selectedPaciente}
               onOdontogramaSaved={handleOdontogramaSaved}
             />
+          ) : activeTab === 'estudios' ? (
+            <EstudiosClinicosTab paciente={selectedPaciente} />
           ) : (
             <div className="min-w-0 space-y-4">
               {loadingPacienteData ? (

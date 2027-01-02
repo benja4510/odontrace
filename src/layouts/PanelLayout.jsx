@@ -3,9 +3,10 @@
 // =========================================================
 
 import { useEffect, useRef, useState } from 'react' // Hooks para estado, referencia de arrastre y efectos
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom' // Utilidades de navegación y rutas anidadas
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom' // Utilidades de navegación y rutas anidadas
 import logoGDA from '../assets/logoGDA.jpg' // Logo de Grupo Dental Alba
 import {
+  ArrowUpRight, // Flecha para abrir el legajo desde notificaciones
   Bell, // Ícono de notificaciones
   CalendarDays, // Ícono de Turnos
   ChevronDown, // Flecha desplegable del selector de sedes
@@ -19,12 +20,14 @@ import {
   PanelLeftClose, // Ícono para compactar sidebar
   PanelLeftOpen, // Ícono para expandir sidebar
   Receipt, // Ícono de Facturación
+  ScanLine, // Ícono de pedidos radiológicos
   Sun, // Ícono para activar modo claro
   Users, // Ícono de Pacientes
   X, // Ícono para cerrar el menú "Más"
 } from 'lucide-react'
 import { useSede } from '../context/SedeContext' // Contexto global de sede activa
 import { useTheme } from '../context/ThemeContext' // Contexto global de modo claro/oscuro
+import { usePedidosRadiologicosPendientes } from '../utils/usePedidosRadiologicosPendientes' // Hook de pedidos pendientes por sede
 
 // =========================================================
 // BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
@@ -60,6 +63,19 @@ const ROLE_LABELS = {
   recepcion: 'Recepción',
 }
 
+function formatTipoEstudio(tipo) {
+  switch (tipo) {
+    case 'panoramica':
+      return 'Panorámica'
+    case 'periapical_rvg':
+      return 'Periapical RVG'
+    case 'cbct':
+      return 'CBCT / Tomografía'
+    default:
+      return 'Otro adjunto'
+  }
+}
+
 function getInitialSidebarWidth() {
   try {
     const saved = Number(localStorage.getItem(SIDEBAR_STORAGE_KEY))
@@ -79,15 +95,24 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
   // =========================================================
 
   const [moreOpen, setMoreOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
   const [sidebarWidth, setSidebarWidth] = useState(getInitialSidebarWidth)
   const [isResizing, setIsResizing] = useState(false)
   const lastExpandedWidthRef = useRef(
     sidebarWidth > SIDEBAR_SNAP_THRESHOLD ? sidebarWidth : SIDEBAR_DEFAULT_WIDTH,
   )
+  const notifRef = useRef(null)
 
   const { sede, setSede, sedes } = useSede()
   const { isDark, toggleTheme } = useTheme()
   const location = useLocation()
+  const navigate = useNavigate()
+
+  const {
+    pedidos: pedidosPendientes,
+    count: pendientesCount,
+    loading: loadingPedidos,
+  } = usePedidosRadiologicosPendientes(sede)
 
   const isCompact = sidebarWidth <= SIDEBAR_MIN_COMPACT + 8
 
@@ -145,22 +170,36 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
     }
   }, [isResizing])
 
-  // Cierra el menú "Más" automáticamente al cambiar de ruta.
+  // Cierra el menú "Más" y el popover de notificaciones al cambiar de ruta.
   useEffect(() => {
     setMoreOpen(false)
+    setNotifOpen(false)
   }, [location.pathname])
 
-  // Permite cerrar el menú "Más" con la tecla Escape.
+  // Permite cerrar el menú "Más" y el popover de notificaciones con Escape o clic afuera.
   useEffect(() => {
-    if (!moreOpen) return
+    if (!moreOpen && !notifOpen) return
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setMoreOpen(false)
+      if (event.key === 'Escape') {
+        setMoreOpen(false)
+        setNotifOpen(false)
+      }
+    }
+
+    function handleClickOutside(event) {
+      if (notifOpen && notifRef.current && !notifRef.current.contains(event.target)) {
+        setNotifOpen(false)
+      }
     }
 
     document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [moreOpen])
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [moreOpen, notifOpen])
 
   // =========================================================
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
@@ -183,6 +222,16 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
     } else {
       setSidebarWidth(SIDEBAR_MIN_COMPACT)
     }
+  }
+
+  function handleAbrirPedido(pedido) {
+    setNotifOpen(false)
+    navigate('/panel/historia-clinica', {
+      state: {
+        pacienteId: pedido.paciente_id,
+        tab: 'estudios',
+      },
+    })
   }
 
   // =========================================================
@@ -394,14 +443,75 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
               )}
             </button>
 
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-              aria-label="Notificaciones"
-              title="Notificaciones"
-            >
-              <Bell className="h-4 w-4" />
-            </button>
+            <div ref={notifRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((prev) => !prev)}
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+                aria-label="Pedidos radiológicos pendientes"
+                aria-expanded={notifOpen}
+                title="Pedidos radiológicos pendientes"
+              >
+                <Bell className="h-4 w-4" />
+                {pendientesCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
+                    {pendientesCount > 9 ? '9+' : pendientesCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Pedidos radiológicos pendientes"
+                  className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-100 px-2.5 py-2 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5">
+                      <ScanLine className="h-4 w-4 text-[#1E3A5F] dark:text-sky-400" />
+                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                        Pedidos para {sede}
+                      </span>
+                    </div>
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                      {pendientesCount}
+                    </span>
+                  </div>
+
+                  {loadingPedidos ? (
+                    <p className="px-2.5 py-4 text-xs text-slate-500 dark:text-slate-400">
+                      Consultando pedidos...
+                    </p>
+                  ) : pedidosPendientes.length === 0 ? (
+                    <p className="px-2.5 py-4 text-xs text-slate-500 dark:text-slate-400">
+                      No hay pedidos pendientes para esta sede.
+                    </p>
+                  ) : (
+                    <ul className="mt-1 max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                      {pedidosPendientes.map((pedido) => (
+                        <li key={pedido.id}>
+                          <button
+                            type="button"
+                            onClick={() => handleAbrirPedido(pedido)}
+                            className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                {pedido.pacientes?.apellido}, {pedido.pacientes?.nombre}
+                              </p>
+                              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                {formatTipoEstudio(pedido.tipo_estudio)} · Desde {pedido.sede_origen}
+                              </p>
+                            </div>
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

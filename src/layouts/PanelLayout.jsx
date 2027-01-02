@@ -2,7 +2,7 @@
 // BLOQUE 1: IMPORTS (todo lo que el archivo trae de afuera)
 // =========================================================
 
-import { useEffect, useState } from 'react' // Hooks para estado del menú "Más" y cierre por ruta/Escape
+import { useEffect, useRef, useState } from 'react' // Hooks para estado, referencia de arrastre y efectos
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom' // Utilidades de navegación y rutas anidadas
 import logoGDA from '../assets/logoGDA.jpg' // Logo de Grupo Dental Alba
 import {
@@ -16,6 +16,8 @@ import {
   LogOut, // Ícono de Salir
   MapPin, // Ícono de sede en el selector superior
   Moon, // Ícono para activar modo oscuro
+  PanelLeftClose, // Ícono para compactar sidebar
+  PanelLeftOpen, // Ícono para expandir sidebar
   Receipt, // Ícono de Facturación
   Sun, // Ícono para activar modo claro
   Users, // Ícono de Pacientes
@@ -28,6 +30,12 @@ import { useTheme } from '../context/ThemeContext' // Contexto global de modo cl
 // BLOQUE 2: CONSTANTES Y FUNCIONES AUXILIARES (no usan estado)
 // =========================================================
 
+const SIDEBAR_STORAGE_KEY = 'odontrace-sidebar-width'
+const SIDEBAR_MIN_COMPACT = 72 // Ancho en modo compacto (solo íconos)
+const SIDEBAR_SNAP_THRESHOLD = 140 // Si arrastrás por debajo, colapsa a compacto
+const SIDEBAR_DEFAULT_WIDTH = 256 // Ancho estándar (equivalente a w-64)
+const SIDEBAR_MAX_WIDTH = 320 // Ancho máximo arrastrable
+
 const NAV_ITEMS = [
   { to: '/panel', label: 'Inicio', icon: LayoutDashboard, end: true },
   { to: '/panel/pacientes', label: 'Pacientes', icon: Users },
@@ -35,45 +43,107 @@ const NAV_ITEMS = [
   { to: '/panel/historia-clinica', label: 'Historia Clínica', icon: FileText },
   { to: '/panel/facturacion', label: 'Facturación', icon: Receipt },
   { to: '/panel/catalogos', label: 'Catálogos', icon: FolderCog },
-] // Opciones del menú lateral y fuente del breadcrumb dinámico
+]
 
 const MOBILE_PRIMARY_ITEMS = [
   { to: '/panel', label: 'Inicio', icon: LayoutDashboard, end: true },
   { to: '/panel/pacientes', label: 'Pacientes', icon: Users },
   { to: '/panel/turnos', label: 'Turnos', icon: CalendarDays },
   { to: '/panel/historia-clinica', label: 'Historia', icon: FileText },
-] // 4 accesos directos de la barra inferior móvil (< 768 px); el 5.º es "Más"
+]
 
-const MOBILE_MORE_ROUTES = ['/panel/facturacion', '/panel/catalogos'] // Rutas agrupadas dentro del menú "Más"
+const MOBILE_MORE_ROUTES = ['/panel/facturacion', '/panel/catalogos']
 
 const ROLE_LABELS = {
   admin: 'Administrador',
   odontologo: 'Odontología',
   recepcion: 'Recepción',
-} // Etiquetas legibles para el encabezado del menú "Más"
+}
 
-// Layout principal del panel con sidebar oscuro, header superior, barra inferior móvil y área de contenido.
+function getInitialSidebarWidth() {
+  try {
+    const saved = Number(localStorage.getItem(SIDEBAR_STORAGE_KEY))
+    if (Number.isFinite(saved) && saved >= SIDEBAR_MIN_COMPACT && saved <= SIDEBAR_MAX_WIDTH) {
+      return saved
+    }
+  } catch {
+    // Si localStorage no está disponible, usa el ancho por defecto
+  }
+  return SIDEBAR_DEFAULT_WIDTH
+}
+
+// Layout principal del panel con sidebar arrastrable/compacto en escritorio y barra inferior en móvil.
 export default function PanelLayout({ rol = 'admin', onLogout }) {
   // =========================================================
   // BLOQUE 3: ESTADOS Y HOOKS (la memoria de la pantalla)
   // =========================================================
 
-  const [moreOpen, setMoreOpen] = useState(false) // Controla si el menú "Más" está abierto en móvil
-  const { sede, setSede, sedes } = useSede() // Sede activa seleccionada y lista de sedes
-  const { isDark, toggleTheme } = useTheme() // Estado del tema global y función para alternarlo
-  const location = useLocation() // Ruta actual para calcular el breadcrumb y el estado activo
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [sidebarWidth, setSidebarWidth] = useState(getInitialSidebarWidth)
+  const [isResizing, setIsResizing] = useState(false)
+  const lastExpandedWidthRef = useRef(
+    sidebarWidth > SIDEBAR_SNAP_THRESHOLD ? sidebarWidth : SIDEBAR_DEFAULT_WIDTH,
+  )
 
-  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/' // Quita barras finales para comparar rutas
+  const { sede, setSede, sedes } = useSede()
+  const { isDark, toggleTheme } = useTheme()
+  const location = useLocation()
+
+  const isCompact = sidebarWidth <= SIDEBAR_MIN_COMPACT + 8
+
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
   const currentItem =
     NAV_ITEMS.find((item) =>
       item.end ? normalizedPath === item.to : normalizedPath.startsWith(item.to),
-    ) ?? NAV_ITEMS[0] // Sección actual mostrada en el breadcrumb
+    ) ?? NAV_ITEMS[0]
 
-  const canFacturacion = rol === 'admin' || rol === 'recepcion' // Permiso para ver Facturación en "Más"
-  const canCatalogos = rol === 'admin' // Permiso para ver Catálogos en "Más"
+  const canFacturacion = rol === 'admin' || rol === 'recepcion'
+  const canCatalogos = rol === 'admin'
   const isMoreActive = MOBILE_MORE_ROUTES.some((route) =>
     normalizedPath.startsWith(route),
-  ) // Resalta "Más" si la ruta actual pertenece a Facturación o Catálogos
+  )
+
+  // Persiste el ancho del sidebar en localStorage.
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(Math.round(sidebarWidth)))
+    } catch {
+      // Sin persistencia si el navegador la bloquea
+    }
+    if (sidebarWidth > SIDEBAR_SNAP_THRESHOLD) {
+      lastExpandedWidthRef.current = sidebarWidth
+    }
+  }, [sidebarWidth])
+
+  // Maneja el arrastre del borde derecho del sidebar.
+  useEffect(() => {
+    if (!isResizing) return
+
+    function handleMouseMove(event) {
+      const x = event.clientX
+      if (x < SIDEBAR_SNAP_THRESHOLD) {
+        setSidebarWidth(SIDEBAR_MIN_COMPACT)
+      } else {
+        setSidebarWidth(Math.min(Math.max(x, SIDEBAR_SNAP_THRESHOLD + 24), SIDEBAR_MAX_WIDTH))
+      }
+    }
+
+    function handleMouseUp() {
+      setIsResizing(false)
+    }
+
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+
+    return () => {
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [isResizing])
 
   // Cierra el menú "Más" automáticamente al cambiar de ruta.
   useEffect(() => {
@@ -96,16 +166,22 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
   // BLOQUE 4: FUNCIONES MANEJADORAS (qué pasa en cada clic)
   // =========================================================
 
-  // Cierra el menú "Más" en móvil.
   function handleCloseMore() {
     setMoreOpen(false)
   }
 
-  // Ejecuta el cierre de sesión si se pasó un handler o navega a "/" por defecto.
   function handleExit() {
     setMoreOpen(false)
     if (onLogout) {
       onLogout()
+    }
+  }
+
+  function handleToggleCompact() {
+    if (isCompact) {
+      setSidebarWidth(lastExpandedWidthRef.current || SIDEBAR_DEFAULT_WIDTH)
+    } else {
+      setSidebarWidth(SIDEBAR_MIN_COMPACT)
     }
   }
 
@@ -115,12 +191,25 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      {/* Sidebar izquierdo (solo escritorio >= 768 px; sin cambios respecto al original) */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col bg-slate-900 text-white transition-transform duration-200 ease-in-out md:flex lg:static lg:translate-x-0 dark:border-r dark:border-slate-800">
+      {/* Sidebar izquierdo en escritorio (>= 768 px): arrastrable y colapsable */}
+      <aside
+        style={{ width: `${sidebarWidth}px` }}
+        className={`relative hidden shrink-0 flex-col bg-slate-900 text-white md:sticky md:top-0 md:flex md:h-screen dark:border-r dark:border-slate-800 ${
+          isResizing ? '' : 'transition-[width] duration-200 ease-in-out'
+        }`}
+      >
         {/* Logo de Odontrace / Grupo Dental Alba */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-          <Link to="/panel" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-slate-800">
+        <div
+          className={`flex h-16 shrink-0 items-center border-b border-slate-800 ${
+            isCompact ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
+          <Link
+            to="/panel"
+            title={isCompact ? 'Odontrace — Grupo Dental Alba' : undefined}
+            className={`flex min-w-0 items-center ${isCompact ? '' : 'gap-3'}`}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-800">
               <img
                 src={logoGDA}
                 alt="Grupo Dental Alba"
@@ -128,24 +217,62 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
               />
             </span>
 
-            <div className="leading-tight">
-              <p className="text-base font-semibold tracking-tight text-white">
-                Odontrace
-              </p>
-              <p className="text-xs text-slate-400">Grupo Dental Alba</p>
-            </div>
+            {!isCompact && (
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-base font-semibold tracking-tight text-white">
+                  Odontrace
+                </p>
+                <p className="truncate text-xs text-slate-400">
+                  Grupo Dental Alba
+                </p>
+              </div>
+            )}
           </Link>
+
+          {!isCompact && (
+            <button
+              type="button"
+              onClick={handleToggleCompact}
+              title="Compactar barra lateral"
+              aria-label="Compactar barra lateral"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
+        {/* Botón de expandir cuando está en modo compacto */}
+        {isCompact && (
+          <div className="flex justify-center pt-3">
+            <button
+              type="button"
+              onClick={handleToggleCompact}
+              title="Expandir barra lateral"
+              aria-label="Expandir barra lateral"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {/* Enlaces de navegación lateral */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Menú principal">
+        <nav
+          className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
+          aria-label="Menú principal"
+        >
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
+              title={isCompact ? label : undefined}
+              aria-label={isCompact ? label : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                `flex items-center rounded-lg text-sm font-medium transition-colors ${
+                  isCompact ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'
+                } ${
                   isActive
                     ? 'bg-[#1E3A5F] text-white shadow-sm ring-1 ring-inset ring-sky-300/20'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -153,36 +280,58 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
               }
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
+              {!isCompact && <span className="truncate">{label}</span>}
             </NavLink>
           ))}
         </nav>
 
         {/* Pie del sidebar: usuario y botón salir */}
-        <div className="border-t border-slate-800 p-4">
-          <div className="flex items-center gap-3 px-1">
+        <div className={`border-t border-slate-800 ${isCompact ? 'p-3' : 'p-4'}`}>
+          <div
+            className={`flex items-center ${isCompact ? 'justify-center' : 'gap-3 px-1'}`}
+            title={isCompact ? `Dr. Benjamín (${ROLE_LABELS[rol] ?? 'Administrador'})` : undefined}
+          >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-sky-300">
               DB
             </div>
-            <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-medium text-white">
-                Dr. Benjamín
-              </p>
-              <p className="truncate text-xs text-slate-400">
-                {ROLE_LABELS[rol] ?? 'Administrador'}
-              </p>
-            </div>
+            {!isCompact && (
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-sm font-medium text-white">
+                  Dr. Benjamín
+                </p>
+                <p className="truncate text-xs text-slate-400">
+                  {ROLE_LABELS[rol] ?? 'Administrador'}
+                </p>
+              </div>
+            )}
           </div>
 
           <Link
             to="/"
             onClick={handleExit}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+            title={isCompact ? 'Salir' : undefined}
+            aria-label={isCompact ? 'Salir' : undefined}
+            className={`mt-4 flex w-full items-center justify-center rounded-lg border border-slate-700 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white ${
+              isCompact ? 'p-2' : 'gap-2 px-3 py-2'
+            }`}
           >
-            <LogOut className="h-4 w-4" />
-            <span>Salir</span>
+            <LogOut className="h-4 w-4 shrink-0" />
+            {!isCompact && <span>Salir</span>}
           </Link>
         </div>
+
+        {/* Control deslizante (handle) para arrastrar el ancho del sidebar */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Redimensionar barra lateral"
+          title="Arrastrá para ajustar el ancho (doble clic para compactar o expandir)"
+          onMouseDown={() => setIsResizing(true)}
+          onDoubleClick={handleToggleCompact}
+          className={`absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-sky-400/60 ${
+            isResizing ? 'bg-sky-400/80' : 'bg-transparent'
+          }`}
+        />
       </aside>
 
       {/* Contenedor derecho con header y área principal */}
@@ -204,7 +353,6 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
 
           {/* Derecha: selector de sedes, botón de tema y campana */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            {/* Selector de sedes: el select ocupa toda la cápsula para que cualquier clic (incluidos los íconos) lo despliegue */}
             <div className="relative h-9 rounded-full border border-slate-200 bg-white transition-colors hover:border-slate-300 focus-within:border-[#1E3A5F] focus-within:ring-2 focus-within:ring-[#1E3A5F]/20 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus-within:border-sky-400 dark:focus-within:ring-sky-400/20">
               <MapPin
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1E3A5F] dark:text-sky-400"
@@ -232,7 +380,6 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
               />
             </div>
 
-            {/* Botón de cambio entre modo claro y modo oscuro */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -247,7 +394,6 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
               )}
             </button>
 
-            {/* Botón de notificaciones */}
             <button
               type="button"
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
@@ -259,7 +405,7 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
           </div>
         </header>
 
-        {/* Área principal donde se renderiza cada módulo (con espacio inferior en < 768 px para la barra fija) */}
+        {/* Área principal donde se renderiza cada módulo */}
         <main className="min-w-0 flex-1 overflow-x-hidden bg-slate-50 p-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] transition-colors sm:p-6 md:pb-6 dark:bg-slate-950">
           <Outlet />
         </main>
@@ -280,7 +426,6 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
 
-            {/* Identidad Odontrace + logo Grupo Dental Alba + rol */}
             <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-900">

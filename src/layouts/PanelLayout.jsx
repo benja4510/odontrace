@@ -194,7 +194,7 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
       {/* Sidebar izquierdo en escritorio (>= 768 px): arrastrable y colapsable */}
       <aside
         style={{ width: `${sidebarWidth}px` }}
-        className={`relative hidden shrink-0 flex-col bg-slate-900 text-white md:sticky md:top-0 md:flex md:h-screen dark:border-r dark:border-slate-800 ${
+        className={`odontrace-sidebar relative shrink-0 flex-col bg-slate-900 text-white md:sticky md:top-0 md:h-screen dark:border-r dark:border-slate-800 ${
           isResizing ? '' : 'transition-[width] duration-200 ease-in-out'
         }`}
       >
@@ -328,7 +328,7 @@ export default function PanelLayout({ rol = 'admin', onLogout }) {
           title="Arrastrá para ajustar el ancho (doble clic para compactar o expandir)"
           onMouseDown={() => setIsResizing(true)}
           onDoubleClick={handleToggleCompact}
-          className={`absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-sky-400/60 ${
+          className={`absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize transition-colors hover:bg-sky-400/50 ${
             isResizing ? 'bg-sky-400/80' : 'bg-transparent'
           }`}
         />

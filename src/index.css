@@ -219,3 +219,11 @@ html {
     display: flex;
   }
 }
+
+/* Oculta la guía/tour interno de 18 pasos si queda desfasado del layout actual */
+[data-tour-popover],
+.odontrace-odontogram-scope [class*="tour"],
+.odontrace-odontogram-scope [class*="joyride"],
+.odontrace-odontogram-scope [class*="driver-"] {
+  display: none !important;
+}

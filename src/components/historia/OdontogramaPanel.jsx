@@ -227,33 +227,28 @@ export default function OdontogramaPanel({ paciente, onOdontogramaSaved }) {
   const showSavedNotice =
     savedNoticePatientId !== null && savedNoticePatientId === paciente?.id // Solo visible para el paciente recién guardado
 
-    // Mantiene visible y con margen el tour interno de react-advanced-odontogram al cambiar de paso.
+   // Oculta el tour interno de 18 pasos de la librería si queda desfasado del layout actual.
   useEffect(() => {
     const scopeEl = document.querySelector('.odontrace-odontogram-scope')
     if (!scopeEl) return
 
-    const syncTourViewport = () => {
-      const tourCard = Array.from(document.querySelectorAll('div, section')).find((el) => {
-        if (scopeEl.contains(el)) return false
-        const text = el.textContent || ''
-        return /\b\d+\s*\/\s*18\b/.test(text) && /Siguiente|Omitir|Atrás/.test(text)
-      })
-
-      if (!tourCard) return
-
-      const rect = tourCard.getBoundingClientRect()
-      const safeBottom = window.innerHeight - 96 // Evita chocar con el dock / barra inferior
-
-      if (rect.bottom > safeBottom) {
-        window.scrollBy({
-          top: rect.bottom - safeBottom + 16,
-          behavior: 'smooth',
-        })
+    const hideStaleTour = () => {
+      const nodes = document.querySelectorAll('div, section, aside')
+      for (const el of nodes) {
+        if (scopeEl.contains(el)) continue
+        const text = el.textContent?.trim() || ''
+        const hasCounter = /\b\d+\s*\/\s*18\b/.test(text)
+        const hasTourButtons = /Siguiente/.test(text) && /Omitir/.test(text)
+        if (hasCounter && hasTourButtons && el.childElementCount <= 8) {
+          el.style.setProperty('display', 'none', 'important')
+        }
       }
     }
 
+    hideStaleTour()
+
     const observer = new MutationObserver(() => {
-      window.requestAnimationFrame(syncTourViewport)
+      window.requestAnimationFrame(hideStaleTour)
     })
 
     observer.observe(document.body, {

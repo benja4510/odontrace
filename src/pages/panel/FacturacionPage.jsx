@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"; // Hooks para carga inicial, filtros, recargas y estado de UI
 import {
   Ban, // Ícono del botón Anular pago
-  Building2, // Ícono de obras sociales
   Calculator, // Ícono de cierre de caja
   CheckCircle2, // Ícono de confirmación
   Clock, // Ícono de la tarjeta Pendiente de cobro
@@ -18,6 +17,7 @@ import {
   RefreshCw, // Ícono del botón Actualizar
   Save, // Ícono para guardar cierre de caja
   Search, // Ícono del buscador
+  ShieldCheck, // Ícono de obras sociales
   Wallet, // Ícono de la tarjeta Total cobrado
 } from "lucide-react";
 import { supabase } from "../../supabaseClient"; // Cliente de Supabase conectado al proyecto
@@ -109,6 +109,11 @@ function getPacienteNombre(pago) {
   return `${pago.pacientes.apellido}, ${pago.pacientes.nombre}`;
 }
 
+// Obtiene el nombre de la práctica asociada a un pago desde su turno vinculado.
+function getPagoPracticaNombre(pago) {
+  return pago?.turnos?.tratamientos?.nombre || "Atención odontológica";
+}
+
 function getDemoTodayKey() {
   const now = new Date();
   const y = now.getFullYear();
@@ -122,7 +127,7 @@ function getDemoMonthKey() {
 }
 
 // =========================================================
-// BLOQUE 3: COMPONENTE INTERNO DEMO (cierre, recibos, honorarios, OS)
+// BLOQUE 3: COMPONENTE INTERNO (cierre, recibos, honorarios, OS)
 // =========================================================
 
 function FacturacionDemoPanel() {
@@ -174,7 +179,7 @@ function FacturacionDemoPanel() {
       supabase
         .from("pagos")
         .select(
-          "id, sucursal_id, odontologo_id, monto, metodo_pago, estado, fecha_pago, numero_recibo, pacientes(id, nombre, apellido, numero_afiliado, obra_social_id, obras_sociales(id, nombre)), odontologos(id, nombre, apellido, porcentaje_honorarios), tratamientos(nombre)",
+          "id, sucursal_id, odontologo_id, turno_id, monto, metodo_pago, estado, fecha_pago, numero_recibo, pacientes(id, nombre, apellido, numero_afiliado, obra_social_id, obras_sociales(id, nombre)), odontologos(id, nombre, apellido, porcentaje_honorarios), turnos(id, odontologo_id, tratamiento_id, tratamientos(nombre))",
         )
         .order("fecha_pago", { ascending: false })
         .order("id", { ascending: false }),
@@ -182,7 +187,10 @@ function FacturacionDemoPanel() {
         .from("odontologos")
         .select("id, nombre, apellido, matricula, porcentaje_honorarios")
         .order("apellido"),
-      supabase.from("obras_sociales").select("id, nombre, plan").order("nombre"),
+      supabase
+        .from("obras_sociales")
+        .select("id, nombre, plan")
+        .order("nombre"),
     ]);
 
     const firstErr =
@@ -267,7 +275,7 @@ function FacturacionDemoPanel() {
     const inicial = Number(saldoInicial) || 0;
     const gastos = Number(totalGastos) || 0;
     const contado = Number(efectivoContado) || 0;
-    const esperado = inicial + ingresosDia - gastos
+    const esperado = inicial + ingresosDia - gastos;
     const diferencia = contado - esperado;
 
     return {
@@ -330,7 +338,9 @@ function FacturacionDemoPanel() {
         numero = correlativo;
         setPagos((prev) =>
           prev.map((item) =>
-            item.id === pago.id ? { ...item, numero_recibo: correlativo } : item,
+            item.id === pago.id
+              ? { ...item, numero_recibo: correlativo }
+              : item,
           ),
         );
       } else {
@@ -348,7 +358,7 @@ function FacturacionDemoPanel() {
       sede,
       paciente: pacienteNombre,
       afiliado: pago.pacientes?.numero_afiliado || "Particular",
-      practica: pago.tratamientos?.nombre || "Atención odontológica",
+      practica: getPagoPracticaNombre(pago),
       metodoPago: pago.metodo_pago || "Efectivo",
       monto: pago.monto,
     });
@@ -366,10 +376,14 @@ function FacturacionDemoPanel() {
 
     return odontologos.map((odo) => {
       const cobrado = pagosMes
-        .filter((p) => Number(p.odontologo_id) === Number(odo.id))
+        .filter((p) => {
+          const odoId = p.odontologo_id ?? p.turnos?.odontologo_id;
+          return Number(odoId) === Number(odo.id);
+        })
         .reduce((acc, p) => acc + (Number(p.monto) || 0), 0);
       const pct =
-        Number(porcentajesDraft[odo.id] ?? odo.porcentaje_honorarios ?? 40) || 0;
+        Number(porcentajesDraft[odo.id] ?? odo.porcentaje_honorarios ?? 40) ||
+        0;
       const honorario = (cobrado * pct) / 100;
 
       return {
@@ -413,7 +427,8 @@ function FacturacionDemoPanel() {
   const filasObrasSociales = useMemo(() => {
     return pagosSede.filter((p) => {
       if (normalizeText(p.estado) === "anulado") return false;
-      if (String(p.fecha_pago || "").slice(0, 7) !== mesObraSocial) return false;
+      if (String(p.fecha_pago || "").slice(0, 7) !== mesObraSocial)
+        return false;
       const osId =
         p.pacientes?.obra_social_id ?? p.pacientes?.obras_sociales?.id;
       if (!osId) return false;
@@ -438,7 +453,7 @@ function FacturacionDemoPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Gestión demostrativa · {sede}
+            Control operativo · {sede}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Cierre diario, comprobantes sin validez fiscal, honorarios (40%
@@ -451,7 +466,7 @@ function FacturacionDemoPanel() {
             { id: "cierre", label: "Cierre de caja", icon: Calculator },
             { id: "recibos", label: "Recibos PDF", icon: Receipt },
             { id: "honorarios", label: "Honorarios", icon: Percent },
-            { id: "obras_sociales", label: "Obras sociales", icon: Building2 },
+            { id: "obras_sociales", label: "Obras sociales", icon: ShieldCheck },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -778,7 +793,7 @@ function FacturacionDemoPanel() {
                         {p.pacientes?.numero_afiliado || "—"}
                       </td>
                       <td className="px-4 py-2.5">
-                        {p.tratamientos?.nombre || "Práctica odontológica"}
+                        {getPagoPracticaNombre(p)}
                       </td>
                       <td className="px-4 py-2.5">
                         {formatFechaPago(p.fecha_pago)}
@@ -1333,7 +1348,7 @@ export default function FacturacionPage() {
         )}
       </div>
 
-      {/* Panel demostrativo: cierre de caja, recibos PDF, honorarios y obras sociales */}
+      {/* Panel operativo: cierre de caja, recibos PDF, honorarios y obras sociales */}
       <FacturacionDemoPanel />
 
       {/* Modal de alta y edición de pagos */}
